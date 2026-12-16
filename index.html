@@ -2276,7 +2276,240 @@
         let buySessionStartedAt = 0;
         let secretTapCount = 0;
         let secretTapTimer = null;
-// ... existing code ... -->
+
+        // ==========================================
+        // KHỞI TẠO FIREBASE & LƯU TRỮ CỤC BỘ
+        // ==========================================
+        function getLocalStore(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (e) {
+                return fallback;
+            }
+        }
+
+        function setLocalStore(key, val) {
+            try {
+                localStorage.setItem(key, JSON.stringify(val));
+            } catch (e) {}
+        }
+
+        function getDeviceId() {
+            let id = localStorage.getItem('mln_device_id');
+            if (!id) {
+                id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+                localStorage.setItem('mln_device_id', id);
+            }
+            return id;
+        }
+
+        function getActiveFirebaseConfig() {
+            const custom = getLocalStore('mln_custom_firebase_cfg', null);
+            return (custom && custom.apiKey && custom.projectId) ? custom : EMBEDDED_FIREBASE_CONFIG;
+        }
+
+        function initFirebaseSystem() {
+            try {
+                const cfg = getActiveFirebaseConfig();
+                if (cfg && cfg.apiKey && !cfg.apiKey.includes('Dummy')) {
+                    app = initializeApp(cfg);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+                    isFirebaseReady = true;
+                }
+            } catch (e) {
+                console.warn('Firebase init fallback:', e);
+                isFirebaseReady = false;
+            }
+        }
+
+        // ==========================================
+        // HỆ THỐNG ADMIN EMAIL & MÃ KEY THEO GMAIL
+        // ==========================================
+        function getAdminEmails() {
+            const saved = getLocalStore('mln_admin_emails', []);
+            return Array.from(new Set([...DEFAULT_ADMIN_EMAILS, ...saved].map(e => String(e).trim().toLowerCase()).filter(Boolean)));
+        }
+
+        function isAdminEmail(email) {
+            if (!email) return false;
+            return getAdminEmails().includes(String(email).trim().toLowerCase());
+        }
+
+        function generateDeterministicEmailKey(email) {
+            const clean = String(email || '').trim().toLowerCase();
+            let h1 = 0x811c9dc5, h2 = 0x1b873593;
+            for (let i = 0; i < clean.length; i++) {
+                const c = clean.charCodeAt(i);
+                h1 ^= c;
+                h1 = Math.imul(h1, 0x01000193);
+                h2 ^= (c + i * 17);
+                h2 = Math.imul(h2, 0x85ebca6b);
+            }
+            const p1 = (h1 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+            const p2 = (h2 >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+            const p3 = ((h1 ^ h2) >>> 0).toString(36).toUpperCase().padStart(4, '0').slice(-4);
+            return `MLN-${p1}-${p2}-${p3}`;
+        }
+
+        // ==========================================
+        // CỔNG ĐĂNG NHẬP & KÍCH HOẠT TÀI KHOẢN
+        // ==========================================
+        function showGateStep(step) {
+            const loading = document.getElementById('gate-loading');
+            const login = document.getElementById('gate-step-login');
+            const key = document.getElementById('gate-step-key');
+            if (loading) loading.classList.toggle('hidden', step !== 'loading');
+            if (login) login.classList.toggle('hidden', step !== 'login');
+            if (key) key.classList.toggle('hidden', step !== 'key');
+        }
+
+        function updateHeaderUserUI() {
+            const pill = document.getElementById('header-user-pill');
+            const avatar = document.getElementById('header-user-avatar');
+            const emailEl = document.getElementById('header-user-email');
+            const adminBadge = document.getElementById('header-admin-badge');
+            const adminBtn = document.getElementById('btn-header-admin');
+
+            if (!currentUserEmail) {
+                if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
+                if (adminBtn) { adminBtn.classList.add('hidden'); adminBtn.classList.remove('inline-flex'); }
+                return;
+            }
+
+            if (pill) { pill.classList.remove('hidden'); pill.classList.add('flex'); }
+            if (avatar) avatar.textContent = currentUserEmail.charAt(0).toUpperCase();
+            if (emailEl) emailEl.textContent = currentUserEmail;
+
+            const admin = isAdminEmail(currentUserEmail) || isAdminAuthenticated;
+            if (adminBadge) adminBadge.classList.toggle('hidden', !admin);
+            if (adminBtn) {
+                adminBtn.classList.toggle('hidden', !admin);
+                adminBtn.classList.toggle('inline-flex', admin);
+                if (admin && !adminBtn.innerHTML.trim()) {
+                    adminBtn.innerHTML = '<span>🔑</span><span class="hidden md:inline">Quản trị</span>';
+                }
+            }
+        }
+
+        function unlockAppForUser() {
+            const gate = document.getElementById('auth-gate');
+            if (gate) gate.classList.add('hidden');
+            if (paymentPollTimer) {
+                clearInterval(paymentPollTimer);
+                paymentPollTimer = null;
+            }
+            updateHeaderUserUI();
+            maybeShowWelcomeScreen();
+            renderCurrentTab();
+        }
+
+        async function checkUserActivationStatus(email) {
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            if (!cleanEmail) return;
+            currentUserEmail = cleanEmail;
+            localStorage.setItem('mln_last_user_email', cleanEmail);
+            showGateStep('loading');
+
+            // 1. Tài khoản Admin mở khóa tức thì
+            if (isAdminEmail(cleanEmail)) {
+                isAdminAuthenticated = true;
+                localStorage.setItem('mln_unlocked_' + cleanEmail, '1');
+                unlockAppForUser();
+                return;
+            }
+
+            // 2. Kiểm tra trên Firebase Firestore nếu có kết nối
+            let isActivated = localStorage.getItem('mln_unlocked_' + cleanEmail) === '1';
+            const expectedKey = generateDeterministicEmailKey(cleanEmail);
+            const localKeys = getLocalStore('mln_license_keys', {});
+            if (localKeys[expectedKey] && localKeys[expectedKey].email === cleanEmail) {
+                isActivated = true;
+            }
+
+            if (isFirebaseReady && db) {
+                try {
+                    const accSnap = await getDoc(doc(db, 'activated_accounts', cleanEmail));
+                    if (accSnap.exists()) {
+                        isActivated = true;
+                        const data = accSnap.data();
+                        if (data.key) {
+                            localKeys[data.key] = { key: data.key, email: cleanEmail, note: data.note || 'Đã kích hoạt', createdAt: data.activatedAt || Date.now() };
+                            setLocalStore('mln_license_keys', localKeys);
+                        }
+                    } else {
+                        const keySnap = await getDoc(doc(db, 'license_keys', expectedKey));
+                        if (keySnap.exists() && String(keySnap.data().email || '').toLowerCase() === cleanEmail) {
+                            isActivated = true;
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Firestore check warning:', e);
+                }
+            }
+
+            if (isActivated) {
+                localStorage.setItem('mln_unlocked_' + cleanEmail, '1');
+                unlockAppForUser();
+            } else {
+                const avatarEl = document.getElementById('gate-user-avatar');
+                const emailEl = document.getElementById('gate-user-email');
+                if (avatarEl) avatarEl.textContent = cleanEmail.charAt(0).toUpperCase();
+                if (emailEl) emailEl.textContent = cleanEmail;
+                showGateStep('key');
+                window.switchGateSubTab('activate');
+            }
+        }
+
+        window.handleGoogleLogin = async function () {
+            if (!isFirebaseReady || !auth) {
+                showToast('Không mở được cửa sổ Google. Bạn hãy nhập trực tiếp Gmail ở ô bên dưới nhé!', 'warning');
+                document.getElementById('fallback-gmail-input')?.focus();
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                if (result && result.user && result.user.email) {
+                    currentUserName = result.user.displayName || '';
+                    await checkUserActivationStatus(result.user.email);
+                }
+            } catch (err) {
+                showToast('Không mở được cửa sổ Google. Bạn hãy nhập trực tiếp Gmail ở ô bên dưới nhé!', 'warning');
+                document.getElementById('fallback-gmail-input')?.focus();
+            }
+        };
+
+        window.submitFallbackGmail = async function () {
+            const input = document.getElementById('fallback-gmail-input');
+            const email = String(input?.value || '').trim().toLowerCase();
+            if (!email || !email.includes('@') || !email.includes('.')) {
+                showToast('Vui lòng nhập địa chỉ Gmail hợp lệ (VD: tenban@gmail.com)', 'error');
+                input?.focus();
+                return;
+            }
+            await checkUserActivationStatus(email);
+        };
+
+        window.logoutGoogleGate = async function () {
+            if (paymentPollTimer) {
+                clearInterval(paymentPollTimer);
+                paymentPollTimer = null;
+            }
+            currentUserEmail = '';
+            isAdminAuthenticated = false;
+            localStorage.removeItem('mln_last_user_email');
+            if (isFirebaseReady && auth) {
+                try { await signOut(auth); } catch (e) {}
+            }
+            const gate = document.getElementById('auth-gate');
+            if (gate) gate.classList.remove('hidden');
+            showGateStep('login');
+            updateHeaderUserUI();
+        };
+
         window.switchGateSubTab = function (sub) {
             const isAct = sub === 'activate';
             const tabAct = document.getElementById('gate-tab-activate');
@@ -2305,10 +2538,130 @@
                 paymentPollTimer = null;
             }
         };
-// ... existing code ... -->
+
+        window.activateLicenseKey = async function () {
+            const input = document.getElementById('license-key-input');
+            const errEl = document.getElementById('gate-key-error');
+            const rawKey = String(input?.value || '').trim().toUpperCase();
+            if (!rawKey) {
+                if (errEl) { errEl.textContent = 'Vui lòng nhập mã Key kích hoạt!'; errEl.classList.remove('hidden'); }
+                return;
+            }
+
+            const expectedKey = generateDeterministicEmailKey(currentUserEmail);
+            const localKeys = getLocalStore('mln_license_keys', {});
+            let valid = (rawKey === expectedKey) || (localKeys[rawKey] && String(localKeys[rawKey].email || '').toLowerCase() === currentUserEmail);
+
+            if (!valid && isFirebaseReady && db) {
+                try {
+                    const snap = await getDoc(doc(db, 'license_keys', rawKey));
+                    if (snap.exists() && String(snap.data().email || '').toLowerCase() === currentUserEmail) {
+                        valid = true;
+                    }
+                } catch (e) {}
+            }
+
+            if (!valid) {
+                if (errEl) {
+                    errEl.textContent = 'Mã Key không hợp lệ hoặc không khớp với Gmail đang đăng nhập!';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (errEl) errEl.classList.add('hidden');
+            localKeys[rawKey] = { key: rawKey, email: currentUserEmail, note: localKeys[rawKey]?.note || 'Đã kích hoạt', createdAt: Date.now() };
+            setLocalStore('mln_license_keys', localKeys);
+            localStorage.setItem('mln_unlocked_' + currentUserEmail, '1');
+
+            if (isFirebaseReady && db) {
+                try {
+                    await setDoc(doc(db, 'license_keys', rawKey), localKeys[rawKey], { merge: true });
+                    await setDoc(doc(db, 'activated_accounts', currentUserEmail), {
+                        email: currentUserEmail,
+                        key: rawKey,
+                        activeDeviceId: getDeviceId(),
+                        activatedAt: Date.now()
+                    }, { merge: true });
+                } catch (e) {}
+            }
+
+            showToast('Kích hoạt thành công! Chúc bạn ôn tập hiệu quả.', 'success');
+            unlockAppForUser();
+        };
+
         // ==========================================
-        // THANH TOÁN VIETQR & TỰ ĐỘNG CHECK NGÂN HÀNG
+        // MÃ GIỚI THIỆU & THANH TOÁN VIETQR TỰ ĐỘNG
         // ==========================================
+        function getReferralsMap() {
+            const defaults = {
+                DUNG10: { code: 'DUNG10', owner: 'Admin', commission: 10000, count: 0, totalEarned: 0 }
+            };
+            const saved = getLocalStore('mln_referrals', {});
+            return { ...defaults, ...saved };
+        }
+
+        function saveReferralsMap(map) {
+            setLocalStore('mln_referrals', map);
+        }
+
+        window.onReferralInputLive = function () {
+            const val = String(document.getElementById('buy-ref-input')?.value || '').trim().toUpperCase();
+            if (!val && appliedReferralCode) {
+                appliedReferralCode = null;
+                refreshBuyQrCode();
+            }
+        };
+
+        window.applyReferralCode = async function () {
+            const input = document.getElementById('buy-ref-input');
+            const statusEl = document.getElementById('buy-ref-status');
+            const code = String(input?.value || '').trim().toUpperCase();
+            if (!code) {
+                appliedReferralCode = null;
+                if (statusEl) statusEl.classList.add('hidden');
+                refreshBuyQrCode();
+                return;
+            }
+
+            const refs = getReferralsMap();
+            let found = refs[code];
+            if (!found && isFirebaseReady && db) {
+                try {
+                    const snap = await getDoc(doc(db, 'referrals', code));
+                    if (snap.exists()) found = snap.data();
+                } catch (e) {}
+            }
+
+            if (found) {
+                appliedReferralCode = code;
+                if (statusEl) {
+                    statusEl.textContent = `✓ Đã áp dụng mã ${code} — Giảm ngay 10.000đ (còn 50.000đ)!`;
+                    statusEl.className = 'text-xs font-semibold text-emerald-600 dark:text-emerald-400 mt-1.5';
+                    statusEl.classList.remove('hidden');
+                }
+                showToast(`Áp dụng thành công mã ${code}!`, 'success');
+            } else {
+                appliedReferralCode = null;
+                if (statusEl) {
+                    statusEl.textContent = '✕ Mã giới thiệu không tồn tại.';
+                    statusEl.className = 'text-xs font-semibold text-rose-600 dark:text-rose-400 mt-1.5';
+                    statusEl.classList.remove('hidden');
+                }
+            }
+            refreshBuyQrCode();
+        };
+
+        function getBankConfig() {
+            const saved = getLocalStore('mln_bank_config', null);
+            return (saved && saved.accountNo) ? saved : DEFAULT_BANK_CONFIG;
+        }
+
+        function getAutoConfig() {
+            const saved = getLocalStore('mln_auto_config', null);
+            return (saved && saved.bankApiToken) ? saved : DEFAULT_AUTO_CONFIG;
+        }
+
         function getTransferNoteForCurrentUser() {
             if (!buySessionCode) {
                 buySessionCode = 'ORD' + Math.floor(100000 + Math.random() * 900000);
@@ -2320,7 +2673,60 @@
         }
 
         function getCurrentFinalPrice() {
-// ... existing code ... -->
+            return appliedReferralCode ? (BASE_PRICE_VND - DISCOUNT_VND) : BASE_PRICE_VND;
+        }
+
+        function refreshBuyQrCode() {
+            const bank = getBankConfig();
+            const amount = getCurrentFinalPrice();
+            const note = getTransferNoteForCurrentUser();
+
+            const origEl = document.getElementById('buy-original-price');
+            const finalEl = document.getElementById('buy-final-price');
+            const trAmtEl = document.getElementById('buy-transfer-amount');
+            const trNoteEl = document.getElementById('buy-transfer-note');
+            const qrWrap = document.getElementById('buy-qr-image-wrap');
+
+            if (origEl) origEl.classList.toggle('hidden', !appliedReferralCode);
+            if (finalEl) finalEl.textContent = amount.toLocaleString('vi-VN') + 'đ';
+            if (trAmtEl) trAmtEl.textContent = amount.toLocaleString('vi-VN') + 'đ';
+            if (trNoteEl) trNoteEl.textContent = note;
+
+            if (qrWrap) {
+                const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bank.bankBin)}-${encodeURIComponent(bank.accountNo)}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(bank.accountName)}`;
+                qrWrap.innerHTML = `
+                    <img src="${qrUrl}" alt="VietQR" class="w-48 h-48 sm:w-52 sm:h-52 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white p-1.5 shadow-sm mx-auto">
+                    <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mt-2">${escapeHtml(bank.bankBin)} • STK: <strong class="text-slate-800 dark:text-slate-200">${escapeHtml(bank.accountNo)}</strong> • ${escapeHtml(bank.accountName)}</p>
+                `;
+            }
+        }
+
+        window.copyTransferNote = function () {
+            const note = getTransferNoteForCurrentUser();
+            navigator.clipboard?.writeText(note);
+            showToast('Đã sao chép nội dung chuyển khoản!', 'success');
+        };
+
+        window.copyIssuedKey = function () {
+            if (!latestAutoIssuedKey) return;
+            navigator.clipboard?.writeText(latestAutoIssuedKey);
+            showToast('Đã sao chép mã Key!', 'success');
+        };
+
+        window.enterAppWithAutoKey = function () {
+            if (!latestAutoIssuedKey) return;
+            const inp = document.getElementById('license-key-input');
+            if (inp) inp.value = latestAutoIssuedKey;
+            window.activateLicenseKey();
+        };
+
+        function startAutoPaymentPolling() {
+            if (paymentPollTimer) clearInterval(paymentPollTimer);
+            paymentPollTimer = setInterval(() => {
+                window.checkBankPaymentNow(false);
+            }, 4500);
+        }
+
         window.checkBankPaymentNow = async function (isManual = false) {
             if (isCheckingPayment || !currentUserEmail || !buySessionCode) return;
             isCheckingPayment = true;
@@ -2395,11 +2801,22 @@
                     const issuedKey = generateDeterministicEmailKey(currentUserEmail);
                     latestAutoIssuedKey = issuedKey;
 
-                    // Lưu Key & mở khóa ngay lập tức
                     const keysMap = getLocalStore('mln_license_keys', {});
                     keysMap[issuedKey] = { key: issuedKey, email: currentUserEmail, note: `Tự động VietQR (${sessionToken})`, createdAt: Date.now() };
                     setLocalStore('mln_license_keys', keysMap);
                     localStorage.setItem('mln_unlocked_' + currentUserEmail, '1');
+
+                    if (appliedReferralCode) {
+                        const refs = getReferralsMap();
+                        if (refs[appliedReferralCode]) {
+                            refs[appliedReferralCode].count = (refs[appliedReferralCode].count || 0) + 1;
+                            refs[appliedReferralCode].totalEarned = (refs[appliedReferralCode].totalEarned || 0) + (refs[appliedReferralCode].commission || 10000);
+                            saveReferralsMap(refs);
+                            if (isFirebaseReady && db) {
+                                try { await setDoc(doc(db, 'referrals', appliedReferralCode), refs[appliedReferralCode], { merge: true }); } catch (e) {}
+                            }
+                        }
+                    }
 
                     if (isFirebaseReady && db) {
                         try {
@@ -2434,4 +2851,454 @@
                 isCheckingPayment = false;
             }
         };
-// ... existing code ... -->
+
+        window.submitPurchaseOrder = async function () {
+            if (!currentUserEmail) return;
+            const orderId = buySessionCode || ('ORD' + Math.floor(100000 + Math.random() * 900000));
+            const order = {
+                id: orderId,
+                email: currentUserEmail,
+                amount: getCurrentFinalPrice(),
+                referralCode: appliedReferralCode || '',
+                note: getTransferNoteForCurrentUser(),
+                status: 'pending',
+                createdAt: Date.now()
+            };
+            const orders = getLocalStore('mln_purchase_orders', []);
+            if (!orders.some(o => o.id === orderId)) {
+                orders.unshift(order);
+                setLocalStore('mln_purchase_orders', orders);
+            }
+            if (isFirebaseReady && db) {
+                try { await setDoc(doc(db, 'purchase_orders', orderId), order, { merge: true }); } catch (e) {}
+            }
+            const fb = document.getElementById('buy-order-feedback');
+            if (fb) {
+                fb.textContent = `✓ Đã gửi yêu cầu duyệt đơn (${orderId}) cho Admin. Bạn cũng có thể giữ màn hình này để hệ thống tự động cấp Key ngay khi nhận tiền!`;
+                fb.classList.remove('hidden');
+            }
+            showToast('Đã gửi thông báo đơn hàng cho Admin!', 'success');
+        };
+
+        // ==========================================
+        // TRA CỨU CỘNG TÁC VIÊN & QUẢN TRỊ ADMIN
+        // ==========================================
+        window.openAffiliateLookupModal = function () {
+            const m = document.getElementById('affiliate-lookup-modal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        };
+
+        window.closeAffiliateLookupModal = function () {
+            const m = document.getElementById('affiliate-lookup-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        };
+
+        window.lookupAffiliateStats = async function () {
+            const code = String(document.getElementById('aff-lookup-input')?.value || '').trim().toUpperCase();
+            const resBox = document.getElementById('aff-lookup-result');
+            if (!code || !resBox) return;
+
+            const refs = getReferralsMap();
+            let info = refs[code];
+            if (isFirebaseReady && db) {
+                try {
+                    const snap = await getDoc(doc(db, 'referrals', code));
+                    if (snap.exists()) info = snap.data();
+                } catch (e) {}
+            }
+
+            resBox.classList.remove('hidden');
+            if (!info) {
+                resBox.innerHTML = `<p class="text-rose-600 font-semibold">Không tìm thấy mã giới thiệu <strong>${escapeHtml(code)}</strong>.</p>`;
+                return;
+            }
+            resBox.innerHTML = `
+                <div class="flex justify-between"><span>Mã giới thiệu:</span><strong class="font-mono text-violet-600">${escapeHtml(info.code)}</strong></div>
+                <div class="flex justify-between"><span>Người thụ hưởng:</span><strong>${escapeHtml(info.owner || 'CTV')}</strong></div>
+                <div class="flex justify-between"><span>Số lượt giới thiệu thành công:</span><strong>${info.count || 0} lượt</strong></div>
+                <div class="flex justify-between"><span>Tổng hoa hồng tích lũy:</span><strong class="text-emerald-600">${(info.totalEarned || 0).toLocaleString('vi-VN')}đ</strong></div>
+            `;
+        };
+
+        window.handleSecretAdminTap = function () {
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                window.openAdminModal();
+            } else {
+                secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1800);
+            }
+        };
+
+        window.openAdminModal = function () {
+            const m = document.getElementById('admin-modal');
+            if (!m) return;
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+            const isAuthed = isAdminAuthenticated || isAdminEmail(currentUserEmail);
+            document.getElementById('admin-login-view')?.classList.toggle('hidden', isAuthed);
+            document.getElementById('admin-dashboard-view')?.classList.toggle('hidden', !isAuthed);
+            if (isAuthed) {
+                renderAdminDashboard();
+            }
+        };
+
+        window.closeAdminModal = function () {
+            const m = document.getElementById('admin-modal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        };
+
+        window.verifyAdminPassword = function () {
+            const pwd = document.getElementById('admin-password-input')?.value || '';
+            if (pwd === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                document.getElementById('admin-login-view')?.classList.add('hidden');
+                document.getElementById('admin-dashboard-view')?.classList.remove('hidden');
+                updateHeaderUserUI();
+                renderAdminDashboard();
+                showToast('Đăng nhập Quản trị viên thành công!', 'success');
+            } else {
+                showToast('Sai mật khẩu Quản trị viên!', 'error');
+            }
+        };
+
+        window.switchAdminSubTab = function (sub) {
+            ['orders', 'referrals', 'keys', 'settings'].forEach(t => {
+                const btn = document.getElementById('admin-subtab-' + t);
+                const pan = document.getElementById('admin-panel-' + t);
+                const active = t === sub;
+                if (btn) btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold transition-colors ${active ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}`;
+                if (pan) pan.classList.toggle('hidden', !active);
+            });
+            renderAdminDashboard();
+        };
+
+        async function renderAdminDashboard() {
+            // Đồng bộ từ Firestore nếu có
+            let keysMap = getLocalStore('mln_license_keys', {});
+            let orders = getLocalStore('mln_purchase_orders', []);
+            let refsMap = getReferralsMap();
+
+            if (isFirebaseReady && db) {
+                try {
+                    const [kSnap, aSnap, oSnap, rSnap] = await Promise.all([
+                        getDocs(collection(db, 'license_keys')),
+                        getDocs(collection(db, 'activated_accounts')),
+                        getDocs(collection(db, 'purchase_orders')),
+                        getDocs(collection(db, 'referrals'))
+                    ]);
+                    kSnap.forEach(d => { keysMap[d.id] = d.data(); });
+                    aSnap.forEach(d => {
+                        const acc = d.data();
+                        const k = acc.key || generateDeterministicEmailKey(d.id);
+                        if (!keysMap[k]) keysMap[k] = { key: k, email: d.id, note: acc.note || 'Đã kích hoạt', createdAt: acc.activatedAt || Date.now() };
+                    });
+                    setLocalStore('mln_license_keys', keysMap);
+
+                    const cloudOrders = [];
+                    oSnap.forEach(d => cloudOrders.push(d.data()));
+                    if (cloudOrders.length > 0) {
+                        orders = cloudOrders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                        setLocalStore('mln_purchase_orders', orders);
+                    }
+
+                    rSnap.forEach(d => { refsMap[d.id] = d.data(); });
+                    saveReferralsMap(refsMap);
+                } catch (e) {}
+            }
+
+            // 1. Render bảng Keys
+            const keysTbody = document.getElementById('admin-keys-tbody');
+            const keyList = Object.values(keysMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const statsEl = document.getElementById('admin-key-stats');
+            if (statsEl) statsEl.textContent = `Tổng số tài khoản đã cấp Key: ${keyList.length}`;
+            if (keysTbody) {
+                keysTbody.innerHTML = keyList.length === 0
+                    ? `<tr><td colspan="4" class="py-8 text-center text-slate-400">Chưa có mã Key nào được tạo.</td></tr>`
+                    : keyList.map(item => `
+                        <tr>
+                            <td class="py-3 px-4 font-mono font-bold text-primary-600 dark:text-primary-400">${escapeHtml(item.key)}</td>
+                            <td class="py-3 px-4 font-semibold">${escapeHtml(item.email || '')}</td>
+                            <td class="py-3 px-4 text-slate-500">${escapeHtml(item.note || '—')}</td>
+                            <td class="py-3 px-4 text-right space-x-2">
+                                <button onclick="navigator.clipboard?.writeText('${escapeHtml(item.key)}'); showToast('Đã copy Key!', 'success');" class="text-xs font-bold text-primary-600 hover:underline">Copy</button>
+                                <button onclick="window.revokeEmailKey('${escapeHtml(item.key)}', '${escapeHtml(item.email || '')}')" class="text-xs font-bold text-rose-600 hover:underline">Thu hồi</button>
+                            </td>
+                        </tr>
+                    `).join('');
+            }
+
+            // 2. Render bảng Đơn hàng
+            const ordersTbody = document.getElementById('admin-orders-tbody');
+            const pendingCount = orders.filter(o => o.status === 'pending').length;
+            const badge = document.getElementById('admin-pending-badge');
+            if (badge) {
+                badge.textContent = pendingCount;
+                badge.classList.toggle('hidden', pendingCount === 0);
+            }
+            if (ordersTbody) {
+                ordersTbody.innerHTML = orders.length === 0
+                    ? `<tr><td colspan="4" class="py-8 text-center text-slate-400">Chưa có đơn đặt mua nào.</td></tr>`
+                    : orders.map(o => `
+                        <tr>
+                            <td class="py-3 px-4 font-semibold">${escapeHtml(o.email)}<div class="text-[11px] font-mono text-slate-400">${escapeHtml(o.note || o.id)}</div></td>
+                            <td class="py-3 px-4 font-bold text-emerald-600">${(o.amount || 60000).toLocaleString('vi-VN')}đ ${o.referralCode ? `<span class="text-[11px] text-violet-600">(${escapeHtml(o.referralCode)})</span>` : ''}</td>
+                            <td class="py-3 px-4">${o.status === 'approved' ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Đã duyệt</span>' : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-700">Chờ duyệt</span>'}</td>
+                            <td class="py-3 px-4 text-right">
+                                ${o.status !== 'approved' ? `<button onclick="window.approvePurchaseOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">Duyệt & Cấp Key</button>` : '—'}
+                            </td>
+                        </tr>
+                    `).join('');
+            }
+
+            // 3. Render bảng Mã giới thiệu
+            const refTbody = document.getElementById('admin-referrals-tbody');
+            if (refTbody) {
+                refTbody.innerHTML = Object.values(refsMap).map(r => `
+                    <tr>
+                        <td class="py-3 px-4 font-mono font-bold text-violet-600">${escapeHtml(r.code)}</td>
+                        <td class="py-3 px-4">${escapeHtml(r.owner || '')}</td>
+                        <td class="py-3 px-4">${(r.commission || 10000).toLocaleString('vi-VN')}đ</td>
+                        <td class="py-3 px-4 font-semibold">${r.count || 0} lượt • ${(r.totalEarned || 0).toLocaleString('vi-VN')}đ</td>
+                        <td class="py-3 px-4 text-right"><button onclick="window.deleteReferralCode('${escapeHtml(r.code)}')" class="text-xs font-bold text-rose-600 hover:underline">Xóa</button></td>
+                    </tr>
+                `).join('');
+            }
+
+            // 4. Điền sẵn form Settings
+            const bank = getBankConfig();
+            const auto = getAutoConfig();
+            const binEl = document.getElementById('bank-bin-select');
+            const accEl = document.getElementById('bank-account-no');
+            const nameEl = document.getElementById('bank-account-name');
+            const provEl = document.getElementById('auto-bank-provider');
+            const tokEl = document.getElementById('auto-bank-token');
+            if (binEl) binEl.value = bank.bankBin;
+            if (accEl) accEl.value = bank.accountNo;
+            if (nameEl) nameEl.value = bank.accountName;
+            if (provEl) provEl.value = auto.bankProvider;
+            if (tokEl) tokEl.value = auto.bankApiToken;
+
+            const adminListEl = document.getElementById('admin-emails-list');
+            if (adminListEl) {
+                adminListEl.innerHTML = getAdminEmails().map(em => `
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white dark:bg-slate-900 border border-amber-300 dark:border-amber-800 text-xs font-bold">
+                        <span>${escapeHtml(em)}</span>
+                        ${DEFAULT_ADMIN_EMAILS.includes(em) ? '' : `<button onclick="window.removeAdminEmail('${escapeHtml(em)}')" class="text-rose-500">×</button>`}
+                    </span>
+                `).join('');
+            }
+        }
+
+        window.generateEmailKey = async function () {
+            const emailInput = document.getElementById('admin-target-email');
+            const noteInput = document.getElementById('admin-key-note');
+            const email = String(emailInput?.value || '').trim().toLowerCase();
+            const note = String(noteInput?.value || '').trim() || 'Admin cấp trực tiếp';
+            if (!email || !email.includes('@')) {
+                showToast('Vui lòng nhập đúng địa chỉ Gmail cần cấp Key!', 'error');
+                return;
+            }
+            const key = generateDeterministicEmailKey(email);
+            const record = { key, email, note, createdAt: Date.now() };
+            const keysMap = getLocalStore('mln_license_keys', {});
+            keysMap[key] = record;
+            setLocalStore('mln_license_keys', keysMap);
+            localStorage.setItem('mln_unlocked_' + email, '1');
+
+            if (isFirebaseReady && db) {
+                try {
+                    await setDoc(doc(db, 'license_keys', key), record, { merge: true });
+                    await setDoc(doc(db, 'activated_accounts', email), { email, key, note, activatedAt: Date.now() }, { merge: true });
+                } catch (e) {}
+            }
+
+            if (emailInput) emailInput.value = '';
+            if (noteInput) noteInput.value = '';
+            navigator.clipboard?.writeText(key);
+            showToast(`Đã cấp Key ${key} cho ${email} (đã tự copy)!`, 'success');
+            renderAdminDashboard();
+        };
+
+        window.revokeEmailKey = async function (key, email) {
+            const keysMap = getLocalStore('mln_license_keys', {});
+            delete keysMap[key];
+            setLocalStore('mln_license_keys', keysMap);
+            if (email) localStorage.removeItem('mln_unlocked_' + email);
+            if (isFirebaseReady && db) {
+                try {
+                    await deleteDoc(doc(db, 'license_keys', key));
+                    if (email) await deleteDoc(doc(db, 'activated_accounts', email));
+                } catch (e) {}
+            }
+            showToast('Đã thu hồi mã Key!', 'info');
+            renderAdminDashboard();
+        };
+
+        window.approvePurchaseOrder = async function (orderId) {
+            const orders = getLocalStore('mln_purchase_orders', []);
+            const order = orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.status = 'approved';
+            setLocalStore('mln_purchase_orders', orders);
+
+            const key = generateDeterministicEmailKey(order.email);
+            const record = { key, email: order.email, note: `Duyệt đơn ${orderId}`, createdAt: Date.now() };
+            const keysMap = getLocalStore('mln_license_keys', {});
+            keysMap[key] = record;
+            setLocalStore('mln_license_keys', keysMap);
+            localStorage.setItem('mln_unlocked_' + order.email, '1');
+
+            if (order.referralCode) {
+                const refs = getReferralsMap();
+                if (refs[order.referralCode]) {
+                    refs[order.referralCode].count = (refs[order.referralCode].count || 0) + 1;
+                    refs[order.referralCode].totalEarned = (refs[order.referralCode].totalEarned || 0) + (refs[order.referralCode].commission || 10000);
+                    saveReferralsMap(refs);
+                    if (isFirebaseReady && db) {
+                        try { await setDoc(doc(db, 'referrals', order.referralCode), refs[order.referralCode], { merge: true }); } catch (e) {}
+                    }
+                }
+            }
+
+            if (isFirebaseReady && db) {
+                try {
+                    await setDoc(doc(db, 'purchase_orders', orderId), order, { merge: true });
+                    await setDoc(doc(db, 'license_keys', key), record, { merge: true });
+                    await setDoc(doc(db, 'activated_accounts', order.email), { email: order.email, key, note: record.note, activatedAt: Date.now() }, { merge: true });
+                } catch (e) {}
+            }
+            showToast(`Đã duyệt đơn & cấp Key ${key}!`, 'success');
+            renderAdminDashboard();
+        };
+
+        window.createReferralCode = async function () {
+            const code = String(document.getElementById('ref-new-code')?.value || '').trim().toUpperCase();
+            const owner = String(document.getElementById('ref-new-owner')?.value || '').trim() || 'Cộng tác viên';
+            const commission = parseInt(document.getElementById('ref-new-commission')?.value || '10000', 10);
+            if (!code) return;
+            const refs = getReferralsMap();
+            refs[code] = { code, owner, commission, count: 0, totalEarned: 0 };
+            saveReferralsMap(refs);
+            if (isFirebaseReady && db) {
+                try { await setDoc(doc(db, 'referrals', code), refs[code], { merge: true }); } catch (e) {}
+            }
+            showToast(`Đã tạo mã giới thiệu ${code}!`, 'success');
+            renderAdminDashboard();
+        };
+
+        window.deleteReferralCode = async function (code) {
+            const refs = getReferralsMap();
+            delete refs[code];
+            saveReferralsMap(refs);
+            if (isFirebaseReady && db) {
+                try { await deleteDoc(doc(db, 'referrals', code)); } catch (e) {}
+            }
+            renderAdminDashboard();
+        };
+
+        window.saveBankConfig = function () {
+            const cfg = {
+                bankBin: document.getElementById('bank-bin-select')?.value || 'MB',
+                accountNo: String(document.getElementById('bank-account-no')?.value || '').trim(),
+                accountName: String(document.getElementById('bank-account-name')?.value || '').trim().toUpperCase()
+            };
+            setLocalStore('mln_bank_config', cfg);
+            showToast('Đã lưu thông tin ngân hàng VietQR!', 'success');
+        };
+
+        window.saveAutoPaymentConfig = function () {
+            const cfg = {
+                bankProvider: document.getElementById('auto-bank-provider')?.value || 'gas',
+                bankApiToken: String(document.getElementById('auto-bank-token')?.value || '').trim()
+            };
+            setLocalStore('mln_auto_config', cfg);
+            showToast('Đã lưu cấu hình tự động kiểm tra ngân hàng!', 'success');
+        };
+
+        window.addAdminEmail = function () {
+            const em = String(document.getElementById('admin-new-email-input')?.value || '').trim().toLowerCase();
+            if (!em || !em.includes('@')) return;
+            const saved = getLocalStore('mln_admin_emails', []);
+            if (!saved.includes(em)) saved.push(em);
+            setLocalStore('mln_admin_emails', saved);
+            showToast(`Đã thêm ${em} làm Admin!`, 'success');
+            renderAdminDashboard();
+        };
+
+        window.removeAdminEmail = function (em) {
+            const saved = getLocalStore('mln_admin_emails', []).filter(x => x !== em);
+            setLocalStore('mln_admin_emails', saved);
+            renderAdminDashboard();
+        };
+
+        window.saveFirebaseConfigFromAdmin = function () {
+            const raw = String(document.getElementById('firebase-config-textarea')?.value || '').trim();
+            try {
+                const jsonStr = raw.replace(/^[^{]*/, '').replace(/[^}]*$/, '').replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+                const parsed = JSON.parse(jsonStr);
+                if (!parsed.apiKey || !parsed.projectId) throw new Error('Thiếu thông tin');
+                setLocalStore('mln_custom_firebase_cfg', parsed);
+                showToast('Đã lưu cấu hình Firebase! Đang tải lại trang...', 'success');
+                setTimeout(() => location.reload(), 800);
+            } catch (e) {
+                showToast('Cấu hình Firebase chưa đúng định dạng JSON!', 'error');
+            }
+        };
+
+        window.exportAdminBackupJson = function () {
+            const backup = {
+                keys: getLocalStore('mln_license_keys', {}),
+                orders: getLocalStore('mln_purchase_orders', []),
+                referrals: getReferralsMap(),
+                admins: getAdminEmails(),
+                exportedAt: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `backup-admin-mln-${Date.now()}.json`;
+            a.click();
+        };
+
+        window.importAdminBackupJson = function (ev) {
+            const file = ev.target?.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.keys) setLocalStore('mln_license_keys', data.keys);
+                    if (data.orders) setLocalStore('mln_purchase_orders', data.orders);
+                    if (data.referrals) saveReferralsMap(data.referrals);
+                    showToast('Đã khôi phục dữ liệu sao lưu thành công!', 'success');
+                    renderAdminDashboard();
+                } catch (err) {
+                    showToast('File sao lưu không hợp lệ!', 'error');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // ==========================================
+        // KHỞI CHẠY HỆ THỐNG XÁC THỰC KHI MỞ TRANG
+        // ==========================================
+        initFirebaseSystem();
+        const savedEmail = localStorage.getItem('mln_last_user_email');
+        if (savedEmail) {
+            checkUserActivationStatus(savedEmail);
+        } else {
+            showGateStep('login');
+        }
+        if (isFirebaseReady && auth) {
+            onAuthStateChanged(auth, (user) => {
+                if (user && user.email && !currentUserEmail) {
+                    currentUserName = user.displayName || '';
+                    checkUserActivationStatus(user.email);
+                }
+            });
+        }
+    </script>
+</body>
+</html>
