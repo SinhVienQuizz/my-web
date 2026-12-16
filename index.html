@@ -3504,8 +3504,12 @@
                 }
 
                 // Bước B: Gọi API kiểm tra biến động số dư ngân hàng (Google Apps Script / SePay / Casso)
-                const provider = memoryAutoConfig.bankProvider || DEFAULT_AUTO_CONFIG.bankProvider || 'gas';
-                const token = (memoryAutoConfig.bankApiToken || DEFAULT_AUTO_CONFIG.bankApiToken || '').trim();
+                let provider = memoryAutoConfig.bankProvider || DEFAULT_AUTO_CONFIG.bankProvider || 'gas';
+                let token = (memoryAutoConfig.bankApiToken || DEFAULT_AUTO_CONFIG.bankApiToken || '').trim();
+                if (!token.startsWith('https://script.google.com') && DEFAULT_AUTO_CONFIG.bankApiToken) {
+                    provider = 'gas';
+                    token = DEFAULT_AUTO_CONFIG.bankApiToken;
+                }
                 const accountNo = (memoryBankConfig.accountNo || DEFAULT_BANK_CONFIG.accountNo || '').trim();
 
                 if (!token) {
@@ -3524,9 +3528,20 @@
                 let transactions = [];
                 if (provider === 'gas' || token.startsWith('https://script.google.com')) {
                     const sep = token.includes('?') ? '&' : '?';
-                    const resp = await fetch(`${token}${sep}account_number=${encodeURIComponent(accountNo)}&t=${Date.now()}`);
-                    if (!resp.ok) throw new Error('GAS_ERROR');
-                    const json = await resp.json();
+                    const resp = await fetch(`${token}${sep}account_number=${encodeURIComponent(accountNo)}&t=${Date.now()}`, {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    const rawText = await resp.text();
+                    let json = null;
+                    try {
+                        json = JSON.parse(rawText);
+                    } catch (parseErr) {
+                        throw new Error('GAS_NOT_JSON: Link Google Apps Script chưa chọn quyền "Bất kỳ ai (Anyone)" hoặc bị lỗi cú pháp.');
+                    }
+                    if (json && json.error) {
+                        throw new Error('SEPAY_API_ERR: ' + (json.messages?.error || json.error || 'Token SePay không hợp lệ'));
+                    }
                     transactions = Array.isArray(json.transactions) ? json.transactions : [];
                 } else if (provider === 'sepay') {
                     const targetUrl = `https://my.sepay.vn/userapi/transactions/list?account_number=${encodeURIComponent(accountNo)}&limit=15`;
@@ -3572,14 +3587,19 @@
                 }
 
                 if (isManualClick) {
-                    showToast('Chưa thấy giao dịch mới khớp nội dung. Hệ thống vẫn đang tự động kiểm tra mỗi 4 giây!', 'info');
+                    showToast(`Đã kết nối ngân hàng thành công (${transactions.length} GD gần nhất), chưa thấy GD mới khớp "${expectedKeyword}".`, 'info');
                 }
             } catch (err) {
+                const detailMsg = (err && err.message) ? err.message : 'Lỗi kết nối cổng kiểm tra';
                 if (statusTextEl) {
-                    statusTextEl.textContent = 'Đang chờ đối soát... (Bạn có thể bấm "Gửi Admin duyệt tay" nếu đã chuyển khoản)';
+                    statusTextEl.textContent = detailMsg.startsWith('GAS_NOT_JSON') || detailMsg.startsWith('SEPAY_API_ERR')
+                        ? detailMsg
+                        : 'Đang chờ đối soát... (Bạn có thể bấm "Gửi Admin duyệt tay" nếu đã chuyển khoản)';
                 }
                 if (isManualClick) {
-                    showToast('Cổng SePay đang bận hoặc chặn kết nối. Vui lòng bấm "Gửi Admin duyệt tay" bên cạnh để nhận Key ngay!', 'warning');
+                    showToast(detailMsg.startsWith('GAS_NOT_JSON') || detailMsg.startsWith('SEPAY_API_ERR')
+                        ? detailMsg
+                        : 'Không kết nối được Google Apps Script (kiểm tra quyền "Bất kỳ ai" khi Deploy).', 'warning');
                 }
             } finally {
                 isCheckingPayment = false;
