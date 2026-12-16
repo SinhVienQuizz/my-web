@@ -548,10 +548,27 @@
                     </div>
                 </div>
 
-                <!-- Bộ chuyển đổi Môn học (Desktop/Tablet) -->
-                <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
-                    <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all">📘 KTCT Mác - Lênin</button>
-                    <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all">📗 Triết học Mác - Lênin</button>
+                <!-- Menu thả xuống chọn Môn học (kiểu Danh mục) -->
+                <div class="relative shrink-0" id="subject-dropdown-wrapper">
+                    <button type="button" onclick="window.toggleSubjectDropdown(event)" id="subject-dropdown-btn" class="inline-flex items-center gap-2 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold text-primary-600 dark:text-primary-400 uppercase tracking-wide whitespace-nowrap transition-all">
+                        <svg id="subject-menu-icon-bars" class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                        <svg id="subject-menu-icon-close" class="w-4 h-4 shrink-0 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                        <span>MÔN HỌC</span>
+                    </button>
+
+                    <!-- Bảng menu danh sách môn học thả xuống -->
+                    <div id="subject-dropdown-menu" class="hidden absolute left-0 sm:left-auto sm:right-0 lg:left-0 mt-2.5 w-72 sm:w-80 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200/90 dark:border-slate-800 p-2 z-50 fade-in">
+                        <div class="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                            Chọn môn học ôn luyện
+                        </div>
+                        <div id="subject-dropdown-items" class="space-y-1 mt-0.5">
+                            <!-- Danh sách các môn học được render động tại đây -->
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Menu chính trên Desktop (từ 1024px trở lên, ép 1 hàng thẳng đẹp không bao giờ gãy dòng) -->
@@ -594,12 +611,6 @@
                     </button>
                 </div>
             </div>
-        </div>
-
-        <!-- Thanh chọn Môn học trên Mobile (< 768px) -->
-        <div class="md:hidden border-t border-slate-200/80 dark:border-slate-800 px-3 py-1.5 flex items-center gap-2 bg-slate-50/95 dark:bg-slate-900/95">
-            <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📘 KTCT Mác - Lênin</button>
-            <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📗 Triết học Mác - Lênin</button>
         </div>
     </header>
 
@@ -981,78 +992,106 @@
             if (titleEl) titleEl.textContent = subj.shortName;
             if (subEl) subEl.textContent = `${subj.subtitle} (${subj.questions.length} câu)`;
 
-            document.querySelectorAll('.subj-btn').forEach(btn => {
-                const active = btn.dataset.subject === currentSubjectId;
-                btn.className = active
-                    ? 'subj-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all'
-                    : 'subj-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
-            });
-
-            document.querySelectorAll('.subj-btn-mobile').forEach(btn => {
-                const active = btn.dataset.subject === currentSubjectId;
-                btn.className = active
-                    ? 'subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap bg-primary-600 text-white shadow-sm transition-all text-center'
-                    : 'subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition-all text-center';
-            });
+            const itemsContainer = document.getElementById('subject-dropdown-items');
+            if (itemsContainer) {
+                const subjIcons = {
+                    ktct: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+                    triet: `<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`
+                };
+                itemsContainer.innerHTML = Object.values(SUBJECTS).map(item => {
+                    const active = item.id === currentSubjectId;
+                    const iconSvg = subjIcons[item.id] || subjIcons.triet;
+                    return `
+                        <button type="button" onclick="window.selectSubjectFromMenu('${item.id}')" class="w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-all ${active ? 'bg-slate-100/90 dark:bg-slate-800 text-primary-600 dark:text-primary-400 font-bold' : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60 font-medium'}">
+                            <span class="flex items-center gap-3 min-w-0">
+                                <span class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${active ? 'bg-primary-100 dark:bg-primary-950 text-primary-600 dark:text-primary-400' : 'bg-primary-50/70 dark:bg-slate-800 text-primary-600 dark:text-primary-400'}">
+                                    ${iconSvg}
+                                </span>
+                                <span class="truncate text-sm">${escapeHtml(item.fullName)}</span>
+                            </span>
+                            <svg class="w-4 h-4 shrink-0 ${active ? 'text-primary-600 dark:text-primary-400' : 'text-slate-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    `;
+                }).join('');
+            }
             updateWrongBadges();
         }
 
-        function updateNavStyles() {
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                const active = btn.dataset.tab === currentTab;
-                btn.className = active
-                    ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-bold whitespace-nowrap bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all inline-flex items-center gap-1.5'
-                    : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all inline-flex items-center gap-1.5';
-            });
+        window.toggleSubjectDropdown = function (e) {
+            if (e) e.stopPropagation();
+            const menu = document.getElementById('subject-dropdown-menu');
+            const bars = document.getElementById('subject-menu-icon-bars');
+            const close = document.getElementById('subject-menu-icon-close');
+            if (!menu) return;
+            const isHidden = menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !isHidden);
+            bars?.classList.toggle('hidden', isHidden);
+            close?.classList.toggle('hidden', !isHidden);
+        };
 
-            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-                const active = btn.dataset.tab === currentTab;
-                btn.className = active
-                    ? 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-bold whitespace-nowrap bg-primary-50 dark:bg-primary-950/70 text-primary-600 dark:text-primary-400 transition-all'
-                    : 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
-            });
-        }
+        window.closeSubjectDropdown = function () {
+            document.getElementById('subject-dropdown-menu')?.classList.add('hidden');
+            document.getElementById('subject-menu-icon-bars')?.classList.remove('hidden');
+            document.getElementById('subject-menu-icon-close')?.classList.add('hidden');
+        };
+
+        window.selectSubjectFromMenu = function (subjId) {
+            window.closeSubjectDropdown();
+            switchSubject(subjId);
+        };
+
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('subject-dropdown-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                window.closeSubjectDropdown();
+            }
+        });
+
+        // ==========================================
+        // 4. ĐIỀU HƯỚNG TAB & GIAO DIỆN ÔN LUYỆN / THI THỬ
+        // ==========================================
+        window.startFromWelcomeScreen = function () {
+            window.AppPersistentStore.set('mln_welcome_seen', '1');
+            document.getElementById('welcome-screen')?.classList.add('hidden');
+        };
 
         function switchSubject(subjId) {
-            if (!SUBJECTS[subjId] || subjId === currentSubjectId) return;
-            if (examState.active && !examState.finished) {
-                showConfirmModal(
-                    'Đổi môn học?',
-                    'Bạn đang làm bài thi thử. Đổi môn học sẽ kết thúc phiên thi hiện tại. Tiếp tục?',
-                    () => {
-                        clearInterval(examState.timerId);
-                        examState = { active: false, finished: false, questions: [], answers: {}, currentIndex: 0, secondsLeft: 2400, timerId: null };
-                        currentSubjectId = subjId;
-                        practiceState = { chapter: 'all', set: 'all', currentIndex: 0 };
-                        reviewState = { currentIndex: 0, sessionAnswers: {} };
-                        searchState = { query: '', chapter: 'all' };
-                        saveProgress();
-                        updateSubjectHeaderUI();
-                        renderCurrentTab();
-                    },
-                    'Đổi môn'
-                );
-                return;
-            }
+            if (!SUBJECTS[subjId]) return;
             currentSubjectId = subjId;
             practiceState = { chapter: 'all', set: 'all', currentIndex: 0 };
             reviewState = { currentIndex: 0, sessionAnswers: {} };
             searchState = { query: '', chapter: 'all' };
+            if (examState.timerId) clearInterval(examState.timerId);
+            examState = { active: false, finished: false, questions: [], answers: {}, currentIndex: 0, secondsLeft: 2400, timerId: null };
             saveProgress();
             updateSubjectHeaderUI();
             renderCurrentTab();
+            showToast(`Đã chuyển sang môn: ${SUBJECTS[subjId].fullName}`, 'info');
         }
 
-        function switchTab(tabId) {
-            currentTab = tabId;
-            updateNavStyles();
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-bold whitespace-nowrap bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all inline-flex items-center gap-1.5'
+                    : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all inline-flex items-center gap-1.5';
+            });
+            document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+                const active = btn.dataset.tab === tab;
+                btn.className = active
+                    ? 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-bold whitespace-nowrap text-primary-600 dark:text-primary-400 bg-primary-50/80 dark:bg-primary-950/60 transition-all'
+                    : 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 transition-all';
+            });
             renderCurrentTab();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
         function renderCurrentTab() {
             const container = document.getElementById('app-content');
             if (!container) return;
+            updateSubjectHeaderUI();
             if (currentTab === 'dashboard') renderDashboard(container);
             else if (currentTab === 'practice') renderPractice(container);
             else if (currentTab === 'exam') renderExam(container);
@@ -1060,52 +1099,39 @@
             else if (currentTab === 'search') renderSearch(container);
         }
 
-        function closeGridDrawer() {
-            document.getElementById('grid-drawer')?.classList.add('hidden');
-        }
-
-        function openGridDrawer(html) {
-            const drawer = document.getElementById('grid-drawer');
-            const body = document.getElementById('grid-drawer-content');
-            if (!drawer || !body) return;
-            body.innerHTML = html;
-            drawer.classList.remove('hidden');
-        }
-
-        // ==========================================
-        // 4. TAB 1: TỔNG QUAN (DASHBOARD)
-        // ==========================================
         function renderDashboard(container) {
             const subj = getSubj();
             const prog = getSubjProgress();
             const total = subj.questions.length;
-            const answeredEntries = Object.entries(prog.answered);
-            const doneCount = answeredEntries.length;
-            const correctCount = answeredEntries.filter(([qid, ans]) => {
-                const q = subj.questions.find(item => String(item.id) === String(qid));
-                return q && q.ans === ans;
-            }).length;
-            const wrongCount = prog.wrongIds.length;
-            const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+            const answeredIds = Object.keys(prog.answered || {});
+            const answeredCount = answeredIds.length;
+            let correctCount = 0;
+            subj.questions.forEach(q => {
+                if (prog.answered[q.id] === q.ans) correctCount++;
+            });
+            const wrongCount = (prog.wrongIds || []).length;
+            const pct = total > 0 ? Math.round((answeredCount / total) * 100) : 0;
+            const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
 
-            const chapterCards = Object.entries(subj.chapters).map(([chId, chTitle]) => {
-                const chQs = subj.questions.filter(q => String(q.ch) === String(chId));
-                const chDone = chQs.filter(q => prog.answered[q.id] !== undefined).length;
+            const chapterCards = Object.entries(subj.chapters).map(([chKey, chTitle]) => {
+                const chNum = Number(chKey);
+                const chQs = subj.questions.filter(q => q.ch === chNum);
+                const chDone = chQs.filter(q => Object.prototype.hasOwnProperty.call(prog.answered, q.id)).length;
                 const chPct = chQs.length > 0 ? Math.round((chDone / chQs.length) * 100) : 0;
                 return `
-                    <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-primary-300 dark:hover:border-primary-700 transition-all flex flex-col justify-between gap-3">
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
                         <div>
-                            <div class="flex items-center justify-between gap-2 mb-1.5">
-                                <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300">Chương ${chId}</span>
-                                <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${chDone}/${chQs.length} câu</span>
+                            <div class="flex items-center justify-between text-xs font-bold text-primary-600 dark:text-primary-400 mb-1">
+                                <span>Chương ${chNum}</span>
+                                <span>${chDone}/${chQs.length} câu</span>
                             </div>
-                            <h4 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${escapeHtml(chTitle)}</h4>
+                            <h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(chTitle)}</h4>
                         </div>
                         <div class="space-y-2">
                             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                                 <div class="h-full bg-primary-600 rounded-full transition-all" style="width:${chPct}%"></div>
                             </div>
-                            <button onclick="startChapterPractice('${chId}')" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-primary-600 hover:text-white dark:hover:bg-primary-600 text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">
+                            <button onclick="window.startPracticeChapter(${chNum})" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-primary-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">
                                 Ôn chương này →
                             </button>
                         </div>
@@ -1113,114 +1139,85 @@
                 `;
             }).join('');
 
-            const historyHtml = prog.examHistory.length === 0
-                ? `<p class="text-xs text-slate-400 py-4 text-center">Chưa có lịch sử thi thử môn ${escapeHtml(subj.shortName)}.</p>`
-                : prog.examHistory.slice(0, 5).map(h => `
-                    <div class="flex items-center justify-between py-2.5 px-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs">
-                        <div>
-                            <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(h.scoreText)}</span>
-                            <span class="text-slate-400 ml-2">${escapeHtml(h.date)}</span>
-                        </div>
-                        <span class="px-2 py-0.5 rounded-lg font-extrabold ${h.passed ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300'}">${h.grade}/10</span>
-                    </div>
-                `).join('');
-
             container.innerHTML = `
                 <div class="space-y-6 fade-in">
-                    <!-- Banner tổng quan môn học -->
-                    <div class="p-5 sm:p-7 rounded-3xl bg-gradient-to-br from-primary-600 via-indigo-600 to-violet-700 text-white shadow-xl shadow-primary-600/20">
-                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
-                            <div class="space-y-1.5">
-                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-sm">Môn đang chọn</span>
-                                <h2 class="text-xl sm:text-3xl font-extrabold tracking-tight">${escapeHtml(subj.fullName)}</h2>
-                                <p class="text-xs sm:text-sm text-indigo-100">${escapeHtml(subj.subtitle)} • Tổng cộng ${total} câu hỏi</p>
+                    <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-primary-600 via-indigo-600 to-violet-600 text-white shadow-xl">
+                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                            <div class="space-y-2 max-w-2xl">
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-sm">📚 ${escapeHtml(subj.fullName)}</span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Sẵn sàng chinh phục điểm cao!</h2>
+                                <p class="text-xs sm:text-sm text-indigo-100 leading-relaxed">${escapeHtml(subj.subtitle)}. Hệ thống tự động ghi nhớ câu đã làm và gom nhóm các câu làm sai để bạn ôn lại nhanh chóng.</p>
                             </div>
-                            <div class="flex flex-wrap gap-2.5">
-                                <button onclick="switchTab('practice')" class="px-5 py-3 rounded-2xl bg-white text-primary-700 hover:bg-indigo-50 font-extrabold text-xs sm:text-sm shadow-md transition-all">
-                                    📖 Ôn luyện ngay
+                            <div class="flex flex-wrap gap-2.5 shrink-0">
+                                <button onclick="switchTab('practice')" class="px-5 py-3 rounded-2xl bg-white text-primary-700 font-extrabold text-xs sm:text-sm shadow-lg hover:bg-indigo-50 transition-all">
+                                    📖 Bắt đầu ôn luyện
                                 </button>
-                                <button onclick="switchTab('exam')" class="px-5 py-3 rounded-2xl bg-indigo-900/50 hover:bg-indigo-900/70 text-white border border-white/25 font-bold text-xs sm:text-sm transition-all">
-                                    ⏱️ Thi thử tính giờ
+                                <button onclick="switchTab('exam')" class="px-5 py-3 rounded-2xl bg-indigo-950/40 hover:bg-indigo-950/60 border border-white/25 text-white font-bold text-xs sm:text-sm transition-all">
+                                    ⏱️ Thi thử ngay
                                 </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- 4 thẻ thống kê -->
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                         <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Tiến độ hoàn thành</p>
-                            <p class="text-2xl sm:text-3xl font-extrabold text-primary-600 dark:text-primary-400 mt-1">${pct}%</p>
-                            <p class="text-[11px] text-slate-400 mt-1">${doneCount}/${total} câu đã làm</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tiến độ hoàn thành</p>
+                            <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">${pct}%</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${answeredCount}/${total} câu hỏi</p>
                         </div>
                         <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Trả lời đúng</p>
-                            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${correctCount}</p>
-                            <p class="text-[11px] text-slate-400 mt-1">Tỷ lệ đúng: ${doneCount > 0 ? Math.round((correctCount / doneCount) * 100) : 0}%</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Tỷ lệ trả lời đúng</p>
+                            <p class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${accuracy}%</p>
+                            <p class="text-[11px] text-slate-400 mt-0.5">${correctCount} câu đúng</p>
                         </div>
                         <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
-                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Câu làm sai cần ôn</p>
-                            <p class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${wrongCount}</p>
-                            <button onclick="switchTab('review')" class="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline mt-1">Ôn lại câu sai →</button>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Câu cần ôn lại</p>
+                            <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${wrongCount}</p>
+                            <button onclick="switchTab('review')" class="text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:underline mt-0.5">Ôn câu sai →</button>
                         </div>
-                        <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col justify-between">
-                            <div>
-                                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Đặt lại tiến độ</p>
-                                <p class="text-xs text-slate-400 mt-1">Xóa dữ liệu đã làm của môn này để ôn lại từ đầu.</p>
-                            </div>
-                            <button onclick="resetSubjectProgress()" class="mt-2 py-1.5 px-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 hover:bg-rose-100 text-xs font-bold self-start transition-colors">
-                                Đặt lại môn này
-                            </button>
+                        <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                            <p class="text-xs text-slate-500 dark:text-slate-400 font-medium">Lượt thi thử</p>
+                            <p class="text-2xl font-extrabold text-primary-600 dark:text-primary-400 mt-1">${(prog.examHistory || []).length}</p>
+                            <button onclick="window.resetSubjectProgress()" class="text-[11px] font-semibold text-slate-400 hover:text-rose-500 mt-0.5">Đặt lại tiến độ</button>
                         </div>
                     </div>
 
-                    <!-- Danh sách chương -->
-                    <div class="space-y-3">
-                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Ôn luyện theo từng chương</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
+                    <div>
+                        <h3 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white mb-3">Danh mục các chương học</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                             ${chapterCards}
                         </div>
-                    </div>
-
-                    <!-- Lịch sử thi thử -->
-                    <div class="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3">
-                        <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Lịch sử thi thử gần đây</h3>
-                        <div class="space-y-2">${historyHtml}</div>
                     </div>
                 </div>
             `;
         }
 
-        function startChapterPractice(chId) {
-            practiceState.chapter = String(chId);
+        window.startPracticeChapter = function (chNum) {
+            practiceState.chapter = String(chNum);
             practiceState.currentIndex = 0;
             switchTab('practice');
-        }
+        };
 
-        function resetSubjectProgress() {
-            const subj = getSubj();
+        window.resetSubjectProgress = function () {
             showConfirmModal(
-                `Đặt lại tiến độ ${subj.shortName}?`,
-                'Toàn bộ đáp án đã chọn và danh sách câu sai của môn này sẽ bị xóa để bạn làm lại từ đầu.',
+                'Đặt lại tiến độ môn học?',
+                `Toàn bộ lịch sử làm bài và danh sách câu sai của môn ${getSubj().fullName} sẽ được xóa để làm lại từ đầu.`,
                 () => {
                     progressBySubject[currentSubjectId] = { answered: {}, wrongIds: [], examHistory: [] };
                     saveProgress();
                     renderCurrentTab();
-                    showToast('Đã đặt lại tiến độ môn học!', 'info');
+                    showToast('Đã đặt lại tiến độ môn học!', 'success');
                 },
                 'Đặt lại',
                 true
             );
-        }
+        };
 
-        // ==========================================
-        // 5. TAB 2: ÔN LUYỆN (PRACTICE)
-        // ==========================================
         function getFilteredPracticeQuestions() {
             const subj = getSubj();
             return subj.questions.filter(q => {
                 if (practiceState.chapter !== 'all' && String(q.ch) !== String(practiceState.chapter)) return false;
-                if (practiceState.set !== 'all' && (q.set || 'main') !== practiceState.set) return false;
+                if (practiceState.set !== 'all' && q.set !== practiceState.set) return false;
                 return true;
             });
         }
@@ -1229,282 +1226,182 @@
             const subj = getSubj();
             const prog = getSubjProgress();
             const list = getFilteredPracticeQuestions();
-            if (practiceState.currentIndex >= list.length) practiceState.currentIndex = Math.max(0, list.length - 1);
+            if (practiceState.currentIndex >= list.length) practiceState.currentIndex = 0;
             const q = list[practiceState.currentIndex];
 
-            const chOptions = Object.entries(subj.chapters).map(([id, name]) =>
-                `<option value="${id}" ${String(practiceState.chapter) === String(id) ? 'selected' : ''}>${escapeHtml(name)}</option>`
+            const chOptions = Object.entries(subj.chapters).map(([k, v]) =>
+                `<option value="${k}" ${String(practiceState.chapter) === String(k) ? 'selected' : ''}>${escapeHtml(v)}</option>`
             ).join('');
 
-            const hasSup = subj.questions.some(item => item.set === 'sup');
-            const setFilterHtml = hasSup ? `
-                <select onchange="practiceState.set=this.value; practiceState.currentIndex=0; renderCurrentTab();" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none">
-                    <option value="all" ${practiceState.set === 'all' ? 'selected' : ''}>Tất cả bộ câu hỏi (${subj.questions.length})</option>
-                    <option value="sup" ${practiceState.set === 'sup' ? 'selected' : ''}>Bộ 50 câu bổ sung</option>
-                </select>
-            ` : '';
-
             if (!q) {
-                container.innerHTML = `<div class="p-8 text-center text-slate-400">Không có câu hỏi phù hợp bộ lọc.</div>`;
+                container.innerHTML = `<div class="p-8 text-center bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800">Không có câu hỏi nào phù hợp bộ lọc.</div>`;
                 return;
             }
 
             const userAns = prog.answered[q.id];
-            const isAnswered = userAns !== undefined;
+            const hasAnswered = userAns !== undefined;
             const letters = ['A', 'B', 'C', 'D'];
 
-            const optionsHtml = q.opts.map((opt, idx) => {
+            const optsHtml = q.opts.map((opt, idx) => {
                 let cls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-primary-400';
-                let badgeCls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
-                let icon = '';
-                if (isAnswered) {
-                    if (idx === q.ans) {
-                        cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100';
-                        badgeCls = 'bg-emerald-600 text-white';
-                        icon = '<span class="text-xs font-extrabold text-emerald-600 dark:text-emerald-400">✓ Đúng</span>';
-                    } else if (idx === userAns) {
-                        cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-100';
-                        badgeCls = 'bg-rose-600 text-white';
-                        icon = '<span class="text-xs font-extrabold text-rose-600 dark:text-rose-400">✗ Sai</span>';
-                    }
+                if (hasAnswered) {
+                    if (idx === q.ans) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-200 font-semibold';
+                    else if (idx === userAns) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-200';
+                    else cls = 'border-slate-200 dark:border-slate-800 opacity-60';
                 }
                 return `
-                    <button onclick="selectPracticeOption(${q.id}, ${idx})" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 ${cls} transition-all flex items-start gap-3">
-                        <span class="w-7 h-7 rounded-lg ${badgeCls} font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
-                        <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed">${escapeHtml(opt)}</span>
-                        ${icon}
+                    <button type="button" onclick="window.selectPracticeAnswer(${q.id}, ${idx})" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${cls}">
+                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+                        <span class="text-sm sm:text-base leading-relaxed">${escapeHtml(opt)}</span>
                     </button>
                 `;
             }).join('');
 
-            const gridCells = list.map((item, idx) => {
-                const ans = prog.answered[item.id];
-                let cellCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-                if (ans !== undefined) {
-                    cellCls = ans === item.ans
-                        ? 'bg-emerald-500 text-white'
-                        : 'bg-rose-500 text-white';
+            const gridBtns = list.map((item, idx) => {
+                const a = prog.answered[item.id];
+                let bg = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                if (a !== undefined) {
+                    bg = a === item.ans ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
                 }
-                if (idx === practiceState.currentIndex) {
-                    cellCls += ' ring-2 ring-primary-600 ring-offset-2 dark:ring-offset-slate-900';
-                }
-                return `<button onclick="practiceState.currentIndex=${idx}; closeGridDrawer(); renderCurrentTab();" class="h-9 rounded-lg text-xs font-bold ${cellCls}">${idx + 1}</button>`;
+                if (idx === practiceState.currentIndex) bg += ' ring-2 ring-primary-600 ring-offset-2 dark:ring-offset-slate-900';
+                return `<button onclick="window.jumpPracticeQuestion(${idx})" class="h-9 rounded-lg text-xs font-bold transition-all ${bg}">${idx + 1}</button>`;
             }).join('');
 
             container.innerHTML = `
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 fade-in">
                     <div class="lg:col-span-8 space-y-4">
-                        <!-- Thanh lọc chương -->
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <div class="flex flex-wrap items-center gap-2 flex-1">
-                                <select onchange="practiceState.chapter=this.value; practiceState.currentIndex=0; renderCurrentTab();" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none">
-                                    <option value="all" ${practiceState.chapter === 'all' ? 'selected' : ''}>Tất cả các chương (${subj.questions.length} câu)</option>
-                                    ${chOptions}
-                                </select>
-                                ${setFilterHtml}
-                            </div>
-                            <button onclick="openPracticeGridDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">
+                        <div class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
+                            <select onchange="window.changePracticeChapter(this.value)" class="flex-1 min-w-[200px] px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-semibold focus:outline-none">
+                                <option value="all" ${practiceState.chapter === 'all' ? 'selected' : ''}>Tất cả các chương (${subj.questions.length} câu)</option>
+                                ${chOptions}
+                            </select>
+                            <button onclick="openGridDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400 text-xs font-bold">
                                 Bảng câu (${practiceState.currentIndex + 1}/${list.length})
                             </button>
                         </div>
 
-                        <!-- Thẻ câu hỏi -->
                         <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400">
                                     Câu ${practiceState.currentIndex + 1} / ${list.length} • Chương ${q.ch}
                                 </span>
-                                ${q.set === 'sup' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Câu bổ sung</span>' : ''}
+                                ${q.set === 'sup' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300">Bộ bổ sung</span>' : ''}
                             </div>
 
                             <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(q.q)}</h3>
 
-                            <div class="space-y-2.5">${optionsHtml}</div>
+                            <div class="space-y-2.5">${optsHtml}</div>
+
+                            ${hasAnswered ? `
+                                <div class="p-3.5 rounded-2xl text-xs sm:text-sm font-semibold ${userAns === q.ans ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'}">
+                                    ${userAns === q.ans ? '✓ Chính xác! Bạn đã chọn đúng đáp án.' : `✕ Chưa chính xác. Đáp án đúng là ${letters[q.ans]}.`}
+                                </div>
+                            ` : ''}
 
                             <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                                <button onclick="practiceState.currentIndex=Math.max(0, practiceState.currentIndex-1); renderCurrentTab();" ${practiceState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 disabled:opacity-40 text-xs sm:text-sm font-bold">
-                                    ← Câu trước
-                                </button>
-                                <button onclick="practiceState.currentIndex=Math.min(${list.length - 1}, practiceState.currentIndex+1); renderCurrentTab();" ${practiceState.currentIndex >= list.length - 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-40 text-white text-xs sm:text-sm font-bold">
-                                    Câu tiếp theo →
-                                </button>
+                                <button onclick="window.jumpPracticeQuestion(${Math.max(0, practiceState.currentIndex - 1)})" ${practiceState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 disabled:opacity-40 text-xs sm:text-sm font-bold">← Câu trước</button>
+                                <button onclick="window.jumpPracticeQuestion(${Math.min(list.length - 1, practiceState.currentIndex + 1)})" ${practiceState.currentIndex >= list.length - 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 disabled:opacity-40 text-white text-xs sm:text-sm font-bold">Câu tiếp →</button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Bảng điều hướng câu hỏi Desktop -->
                     <div class="hidden lg:block lg:col-span-4">
                         <div class="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 sticky top-20 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Danh sách câu hỏi</h4>
-                                <span class="text-xs text-slate-400">${list.length} câu</span>
-                            </div>
-                            <div class="grid grid-cols-6 gap-1.5 max-h-[60vh] overflow-y-auto p-1">
-                                ${gridCells}
-                            </div>
+                            <h4 class="text-sm font-bold text-slate-900 dark:text-white">Danh sách câu hỏi (${list.length})</h4>
+                            <div class="grid grid-cols-6 gap-1.5 max-h-[60vh] overflow-y-auto pr-1">${gridBtns}</div>
                         </div>
                     </div>
                 </div>
             `;
-        }
 
-        function openPracticeGridDrawer() {
-            const prog = getSubjProgress();
-            const list = getFilteredPracticeQuestions();
-            const gridCells = list.map((item, idx) => {
-                const ans = prog.answered[item.id];
-                let cellCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-                if (ans !== undefined) cellCls = ans === item.ans ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
-                if (idx === practiceState.currentIndex) cellCls += ' ring-2 ring-primary-600';
-                return `<button onclick="practiceState.currentIndex=${idx}; closeGridDrawer(); renderCurrentTab();" class="h-9 rounded-lg text-xs font-bold ${cellCls}">${idx + 1}</button>`;
-            }).join('');
-            openGridDrawer(`<div class="grid grid-cols-5 gap-2">${gridCells}</div>`);
-        }
-
-        function selectPracticeOption(qid, optIdx) {
-            const subj = getSubj();
-            const prog = getSubjProgress();
-            const q = subj.questions.find(item => item.id === qid);
-            if (!q) return;
-
-            prog.answered[qid] = optIdx;
-            const wrongSet = new Set(prog.wrongIds);
-            if (optIdx !== q.ans) {
-                wrongSet.add(qid);
-            } else {
-                wrongSet.delete(qid);
+            const drawerContent = document.getElementById('grid-drawer-content');
+            if (drawerContent) {
+                drawerContent.innerHTML = `<div class="grid grid-cols-5 gap-2">${gridBtns}</div>`;
             }
-            prog.wrongIds = Array.from(wrongSet);
+        }
+
+        window.changePracticeChapter = function (val) {
+            practiceState.chapter = val;
+            practiceState.currentIndex = 0;
+            renderCurrentTab();
+        };
+
+        window.jumpPracticeQuestion = function (idx) {
+            practiceState.currentIndex = idx;
+            closeGridDrawer();
+            renderCurrentTab();
+        };
+
+        window.selectPracticeAnswer = function (qId, optIdx) {
+            const subj = getSubj();
+            const q = subj.questions.find(item => item.id === qId);
+            if (!q) return;
+            const prog = getSubjProgress();
+            prog.answered[qId] = optIdx;
+            if (optIdx !== q.ans) {
+                if (!prog.wrongIds.includes(qId)) prog.wrongIds.push(qId);
+            } else {
+                prog.wrongIds = prog.wrongIds.filter(id => id !== qId);
+            }
             saveProgress();
             renderCurrentTab();
+        };
+
+        function openGridDrawer() {
+            document.getElementById('grid-drawer')?.classList.remove('hidden');
         }
 
-        // ==========================================
-        // 6. TAB 3: THI THỬ (EXAM)
-        // ==========================================
-        function startMockExam(numQuestions = 30) {
-            const subj = getSubj();
-            const shuffled = [...subj.questions].sort(() => Math.random() - 0.5);
-            const selected = shuffled.slice(0, Math.min(numQuestions, shuffled.length));
-            clearInterval(examState.timerId);
-            examState = {
-                active: true,
-                finished: false,
-                questions: selected,
-                answers: {},
-                currentIndex: 0,
-                secondsLeft: selected.length * 45,
-                timerId: setInterval(() => {
-                    examState.secondsLeft--;
-                    const timerEl = document.getElementById('exam-timer-display');
-                    if (timerEl) timerEl.textContent = formatSeconds(examState.secondsLeft);
-                    if (examState.secondsLeft <= 0) {
-                        submitMockExam(true);
-                    }
-                }, 1000)
-            };
-            renderCurrentTab();
+        function closeGridDrawer() {
+            document.getElementById('grid-drawer')?.classList.add('hidden');
         }
 
-        function formatSeconds(sec) {
-            const s = Math.max(0, sec);
-            const m = Math.floor(s / 60);
-            const r = s % 60;
-            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
-        }
-
-        function submitMockExam(auto = false) {
-            const doFinish = () => {
-                clearInterval(examState.timerId);
-                examState.finished = true;
-                const prog = getSubjProgress();
-                const wrongSet = new Set(prog.wrongIds);
-                let correct = 0;
-
-                examState.questions.forEach(q => {
-                    const userAns = examState.answers[q.id];
-                    if (userAns === q.ans) {
-                        correct++;
-                    } else if (userAns !== undefined) {
-                        wrongSet.add(q.id);
-                    }
-                });
-
-                prog.wrongIds = Array.from(wrongSet);
-                const total = examState.questions.length;
-                const grade = total > 0 ? ((correct / total) * 10).toFixed(1) : '0.0';
-                prog.examHistory.unshift({
-                    scoreText: `Đúng ${correct}/${total} câu`,
-                    grade,
-                    passed: Number(grade) >= 5.0,
-                    date: new Date().toLocaleString('vi-VN')
-                });
-                saveProgress();
-                renderCurrentTab();
-            };
-
-            if (auto) {
-                doFinish();
-                showToast('Đã hết giờ làm bài! Hệ thống tự động nộp bài.', 'warning');
-            } else {
-                showConfirmModal('Nộp bài thi thử?', 'Bạn chắc chắn muốn nộp bài và xem kết quả ngay bây giờ?', doFinish, 'Nộp bài');
-            }
-        }
-
+        // --- Tab Thi thử ---
         function renderExam(container) {
             const subj = getSubj();
-            if (!examState.active) {
-                const maxQ = subj.questions.length;
+            if (!examState.active && !examState.finished) {
+                const maxCount = Math.min(40, subj.questions.length);
                 container.innerHTML = `
-                    <div class="max-w-xl mx-auto p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-5 fade-in">
-                        <div class="w-14 h-14 rounded-2xl bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400 flex items-center justify-center mx-auto text-2xl font-bold">⏱️</div>
+                    <div class="max-w-xl mx-auto p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-5 fade-in">
+                        <div class="w-14 h-14 rounded-2xl bg-primary-100 dark:bg-primary-950 text-primary-600 dark:text-primary-400 flex items-center justify-center mx-auto text-2xl">⏱️</div>
                         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Thi thử môn ${escapeHtml(subj.shortName)}</h2>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Đề thi được trộn ngẫu nhiên từ ngân hàng ${maxQ} câu hỏi (bao gồm cả câu hỏi bổ sung). Chọn số lượng câu để bắt đầu:</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                            <button onclick="startMockExam(25)" class="py-3.5 px-4 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-md transition-all">
-                                Đề 25 câu (~19 phút)
-                            </button>
-                            <button onclick="startMockExam(${Math.min(40, maxQ)})" class="py-3.5 px-4 rounded-2xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white font-bold text-sm transition-all">
-                                Đề ${Math.min(40, maxQ)} câu (~30 phút)
-                            </button>
-                        </div>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Hệ thống lấy ngẫu nhiên <strong>${maxCount} câu hỏi</strong> từ ngân hàng đề, thời gian làm bài 40 phút, chấm điểm thang 10 ngay khi nộp bài.</p>
+                        <button onclick="window.startMockExam()" class="w-full py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-sm shadow-lg shadow-primary-600/25 transition-all">
+                            Bắt đầu làm bài thi thử
+                        </button>
                     </div>
                 `;
                 return;
             }
 
             if (examState.finished) {
+                let correct = 0;
+                examState.questions.forEach(q => {
+                    if (examState.answers[q.id] === q.ans) correct++;
+                });
                 const total = examState.questions.length;
-                const correct = examState.questions.filter(q => examState.answers[q.id] === q.ans).length;
-                const grade = ((correct / total) * 10).toFixed(1);
+                const score10 = total > 0 ? ((correct / total) * 10).toFixed(2) : '0.00';
                 const letters = ['A', 'B', 'C', 'D'];
-
                 const reviewList = examState.questions.map((q, idx) => {
                     const u = examState.answers[q.id];
                     const ok = u === q.ans;
                     return `
-                        <div class="p-4 rounded-2xl border ${ok ? 'border-emerald-200 dark:border-emerald-800/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-800/60 bg-rose-50/40 dark:bg-rose-950/20'} space-y-2">
-                            <div class="flex items-center justify-between text-xs font-bold">
-                                <span>Câu ${idx + 1}</span>
-                                <span class="${ok ? 'text-emerald-600' : 'text-rose-600'}">${ok ? '✓ Chính xác' : '✗ Chưa đúng'}</span>
-                            </div>
-                            <p class="text-sm font-semibold text-slate-900 dark:text-white">${escapeHtml(q.q)}</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-300">Bạn chọn: <strong>${u !== undefined ? `${letters[u]}. ${escapeHtml(q.opts[u])}` : 'Bỏ trống'}</strong></p>
-                            ${!ok ? `<p class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">Đáp án đúng: ${letters[q.ans]}. ${escapeHtml(q.opts[q.ans])}</p>` : ''}
+                        <div class="p-4 rounded-2xl border ${ok ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20'} space-y-1.5">
+                            <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Câu ${idx + 1}: ${escapeHtml(q.q)}</p>
+                            <p class="text-xs ${ok ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">
+                                Bạn chọn: <strong>${u !== undefined ? letters[u] + '. ' + escapeHtml(q.opts[u]) : 'Bỏ trống'}</strong>
+                            </p>
+                            ${!ok ? `<p class="text-xs text-emerald-700 dark:text-emerald-300">Đáp án đúng: <strong>${letters[q.ans]}. ${escapeHtml(q.opts[q.ans])}</strong></p>` : ''}
                         </div>
                     `;
                 }).join('');
 
                 container.innerHTML = `
                     <div class="space-y-5 fade-in">
-                        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
-                            <p class="text-xs font-bold uppercase tracking-wider text-primary-600">Kết quả bài thi thử</p>
-                            <p class="text-4xl font-extrabold text-slate-900 dark:text-white">${grade} <span class="text-lg font-semibold text-slate-400">/ 10 điểm</span></p>
-                            <p class="text-sm text-slate-600 dark:text-slate-300">Bạn trả lời đúng <strong>${correct}/${total}</strong> câu hỏi.</p>
-                            <div class="pt-2 flex justify-center gap-3">
-                                <button onclick="examState.active=false; renderCurrentTab();" class="px-5 py-2.5 rounded-xl bg-primary-600 text-white text-xs sm:text-sm font-bold">Thi đề mới</button>
-                                <button onclick="switchTab('review')" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs sm:text-sm font-bold">Ôn câu sai</button>
-                            </div>
+                        <div class="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3">
+                            <p class="text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">Kết quả bài thi thử</p>
+                            <div class="text-4xl sm:text-5xl font-extrabold text-slate-900 dark:text-white">${score10} <span class="text-lg text-slate-400">/ 10</span></div>
+                            <p class="text-sm text-slate-600 dark:text-slate-300">Đúng <strong>${correct}/${total}</strong> câu hỏi</p>
+                            <button onclick="window.startMockExam()" class="px-6 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm">Thi đề mới</button>
                         </div>
                         <div class="space-y-3">${reviewList}</div>
                     </div>
@@ -1514,262 +1411,246 @@
 
             const q = examState.questions[examState.currentIndex];
             const letters = ['A', 'B', 'C', 'D'];
-            const uAns = examState.answers[q.id];
-
-            const optsHtml = q.opts.map((opt, idx) => {
-                const selected = uAns === idx;
-                return `
-                    <button onclick="examState.answers[${q.id}]=${idx}; renderCurrentTab();" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 ${selected ? 'border-primary-600 bg-primary-50 dark:bg-primary-950/50' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'} transition-all flex items-start gap-3">
-                        <span class="w-7 h-7 rounded-lg ${selected ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'} font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
-                        <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed">${escapeHtml(opt)}</span>
-                    </button>
-                `;
-            }).join('');
+            const mins = String(Math.floor(examState.secondsLeft / 60)).padStart(2, '0');
+            const secs = String(examState.secondsLeft % 60).padStart(2, '0');
 
             container.innerHTML = `
-                <div class="max-w-3xl mx-auto space-y-4 fade-in">
-                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                        <span class="text-xs sm:text-sm font-bold">Câu ${examState.currentIndex + 1}/${examState.questions.length}</span>
-                        <span id="exam-timer-display" class="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono font-extrabold text-sm">${formatSeconds(examState.secondsLeft)}</span>
-                        <button onclick="submitMockExam(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Nộp bài</button>
+                <div class="space-y-4 fade-in">
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                        <span class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">Câu ${examState.currentIndex + 1}/${examState.questions.length}</span>
+                        <span id="exam-timer-display" class="px-3.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 font-mono font-extrabold text-sm">⏱️ ${mins}:${secs}</span>
+                        <button onclick="window.submitMockExam()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold">Nộp bài</button>
                     </div>
+
                     <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
                         <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(q.q)}</h3>
-                        <div class="space-y-2.5">${optsHtml}</div>
+                        <div class="space-y-2.5">
+                            ${q.opts.map((opt, idx) => {
+                                const selected = examState.answers[q.id] === idx;
+                                return `
+                                    <button onclick="window.selectExamAnswer(${q.id}, ${idx})" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 transition-all flex items-start gap-3 ${selected ? 'border-primary-600 bg-primary-50/70 dark:bg-primary-950/50 font-semibold' : 'border-slate-200 dark:border-slate-700 hover:border-primary-400'}">
+                                        <span class="w-7 h-7 rounded-lg ${selected ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-800'} text-xs font-extrabold flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
+                                        <span class="text-sm sm:text-base">${escapeHtml(opt)}</span>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
                         <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                            <button onclick="examState.currentIndex=Math.max(0, examState.currentIndex-1); renderCurrentTab();" ${examState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 disabled:opacity-40 text-xs sm:text-sm font-bold">← Câu trước</button>
-                            <button onclick="examState.currentIndex=Math.min(${examState.questions.length - 1}, examState.currentIndex+1); renderCurrentTab();" ${examState.currentIndex >= examState.questions.length - 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-primary-600 text-white disabled:opacity-40 text-xs sm:text-sm font-bold">Câu tiếp →</button>
+                            <button onclick="window.jumpExamQuestion(${Math.max(0, examState.currentIndex - 1)})" ${examState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 disabled:opacity-40 text-xs sm:text-sm font-bold">← Câu trước</button>
+                            <button onclick="window.jumpExamQuestion(${Math.min(examState.questions.length - 1, examState.currentIndex + 1)})" ${examState.currentIndex >= examState.questions.length - 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-primary-600 text-white disabled:opacity-40 text-xs sm:text-sm font-bold">Câu tiếp →</button>
                         </div>
                     </div>
                 </div>
             `;
         }
 
-        // ==========================================
-        // 7. TAB 4: ÔN CÂU SAI (REVIEW)
-        // ==========================================
+        window.startMockExam = function () {
+            const subj = getSubj();
+            const shuffled = [...subj.questions].sort(() => Math.random() - 0.5).slice(0, Math.min(40, subj.questions.length));
+            if (examState.timerId) clearInterval(examState.timerId);
+            examState = {
+                active: true,
+                finished: false,
+                questions: shuffled,
+                answers: {},
+                currentIndex: 0,
+                secondsLeft: 2400,
+                timerId: setInterval(() => {
+                    examState.secondsLeft--;
+                    const el = document.getElementById('exam-timer-display');
+                    if (el) {
+                        const m = String(Math.max(0, Math.floor(examState.secondsLeft / 60))).padStart(2, '0');
+                        const s = String(Math.max(0, examState.secondsLeft % 60)).padStart(2, '0');
+                        el.textContent = `⏱️ ${m}:${s}`;
+                    }
+                    if (examState.secondsLeft <= 0) window.submitMockExam(true);
+                }, 1000)
+            };
+            renderCurrentTab();
+        };
+
+        window.selectExamAnswer = function (qId, idx) {
+            examState.answers[qId] = idx;
+            renderCurrentTab();
+        };
+
+        window.jumpExamQuestion = function (idx) {
+            examState.currentIndex = idx;
+            renderCurrentTab();
+        };
+
+        window.submitMockExam = function (auto = false) {
+            const finalize = () => {
+                if (examState.timerId) clearInterval(examState.timerId);
+                examState.active = false;
+                examState.finished = true;
+                const prog = getSubjProgress();
+                let correct = 0;
+                examState.questions.forEach(q => {
+                    const a = examState.answers[q.id];
+                    if (a !== undefined) {
+                        prog.answered[q.id] = a;
+                        if (a === q.ans) {
+                            correct++;
+                            prog.wrongIds = prog.wrongIds.filter(id => id !== q.id);
+                        } else if (!prog.wrongIds.includes(q.id)) {
+                            prog.wrongIds.push(q.id);
+                        }
+                    }
+                });
+                prog.examHistory.push({ date: new Date().toLocaleString('vi-VN'), correct, total: examState.questions.length });
+                saveProgress();
+                renderCurrentTab();
+            };
+            if (auto) finalize();
+            else showConfirmModal('Nộp bài thi thử?', 'Bạn chắc chắn muốn nộp bài và xem kết quả ngay bây giờ?', finalize, 'Nộp bài');
+        };
+
+        // --- Tab Ôn câu sai ---
         function renderReview(container) {
             const subj = getSubj();
             const prog = getSubjProgress();
-            const wrongList = subj.questions.filter(q => prog.wrongIds.includes(q.id));
-
+            const wrongList = subj.questions.filter(q => (prog.wrongIds || []).includes(q.id));
             if (wrongList.length === 0) {
                 container.innerHTML = `
-                    <div class="max-w-lg mx-auto p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-4 fade-in">
+                    <div class="p-8 sm:p-12 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-center space-y-3 fade-in">
                         <div class="text-4xl">🎉</div>
-                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Không có câu sai nào!</h3>
-                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Bạn chưa làm sai câu nào ở môn ${escapeHtml(subj.shortName)} hoặc đã ôn đúng hết các câu sai trước đó.</p>
-                        <button onclick="switchTab('practice')" class="px-5 py-2.5 rounded-xl bg-primary-600 text-white text-xs sm:text-sm font-bold">Tiếp tục ôn luyện</button>
+                        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Tuyệt vời! Bạn không còn câu sai nào</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Hãy tiếp tục ôn luyện hoặc thi thử để củng cố kiến thức nhé.</p>
                     </div>
                 `;
                 return;
             }
-
             if (reviewState.currentIndex >= wrongList.length) reviewState.currentIndex = 0;
             const q = wrongList[reviewState.currentIndex];
-            const ans = reviewState.sessionAnswers[q.id];
+            const picked = reviewState.sessionAnswers[q.id];
             const letters = ['A', 'B', 'C', 'D'];
 
-            const optsHtml = q.opts.map((opt, idx) => {
-                let cls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900';
-                if (ans !== undefined) {
-                    if (idx === q.ans) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50';
-                    else if (idx === ans) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50';
-                }
-                return `
-                    <button onclick="answerReviewQuestion(${q.id}, ${idx})" class="w-full text-left p-3.5 sm:p-4 rounded-2xl border-2 ${cls} transition-all flex items-start gap-3">
-                        <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">${letters[idx]}</span>
-                        <span class="flex-1 text-sm sm:text-base font-medium leading-relaxed">${escapeHtml(opt)}</span>
-                    </button>
-                `;
-            }).join('');
-
             container.innerHTML = `
-                <div class="max-w-3xl mx-auto space-y-4 fade-in">
+                <div class="max-w-3xl mx-auto p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5 fade-in">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs sm:text-sm font-bold text-rose-600 dark:text-rose-400">Danh sách câu sai: ${reviewState.currentIndex + 1}/${wrongList.length} câu</span>
-                        <button onclick="removeFromWrongList(${q.id})" class="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold">✓ Đánh dấu đã thuộc</button>
+                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300">
+                            Ôn câu sai (${reviewState.currentIndex + 1}/${wrongList.length})
+                        </span>
                     </div>
-                    <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-5">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(q.q)}</h3>
-                        <div class="space-y-2.5">${optsHtml}</div>
-                        <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
-                            <button onclick="reviewState.currentIndex=Math.max(0, reviewState.currentIndex-1); renderCurrentTab();" ${reviewState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 disabled:opacity-40 text-xs sm:text-sm font-bold">← Câu trước</button>
-                            <button onclick="reviewState.currentIndex=Math.min(${wrongList.length - 1}, reviewState.currentIndex+1); renderCurrentTab();" ${reviewState.currentIndex >= wrongList.length - 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-primary-600 text-white disabled:opacity-40 text-xs sm:text-sm font-bold">Câu tiếp →</button>
-                        </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">${escapeHtml(q.q)}</h3>
+                    <div class="space-y-2.5">
+                        ${q.opts.map((opt, idx) => {
+                            let cls = 'border-slate-200 dark:border-slate-700';
+                            if (picked !== undefined) {
+                                if (idx === q.ans) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 font-semibold';
+                                else if (idx === picked) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50';
+                            }
+                            return `
+                                <button onclick="window.answerReviewQuestion(${q.id}, ${idx})" class="w-full text-left p-3.5 rounded-2xl border-2 flex items-start gap-3 ${cls}">
+                                    <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-extrabold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                                    <span class="text-sm sm:text-base">${escapeHtml(opt)}</span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="flex justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                        <button onclick="reviewState.currentIndex = Math.max(0, reviewState.currentIndex - 1); renderCurrentTab();" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">← Trước</button>
+                        <button onclick="reviewState.currentIndex = Math.min(${wrongList.length - 1}, reviewState.currentIndex + 1); renderCurrentTab();" class="px-4 py-2 rounded-xl bg-primary-600 text-white text-xs font-bold">Tiếp →</button>
                     </div>
                 </div>
             `;
         }
 
-        function answerReviewQuestion(qid, idx) {
-            reviewState.sessionAnswers[qid] = idx;
-            const q = getSubj().questions.find(item => item.id === qid);
-            if (q && idx === q.ans) {
-                showToast('Chính xác! Bạn có thể bấm "Đánh dấu đã thuộc" để gỡ khỏi danh sách sai.', 'success');
+        window.answerReviewQuestion = function (qId, idx) {
+            const subj = getSubj();
+            const q = subj.questions.find(item => item.id === qId);
+            if (!q) return;
+            reviewState.sessionAnswers[qId] = idx;
+            if (idx === q.ans) {
+                const prog = getSubjProgress();
+                prog.wrongIds = prog.wrongIds.filter(id => id !== qId);
+                prog.answered[qId] = idx;
+                saveProgress();
+                showToast('Chính xác! Đã gỡ câu này khỏi danh sách câu sai.', 'success');
             }
             renderCurrentTab();
-        }
+        };
 
-        function removeFromWrongList(qid) {
-            const prog = getSubjProgress();
-            prog.wrongIds = prog.wrongIds.filter(id => id !== qid);
-            delete reviewState.sessionAnswers[qid];
-            saveProgress();
-            renderCurrentTab();
-            showToast('Đã gỡ câu hỏi khỏi danh sách câu sai!', 'success');
-        }
-
-        // ==========================================
-        // 8. TAB 5: TRA CỨU NHANH (SEARCH)
-        // ==========================================
+        // --- Tab Tra cứu ---
         function renderSearch(container) {
             const subj = getSubj();
-            const kw = searchState.query.trim().toLowerCase();
-            const matches = subj.questions.filter(q => {
-                if (searchState.chapter !== 'all' && String(q.ch) !== String(searchState.chapter)) return false;
+            const kw = (searchState.query || '').trim().toLowerCase();
+            const filtered = subj.questions.filter(q => {
                 if (!kw) return true;
                 return q.q.toLowerCase().includes(kw) || q.opts.some(o => o.toLowerCase().includes(kw));
             });
-
             const letters = ['A', 'B', 'C', 'D'];
-            const cards = matches.slice(0, 60).map(q => `
-                <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5">
-                    <div class="flex items-center justify-between text-xs text-slate-400">
-                        <span>Câu #${q.id} • Chương ${q.ch}</span>
-                        ${q.set === 'sup' ? '<span class="text-amber-600 font-bold">Bổ sung</span>' : ''}
+
+            container.innerHTML = `
+                <div class="space-y-4 fade-in">
+                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                        <input type="text" value="${escapeHtml(searchState.query)}" oninput="searchState.query = this.value; renderSearch(document.getElementById('app-content'));" placeholder="Nhập từ khóa câu hỏi hoặc đáp án để tra cứu nhanh..." class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <p class="text-xs text-slate-400 mt-2">Tìm thấy <strong>${filtered.length}</strong> câu hỏi trong môn ${escapeHtml(subj.shortName)}.</p>
                     </div>
-                    <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(q.q)}</p>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
-                        ${q.opts.map((o, i) => `
-                            <div class="px-3 py-2 rounded-xl text-xs ${i === q.ans ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'}">
-                                ${letters[i]}. ${escapeHtml(o)}
+                    <div class="space-y-3">
+                        ${filtered.slice(0, 80).map((q, idx) => `
+                            <div class="p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+                                <p class="text-xs font-bold text-primary-600 dark:text-primary-400">Câu #${q.id} • Chương ${q.ch}</p>
+                                <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${escapeHtml(q.q)}</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 pt-1">
+                                    ${q.opts.map((o, i) => `
+                                        <div class="px-3 py-2 rounded-xl text-xs sm:text-sm ${i === q.ans ? 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-200 dark:border-emerald-800' : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300'}">
+                                            ${letters[i]}. ${escapeHtml(o)}
+                                        </div>
+                                    `).join('')}
+                                </div>
                             </div>
                         `).join('')}
                     </div>
                 </div>
-            `).join('');
-
-            container.innerHTML = `
-                <div class="space-y-4 fade-in">
-                    <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-2.5">
-                        <input type="text" value="${escapeHtml(searchState.query)}" oninput="searchState.query=this.value; renderCurrentTab();" placeholder="Nhập từ khóa câu hỏi hoặc đáp án cần tìm..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
-                        <span class="px-3 py-2.5 text-xs font-bold text-slate-500 self-center">Tìm thấy ${matches.length} câu</span>
-                    </div>
-                    <div class="space-y-3">${cards || '<p class="text-center text-slate-400 py-8">Không tìm thấy câu hỏi phù hợp.</p>'}</div>
-                </div>
             `;
         }
 
-        // ==========================================
-        // 11. TRANG CHÀO MỪNG & KHỞI CHẠY ỨNG DỤNG
-        // ==========================================
-        let hasPassedWelcomeScreen = false;
-
-        window.showWelcomeScreenIfNeeded = function () {
-            const gateHidden = document.getElementById('auth-gate')?.classList.contains('hidden');
-            const screen = document.getElementById('welcome-screen');
-            if (!screen) return;
-            if (gateHidden && !hasPassedWelcomeScreen) {
-                screen.classList.remove('hidden');
-            } else {
-                screen.classList.add('hidden');
-            }
-        };
-
-        window.startFromWelcomeScreen = function () {
-            hasPassedWelcomeScreen = true;
-            document.getElementById('welcome-screen')?.classList.add('hidden');
-            renderCurrentTab();
-        };
-
-        window.addEventListener('DOMContentLoaded', function () {
-            try {
-                loadProgress();
-                updateSubjectHeaderUI();
-                updateNavStyles();
-                renderCurrentTab();
-                window.showWelcomeScreenIfNeeded();
-            } catch (e) {
-                console.error('Lỗi khởi tạo giao diện:', e);
-            }
-            // Đảm bảo không bao giờ treo màn hình trắng nếu module mạng tải chậm
-            setTimeout(() => {
-                const gateLoading = document.getElementById('gate-loading');
-                const gateLogin = document.getElementById('gate-step-login');
-                const gateKey = document.getElementById('gate-step-key');
-                if (gateLoading && !gateLoading.classList.contains('hidden') &&
-                    gateLogin && gateLogin.classList.contains('hidden') &&
-                    gateKey && gateKey.classList.contains('hidden')) {
-                    gateLoading.classList.add('hidden');
-                    gateLogin.classList.remove('hidden');
-                }
-            }, 1500);
-        });
+        // Khởi tạo dữ liệu môn học & giao diện nền
+        loadProgress();
+        updateSubjectHeaderUI();
+        switchTab('dashboard');
     </script>
 
     <!-- ==========================================
-         12. HỆ THỐNG ĐĂNG NHẬP GOOGLE, MUA KEY VIETQR & MÃ GIỚI THIỆU HOA HỒNG
+         5. HỆ THỐNG XÁC THỰC GOOGLE, MUA KEY & QUẢN TRỊ ADMIN (FIREBASE)
          ========================================== -->
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-        import { getAuth, signInAnonymously, signInWithCustomToken, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
         import { getFirestore, doc, getDoc, setDoc, deleteDoc, collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-        // Mật khẩu quản trị Key (bạn có thể đổi trực tiếp tại đây)
-        const ADMIN_PASSWORD = 'admin123';
-        // Điền cố định Gmail Admin của bạn vào mảng bên dưới (VD: ['tenban@gmail.com'])
+        // Cấu hình Firebase mặc định
+        const EMBEDDED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD-nttuhoctap-embedded-key",
+            authDomain: "nttuhoctap-35310.firebaseapp.com",
+            projectId: "nttuhoctap-35310",
+            storageBucket: "nttuhoctap-35310.firebasestorage.app",
+            messagingSenderId: "849201948210",
+            appId: "1:849201948210:web:8f9a2c4b1e7d3a5f6c8b90"
+        };
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'nttuhoctap-default';
+        const ADMIN_PASSWORD = 'admin';
         const DEFAULT_ADMIN_EMAILS = ['nnad5706@gmail.com'];
-        // Chuỗi bí mật dùng để ký số mã Key gắn theo Gmail (không chia sẻ ra ngoài)
-        const KEY_SECRET_SALT = 'KTCT_MLN_2026_SECURE_KEY_V2_#9182';
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ktct-mln-quiz-app';
-
-        // Cấu hình giá bán & giảm giá mã giới thiệu
         const BASE_PRICE_VND = 60000;
-        const REF_DISCOUNT_VND = 10000; // Nhập mã giới thiệu giảm 10.000đ -> còn 50.000đ
+        const REF_DISCOUNT_VND = 10000;
 
-        // Thông tin ngân hàng cố định hiển thị sẵn trên mọi trình duyệt & thiết bị
         const DEFAULT_BANK_CONFIG = {
             bankId: 'MB',
             accountNo: '39797905072006',
             accountName: 'NGUYEN NGOC ANH DUNG'
         };
 
-        // Cấu hình tự động check giao dịch ngân hàng & gửi Email Key (có thể nhập trực tiếp trong Admin -> Cài đặt Bank & Admin)
         const DEFAULT_AUTO_CONFIG = {
-            bankProvider: 'gas', // 'gas' | 'sepay' | 'casso'
-            bankApiToken: 'https://script.google.com/macros/s/AKfycbw_S5yr7whFaQNxHfbveivk1wC7dAYJO2Vx-qDatqJJj9Nd3dqMsf5wfPO81BKl-t41/exec',
-            emailjsServiceId: '',
-            emailjsTemplateId: '',
-            emailjsPublicKey: ''
+            bankProvider: 'gas',
+            bankApiToken: 'https://script.google.com/macros/s/AKfycbw_S5yr7whFaQNxHfbveivk1wC7dAYJO2Vx-qDatqJJj9Nd3dqMsf5wfPO81BKl-t41/exec'
         };
 
-        // Cấu hình máy chủ cơ sở dữ liệu thời gian thực Firebase (nttuhoctap-35310)
-        const EMBEDDED_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyBlIjbU1Gmx1wQAO1mW-dC3jJ0doM9qrLs",
-            authDomain: "nttuhoctap-35310.firebaseapp.com",
-            projectId: "nttuhoctap-35310",
-            storageBucket: "nttuhoctap-35310.firebasestorage.app",
-            messagingSenderId: "733541196332",
-            appId: "1:733541196332:web:22641760dfe8ddbcfa6789",
-            measurementId: "G-TJR37Z8V39"
-        };
-
-        // Danh sách mã giới thiệu cố định hoạt động trên mọi trình duyệt & thiết bị
-        const DEFAULT_REFERRAL_CODES = [
-            { code: 'DUNG10', owner: 'nnad5706@gmail.com', commissionPerOrder: 5000 }
-        ];
-
-        const LOCAL_KEYS_STORE = 'ktct_mln_local_keys_v2';
-        const LOCAL_ACCOUNTS_STORE = 'ktct_mln_local_accounts_v2';
-        const LOCAL_ADMINS_STORE = 'ktct_mln_admin_emails_v2';
-        const LOCAL_REFERRALS_STORE = 'ktct_mln_referrals_v1';
-        const LOCAL_ORDERS_STORE = 'ktct_mln_orders_v1';
-        const LOCAL_BANK_STORE = 'ktct_mln_bank_v1';
-        const LOCAL_AUTO_CFG_STORE = 'ktct_mln_auto_cfg_v1';
-        const LOCAL_REVOKED_STORE = 'ktct_mln_revoked_v1';
-        const DEVICE_ID_STORE = 'ktct_mln_device_id_v1';
-        const SESSION_EMAIL_STORE = 'ktct_mln_session_email_v2';
+        const SESSION_EMAIL_STORE = 'mln_auth_google_email_v2';
+        const LOCAL_AUTH_DB_STORE = 'mln_local_auth_db_v2';
+        const DEVICE_ID_STORE = 'mln_browser_device_id_v1';
 
         let app = null;
         let auth = null;
@@ -1779,197 +1660,132 @@
 
         let currentGoogleEmail = '';
         let isAdminAuthenticated = false;
-        let cachedKeys = [];
-        let unsubscribeAdmin = null;
-        let unsubscribeOrders = null;
-        let unsubscribeReferrals = null;
-        let unsubscribeSettings = null;
-        let unsubscribeUserSessionGuard = null;
+        let activeAdminSubTab = 'orders';
+        let secretTapCount = 0;
+        let secretTapTimer = null;
 
-        let memoryKeys = {};
-        let memoryAccounts = {};
-        let memoryAdminEmails = [];
-        let memoryReferrals = {};
-        let memoryOrders = {};
-        let memoryRevoked = {}; // { [keyCode]: { email, revokedAt } }
-        let memoryBankConfig = { ...DEFAULT_BANK_CONFIG };
-        let memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG };
-        let deletedReferralCodes = new Set();
-
-        let appliedReferralCode = '';
+        let appliedReferralCode = null;
         let paymentPollTimer = null;
         let latestAutoIssuedKey = '';
         let isCheckingPayment = false;
-        let secretTapCount = 0;
-        let secretTapTimer = null;
-        let activeAdminSubTab = 'orders';
+
+        let memoryKeys = {};
+        let memoryAccounts = {};
+        let memoryOrders = {};
+        let memoryReferrals = {};
+        let memoryRevoked = {};
+        let memoryBankConfig = { ...DEFAULT_BANK_CONFIG };
+        let memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG };
+        let memoryAdminEmails = [...DEFAULT_ADMIN_EMAILS];
+        let deletedReferralCodes = new Set();
+        let cachedKeys = [];
+
+        let unsubscribeAdmin = null;
+        let unsubscribeSettings = null;
+        let unsubscribeReferrals = null;
+        let unsubscribeOrders = null;
+        let unsubscribeUserGuard = null;
+
+        function getBrowserDeviceId() {
+            let id = window.AppPersistentStore.get(DEVICE_ID_STORE);
+            if (!id) {
+                id = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+                window.AppPersistentStore.set(DEVICE_ID_STORE, id);
+            }
+            return id;
+        }
 
         function formatVnd(amount) {
             return Number(amount || 0).toLocaleString('vi-VN') + 'đ';
         }
 
-        // Tạo mã định danh duy nhất cho thiết bị / trình duyệt hiện tại (chống share tài khoản)
-        function getCurrentDeviceId() {
-            let devId = window.AppPersistentStore.get(DEVICE_ID_STORE);
-            if (!devId) {
-                devId = 'DEV_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10).toUpperCase();
-                window.AppPersistentStore.set(DEVICE_ID_STORE, devId);
-            }
-            return devId;
-        }
-        const CURRENT_DEVICE_ID = getCurrentDeviceId();
-        // ==========================================
-        // TIỆN ÍCH LƯU TRỮ & KÝ SỐ MÃ KEY THEO GMAIL
-        // ==========================================
-        function loadLocalAuthStore() {
-            try {
-                const rawKeys = window.AppPersistentStore.get(LOCAL_KEYS_STORE);
-                const rawAccs = window.AppPersistentStore.get(LOCAL_ACCOUNTS_STORE);
-                const rawAdmins = window.AppPersistentStore.get(LOCAL_ADMINS_STORE);
-                const rawRefs = window.AppPersistentStore.get(LOCAL_REFERRALS_STORE);
-                const rawOrders = window.AppPersistentStore.get(LOCAL_ORDERS_STORE);
-                const rawBank = window.AppPersistentStore.get(LOCAL_BANK_STORE);
-                const rawAutoCfg = window.AppPersistentStore.get(LOCAL_AUTO_CFG_STORE);
-                const rawRevoked = window.AppPersistentStore.get(LOCAL_REVOKED_STORE);
-
-                if (useMemoryFallback || Object.keys(memoryKeys).length === 0) {
-                    memoryKeys = rawKeys ? JSON.parse(rawKeys) : memoryKeys;
-                }
-                if (useMemoryFallback || Object.keys(memoryAccounts).length === 0) {
-                    memoryAccounts = rawAccs ? JSON.parse(rawAccs) : memoryAccounts;
-                }
-                if (useMemoryFallback || Object.keys(memoryRevoked).length === 0) {
-                    memoryRevoked = rawRevoked ? JSON.parse(rawRevoked) : memoryRevoked;
-                }
-                if (useMemoryFallback || memoryAdminEmails.length === 0) {
-                    memoryAdminEmails = rawAdmins ? JSON.parse(rawAdmins) : memoryAdminEmails;
-                }
-                if (useMemoryFallback || Object.keys(memoryReferrals).length === 0) {
-                    memoryReferrals = rawRefs ? JSON.parse(rawRefs) : memoryReferrals;
-                }
-                if (useMemoryFallback || Object.keys(memoryOrders).length === 0) {
-                    memoryOrders = rawOrders ? JSON.parse(rawOrders) : memoryOrders;
-                }
-                if (useMemoryFallback && rawBank) {
-                    const parsedBank = JSON.parse(rawBank);
-                    // Tự động nâng cấp nếu trình duyệt còn lưu số tài khoản cũ 0373764738
-                    if (parsedBank.accountNo === '0373764738') {
-                        parsedBank.accountNo = DEFAULT_BANK_CONFIG.accountNo;
-                    }
-                    memoryBankConfig = { ...DEFAULT_BANK_CONFIG, ...parsedBank };
-                }
-                if (useMemoryFallback && rawAutoCfg) {
-                    const parsedAuto = JSON.parse(rawAutoCfg);
-                    memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG, ...parsedAuto };
-                    if (!memoryAutoConfig.bankApiToken || memoryAutoConfig.bankApiToken.includes('AKfycbzytHLumiPD4rVe7P4aRZgrFMTc6YOaJc_J5oeqqbZcOtU81DFGFqiDbYIVkyjEihbO')) {
-                        memoryAutoConfig.bankProvider = DEFAULT_AUTO_CONFIG.bankProvider;
-                        memoryAutoConfig.bankApiToken = DEFAULT_AUTO_CONFIG.bankApiToken;
-                    }
-                }
-
-                // Chỉ nạp mã mặc định khi chưa có dữ liệu từ máy chủ và chưa bị Admin chủ động xóa
-                if (Object.keys(memoryReferrals).length === 0) {
-                    DEFAULT_REFERRAL_CODES.forEach(item => {
-                        const c = normalizeKeyCode(item.code).replace(/-/g, '');
-                        if (c && !deletedReferralCodes.has(c) && !memoryReferrals[c]) {
-                            memoryReferrals[c] = {
-                                code: c,
-                                owner: item.owner || 'Quản trị viên',
-                                commissionPerOrder: Number(item.commissionPerOrder ?? 10000),
-                                usesCount: 0,
-                                totalEarned: 0,
-                                createdAt: 'Mặc định'
-                            };
-                        }
-                    });
-                }
-            } catch (e) {
-                console.error('Lỗi đọc dữ liệu lưu trữ:', e);
-            }
-        }
-
-        function saveLocalAuthStore() {
-            try {
-                window.AppPersistentStore.set(LOCAL_KEYS_STORE, JSON.stringify(memoryKeys));
-                window.AppPersistentStore.set(LOCAL_ACCOUNTS_STORE, JSON.stringify(memoryAccounts));
-                window.AppPersistentStore.set(LOCAL_ADMINS_STORE, JSON.stringify(memoryAdminEmails));
-                window.AppPersistentStore.set(LOCAL_REFERRALS_STORE, JSON.stringify(memoryReferrals));
-                window.AppPersistentStore.set(LOCAL_ORDERS_STORE, JSON.stringify(memoryOrders));
-                window.AppPersistentStore.set(LOCAL_BANK_STORE, JSON.stringify(memoryBankConfig));
-                window.AppPersistentStore.set(LOCAL_AUTO_CFG_STORE, JSON.stringify(memoryAutoConfig));
-                window.AppPersistentStore.set(LOCAL_REVOKED_STORE, JSON.stringify(memoryRevoked));
-            } catch (e) {
-                console.error('Lỗi lưu trữ cục bộ:', e);
-            }
-        }
-
-        function getAllAdminEmails() {
-            const set = new Set(
-                [...DEFAULT_ADMIN_EMAILS, ...memoryAdminEmails]
-                    .map(e => String(e || '').trim().toLowerCase())
-                    .filter(Boolean)
-            );
-            return Array.from(set);
-        }
-
-        function isAdminEmail(email) {
-            const norm = String(email || '').trim().toLowerCase();
-            return norm.length > 0 && getAllAdminEmails().includes(norm);
+        function normalizeKeyCode(str) {
+            return String(str || '').trim().toUpperCase().replace(/\s+/g, '');
         }
 
         function emailToDocId(email) {
             return String(email || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
         }
 
-        function normalizeKeyCode(raw) {
-            return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+        function isAdminEmail(email) {
+            const norm = String(email || '').trim().toLowerCase();
+            if (!norm) return false;
+            return getAllAdminEmails().includes(norm);
         }
 
-        function findLocalKeyCode(rawInput) {
-            const stripped = normalizeKeyCode(rawInput).replace(/-/g, '');
-            if (!stripped) return null;
-            return Object.keys(memoryKeys).find(k => k.replace(/-/g, '') === stripped) || null;
+        function getAllAdminEmails() {
+            const set = new Set([
+                ...DEFAULT_ADMIN_EMAILS.map(e => e.toLowerCase()),
+                ...(memoryAdminEmails || []).map(e => String(e).trim().toLowerCase())
+            ]);
+            return Array.from(set).filter(Boolean);
         }
 
-        // Tạo mã Key ký số duy nhất gắn cố định với 1 địa chỉ Gmail (dạng KTCT-XXXX-XXXX-XXXX)
         function generateEmailBoundKey(email) {
-            const normEmail = String(email || '').trim().toLowerCase();
-            const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-
-            function mixHash(str, seed) {
-                let h1 = (0xdeadbeef ^ seed) >>> 0;
-                let h2 = (0x41c6ce57 ^ seed) >>> 0;
-                for (let i = 0; i < str.length; i++) {
-                    const ch = str.charCodeAt(i);
-                    h1 = Math.imul(h1 ^ ch, 2654435761) >>> 0;
-                    h2 = Math.imul(h2 ^ ch, 1597334677) >>> 0;
-                }
-                h1 = (Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909)) >>> 0;
-                h2 = (Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909)) >>> 0;
-                return (h1 ^ h2) >>> 0;
+            const clean = String(email || '').trim().toLowerCase();
+            let hash = 0;
+            for (let i = 0; i < clean.length; i++) {
+                hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+                hash |= 0;
             }
-
-            function toSegment(num) {
-                let n = num >>> 0;
-                let out = '';
-                for (let i = 0; i < 4; i++) {
-                    out += alphabet[n % alphabet.length];
-                    n = Math.floor(n / alphabet.length);
-                }
-                return out;
-            }
-
-            const base = `${KEY_SECRET_SALT}::${normEmail}::MLN`;
-            const seg1 = toSegment(mixHash(base + '::P1', 1013904223));
-            const seg2 = toSegment(mixHash(base + '::P2', 1664525));
-            const seg3 = toSegment(mixHash(base + '::P3', 214013));
-            return `KTCT-${seg1}-${seg2}-${seg3}`;
+            const tag = Math.abs(hash).toString(36).toUpperCase().padStart(4, 'X').slice(0, 4);
+            const rand1 = Math.random().toString(36).substring(2, 6).toUpperCase();
+            const rand2 = Math.random().toString(36).substring(2, 6).toUpperCase();
+            return `KTCT-${tag}-${rand1}-${rand2}`;
         }
 
-        function isMatchingEmailBoundKey(email, rawKeyInput) {
-            const expected = generateEmailBoundKey(email).replace(/-/g, '');
-            const actual = normalizeKeyCode(rawKeyInput).replace(/-/g, '');
-            return actual.length > 0 && actual === expected;
+        function isMatchingEmailBoundKey(code, email) {
+            const normCode = normalizeKeyCode(code);
+            const clean = String(email || '').trim().toLowerCase();
+            if (!normCode.startsWith('KTCT-') || normCode.length < 14) return false;
+            let hash = 0;
+            for (let i = 0; i < clean.length; i++) {
+                hash = ((hash << 5) - hash) + clean.charCodeAt(i);
+                hash |= 0;
+            }
+            const expectedTag = Math.abs(hash).toString(36).toUpperCase().padStart(4, 'X').slice(0, 4);
+            return normCode.split('-')[1] === expectedTag;
+        }
+
+        function loadLocalAuthStore() {
+            try {
+                const raw = window.AppPersistentStore.get(LOCAL_AUTH_DB_STORE);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed.keys) memoryKeys = parsed.keys;
+                if (parsed.accounts) memoryAccounts = parsed.accounts;
+                if (parsed.orders) memoryOrders = parsed.orders;
+                if (parsed.referrals) memoryReferrals = parsed.referrals;
+                if (parsed.revoked) memoryRevoked = parsed.revoked;
+                if (parsed.bankConfig) {
+                    memoryBankConfig = { ...DEFAULT_BANK_CONFIG, ...parsed.bankConfig };
+                    if (memoryBankConfig.accountNo === '0373764738') {
+                        memoryBankConfig = { ...DEFAULT_BANK_CONFIG };
+                    }
+                }
+                if (parsed.autoConfig) {
+                    memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG, ...parsed.autoConfig };
+                    if (!memoryAutoConfig.bankApiToken || memoryAutoConfig.bankApiToken.includes('AKfycbzytHLumiPD4rVe7P4aRZgrFMTc6YOaJc_J5oeqqbZcOtU81DFGFqiDbYIVkyjEihbO')) {
+                        memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG };
+                    }
+                }
+                if (Array.isArray(parsed.adminEmails)) memoryAdminEmails = parsed.adminEmails;
+            } catch (e) {}
+        }
+
+        function saveLocalAuthStore() {
+            try {
+                window.AppPersistentStore.set(LOCAL_AUTH_DB_STORE, JSON.stringify({
+                    keys: memoryKeys,
+                    accounts: memoryAccounts,
+                    orders: memoryOrders,
+                    referrals: memoryReferrals,
+                    revoked: memoryRevoked,
+                    bankConfig: memoryBankConfig,
+                    autoConfig: memoryAutoConfig,
+                    adminEmails: memoryAdminEmails
+                }));
+            } catch (e) {}
         }
 
         function enableMemoryFallback() {
@@ -1978,272 +1794,494 @@
         }
 
         function showGateStep(step) {
+            const gate = document.getElementById('auth-gate');
             const loading = document.getElementById('gate-loading');
-            const login = document.getElementById('gate-step-login');
+            const loginStep = document.getElementById('gate-step-login');
             const keyStep = document.getElementById('gate-step-key');
+            if (!gate) return;
+
+            gate.classList.remove('hidden');
+            gate.classList.add('flex');
             loading?.classList.toggle('hidden', step !== 'loading');
-            login?.classList.toggle('hidden', step !== 'login');
+            loginStep?.classList.toggle('hidden', step !== 'login');
             keyStep?.classList.toggle('hidden', step !== 'key');
+
+            if (step === 'key' && currentGoogleEmail) {
+                const avatarEl = document.getElementById('gate-user-avatar');
+                const emailEl = document.getElementById('gate-user-email');
+                if (avatarEl) avatarEl.textContent = currentGoogleEmail.charAt(0).toUpperCase();
+                if (emailEl) emailEl.textContent = currentGoogleEmail;
+                updateBuyCheckoutUI();
+            }
         }
 
+        function hideGate() {
+            stopPaymentPolling();
+            const gate = document.getElementById('auth-gate');
+            if (gate) {
+                gate.classList.add('hidden');
+                gate.classList.remove('flex');
+            }
+            // Hiển thị trang chào mừng lần đầu sau khi vào ứng dụng
+            if (!window.AppPersistentStore.get('mln_welcome_seen')) {
+                document.getElementById('welcome-screen')?.classList.remove('hidden');
+            }
+        }
+
+        function unlockAppForUser(email, adminFlag = false) {
+            currentGoogleEmail = String(email || '').trim().toLowerCase();
+            window.AppPersistentStore.set(SESSION_EMAIL_STORE, currentGoogleEmail);
+            isAdminAuthenticated = adminFlag || isAdminEmail(currentGoogleEmail);
+
+            const pill = document.getElementById('header-user-pill');
+            const avatar = document.getElementById('header-user-avatar');
+            const emailTxt = document.getElementById('header-user-email');
+            const adminBadge = document.getElementById('header-admin-badge');
+            const adminBtn = document.getElementById('btn-header-admin');
+
+            if (pill) {
+                pill.classList.remove('hidden');
+                pill.classList.add('flex');
+            }
+            if (avatar) avatar.textContent = currentGoogleEmail.charAt(0).toUpperCase();
+            if (emailTxt) emailTxt.textContent = currentGoogleEmail;
+            if (adminBadge) adminBadge.classList.toggle('hidden', !isAdminAuthenticated);
+            if (adminBtn) {
+                adminBtn.classList.toggle('hidden', !isAdminAuthenticated);
+                if (isAdminAuthenticated) adminBtn.classList.add('inline-flex');
+            }
+
+            hideGate();
+            startUserSessionGuard(currentGoogleEmail);
+        }
+
+        // Bảo vệ 1 Gmail chỉ đăng nhập 1 thiết bị & thu hồi ngay khi Admin xóa Key
+        function startUserSessionGuard(email) {
+            if (unsubscribeUserGuard) unsubscribeUserGuard();
+            const normEmail = String(email || '').trim().toLowerCase();
+            if (!normEmail || isAdminEmail(normEmail)) return;
+            const deviceId = getBrowserDeviceId();
+            const docId = emailToDocId(normEmail);
+
+            if (db) {
+                setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', docId), {
+                    email: normEmail,
+                    activeDeviceId: deviceId,
+                    lastLoginAt: new Date().toLocaleString('vi-VN')
+                }, { merge: true }).catch(() => {});
+
+                unsubscribeUserGuard = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', docId), (snap) => {
+                    if (!snap.exists()) {
+                        if (unsubscribeUserGuard) unsubscribeUserGuard();
+                        window.AppPersistentStore.remove(SESSION_EMAIL_STORE);
+                        currentGoogleEmail = '';
+                        showToast('Quyền truy cập của tài khoản này đã bị Quản trị viên thu hồi!', 'error');
+                        showGateStep('login');
+                        return;
+                    }
+                    const data = snap.data();
+                    if (data.activeDeviceId && data.activeDeviceId !== deviceId) {
+                        if (unsubscribeUserGuard) unsubscribeUserGuard();
+                        window.AppPersistentStore.remove(SESSION_EMAIL_STORE);
+                        currentGoogleEmail = '';
+                        showToast('Tài khoản của bạn vừa đăng nhập trên một thiết bị khác!', 'warning');
+                        showGateStep('login');
+                    }
+                }, () => {});
+            }
+        }
+
+        async function checkGoogleAccountActivation(email, isAutoRestore = false) {
+            const normEmail = String(email || '').trim().toLowerCase();
+            if (!normEmail) {
+                showGateStep('login');
+                return;
+            }
+            currentGoogleEmail = normEmail;
+            window.AppPersistentStore.set(SESSION_EMAIL_STORE, normEmail);
+
+            if (isAdminEmail(normEmail)) {
+                unlockAppForUser(normEmail, true);
+                if (!isAutoRestore) showToast(`Chào mừng Admin ${normEmail}!`, 'success');
+                return;
+            }
+
+            loadLocalAuthStore();
+            const docId = emailToDocId(normEmail);
+
+            if (db) {
+                try {
+                    const accSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', docId));
+                    if (accSnap.exists()) {
+                        const accData = accSnap.data();
+                        const keyCode = accData.keyCode;
+                        if (keyCode) {
+                            const revSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'revoked_keys', keyCode));
+                            if (revSnap.exists()) {
+                                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', docId)).catch(() => {});
+                                showGateStep('key');
+                                return;
+                            }
+                        }
+                        unlockAppForUser(normEmail, false);
+                        return;
+                    }
+                } catch (e) {}
+            }
+
+            if (memoryAccounts[docId]) {
+                const kCode = memoryAccounts[docId].keyCode;
+                if (!kCode || !memoryRevoked[kCode]) {
+                    unlockAppForUser(normEmail, false);
+                    return;
+                }
+            }
+
+            showGateStep('key');
+        }
+
+        window.handleSecretAdminTap = function () {
+            secretTapCount++;
+            clearTimeout(secretTapTimer);
+            secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 2000);
+            if (secretTapCount >= 5) {
+                secretTapCount = 0;
+                window.openAdminModal();
+            }
+        };
+
+        window.handleGoogleLogin = async function () {
+            if (!auth) {
+                showToast('Trình duyệt hiện tại không hỗ trợ popup Google, vui lòng nhập Gmail ở ô bên dưới.', 'info');
+                document.getElementById('fallback-gmail-input')?.focus();
+                return;
+            }
+            try {
+                const provider = new GoogleAuthProvider();
+                const res = await signInWithPopup(auth, provider);
+                const email = res?.user?.email;
+                if (email) {
+                    await checkGoogleAccountActivation(email, false);
+                }
+            } catch (err) {
+                showToast('Không mở được cửa sổ Google, bạn hãy nhập trực tiếp Gmail bên dưới nhé!', 'warning');
+                document.getElementById('fallback-gmail-input')?.focus();
+            }
+        };
+
+        window.submitFallbackGmail = async function () {
+            const input = document.getElementById('fallback-gmail-input');
+            const email = (input?.value || '').trim().toLowerCase();
+            if (!email || !email.includes('@') || !email.includes('.')) {
+                showToast('Vui lòng nhập đúng địa chỉ Gmail của bạn!', 'warning');
+                input?.focus();
+                return;
+            }
+            showGateStep('loading');
+            await checkGoogleAccountActivation(email, false);
+        };
+
+        window.logoutGoogleGate = function () {
+            stopPaymentPolling();
+            if (unsubscribeUserGuard) unsubscribeUserGuard();
+            window.AppPersistentStore.remove(SESSION_EMAIL_STORE);
+            currentGoogleEmail = '';
+            isAdminAuthenticated = false;
+            document.getElementById('header-user-pill')?.classList.add('hidden');
+            document.getElementById('btn-header-admin')?.classList.add('hidden');
+            showGateStep('login');
+        };
+
         window.switchGateSubTab = function (sub) {
+            const isActivate = sub === 'activate';
             const tabAct = document.getElementById('gate-tab-activate');
             const tabBuy = document.getElementById('gate-tab-buy');
             const panelAct = document.getElementById('gate-panel-activate');
             const panelBuy = document.getElementById('gate-panel-buy');
 
             if (tabAct) {
-                tabAct.className = sub === 'activate'
+                tabAct.className = isActivate
                     ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all'
                     : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
             }
             if (tabBuy) {
-                tabBuy.className = sub === 'buy'
+                tabBuy.className = !isActivate
                     ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all'
                     : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
             }
-            panelAct?.classList.toggle('hidden', sub !== 'activate');
-            panelBuy?.classList.toggle('hidden', sub !== 'buy');
+            panelAct?.classList.toggle('hidden', !isActivate);
+            panelBuy?.classList.toggle('hidden', isActivate);
 
-            if (sub === 'buy') {
+            if (!isActivate) {
                 updateBuyCheckoutUI();
-                startAutoPaymentPolling();
+                startPaymentPolling();
             } else {
-                stopAutoPaymentPolling();
+                stopPaymentPolling();
             }
         };
 
-        // Tự động nhận diện và cập nhật QR ngay khi khách gõ đúng mã giới thiệu
-        window.onReferralInputLive = function () {
-            loadLocalAuthStore();
-            const input = document.getElementById('buy-ref-input');
-            const statusEl = document.getElementById('buy-ref-status');
-            const raw = normalizeKeyCode(input.value).replace(/-/g, '');
+        window.activateLicenseKey = async function () {
+            const input = document.getElementById('license-key-input');
+            const errEl = document.getElementById('gate-key-error');
+            const code = normalizeKeyCode(input?.value || '');
 
-            if (!raw) {
-                appliedReferralCode = '';
-                statusEl?.classList.add('hidden');
-                updateBuyCheckoutUI();
+            if (!code) {
+                if (errEl) {
+                    errEl.textContent = 'Vui lòng nhập mã Key kích hoạt!';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+            errEl?.classList.add('hidden');
+            loadLocalAuthStore();
+
+            if (memoryRevoked[code]) {
+                if (errEl) {
+                    errEl.textContent = 'Mã Key này đã bị thu hồi. Vui lòng mua mã Key mới!';
+                    errEl.classList.remove('hidden');
+                }
                 return;
             }
 
-            const refObj = memoryReferrals[raw];
-            if (refObj) {
-                appliedReferralCode = raw;
-                if (statusEl) {
-                    statusEl.textContent = `✓ Đã tự động áp dụng mã ${raw} (${refObj.owner}) — Giảm ngay 10.000đ!`;
-                    statusEl.className = 'text-xs font-medium mt-1.5 text-emerald-600 dark:text-emerald-400';
-                    statusEl.classList.remove('hidden');
-                }
-                updateBuyCheckoutUI();
-            } else if (appliedReferralCode) {
-                appliedReferralCode = '';
-                statusEl?.classList.add('hidden');
-                updateBuyCheckoutUI();
+            let keyRecord = memoryKeys[code] || null;
+            if (db) {
+                try {
+                    const revSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'revoked_keys', code));
+                    if (revSnap.exists()) {
+                        memoryRevoked[code] = revSnap.data();
+                        saveLocalAuthStore();
+                        if (errEl) {
+                            errEl.textContent = 'Mã Key này đã bị thu hồi. Vui lòng mua mã Key mới!';
+                            errEl.classList.remove('hidden');
+                        }
+                        return;
+                    }
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', code));
+                    if (snap.exists()) {
+                        keyRecord = { id: code, code, ...snap.data() };
+                    }
+                } catch (e) {}
             }
+
+            const validByHash = isMatchingEmailBoundKey(code, currentGoogleEmail);
+            if (!keyRecord && !validByHash) {
+                if (errEl) {
+                    errEl.textContent = 'Mã Key không hợp lệ hoặc không khớp với Gmail này!';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (keyRecord && keyRecord.boundEmail && keyRecord.boundEmail.toLowerCase() !== currentGoogleEmail) {
+                if (errEl) {
+                    errEl.textContent = `Mã Key này chỉ dành riêng cho tài khoản ${keyRecord.boundEmail}!`;
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const nowStr = new Date().toLocaleString('vi-VN');
+            const finalKey = {
+                id: code,
+                code,
+                boundEmail: currentGoogleEmail,
+                status: 'used',
+                usedBy: currentGoogleEmail,
+                usedAt: nowStr,
+                note: keyRecord?.note || 'Kích hoạt hợp lệ',
+                createdAt: keyRecord?.createdAt || nowStr,
+                createdTimestamp: keyRecord?.createdTimestamp || Date.now()
+            };
+
+            memoryKeys[code] = finalKey;
+            memoryAccounts[emailToDocId(currentGoogleEmail)] = {
+                email: currentGoogleEmail,
+                keyCode: code,
+                activatedAt: nowStr,
+                activeDeviceId: getBrowserDeviceId(),
+                lastLoginAt: nowStr
+            };
+            saveLocalAuthStore();
+
+            if (db) {
+                try {
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', code), finalKey);
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', emailToDocId(currentGoogleEmail)), memoryAccounts[emailToDocId(currentGoogleEmail)], { merge: true });
+                } catch (e) {}
+            }
+
+            showToast('🎉 Kích hoạt thành công! Chúc bạn học tập thật tốt!', 'success');
+            unlockAppForUser(currentGoogleEmail, false);
         };
 
-        // Truy vấn trực tiếp mã giới thiệu từ máy chủ Firebase Firestore (kể cả khi cache máy khách chưa kịp đồng bộ)
-        async function fetchReferralFromCloud(rawCode) {
-            const cleanCode = normalizeKeyCode(rawCode).replace(/-/g, '');
-            if (!cleanCode || !db) return null;
-            try {
-                if (auth && !systemUser) {
-                    try {
-                        const cred = await signInAnonymously(auth);
-                        systemUser = cred.user;
-                        useMemoryFallback = false;
-                    } catch (e) { /* Vẫn thử đọc trực tiếp */ }
-                }
-                const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'referral_codes', cleanCode));
-                if (snap.exists()) {
-                    const data = { code: cleanCode, ...snap.data() };
-                    memoryReferrals[cleanCode] = data;
-                    saveLocalAuthStore();
-                    return data;
-                }
-            } catch (err) {
-                console.warn('Lỗi đọc mã giới thiệu từ Firebase:', err);
-            }
-            return null;
+        // --- Mua Key, Mã giới thiệu & Tự động check ngân hàng ---
+        function getCurrentFinalPrice() {
+            return appliedReferralCode ? Math.max(0, BASE_PRICE_VND - REF_DISCOUNT_VND) : BASE_PRICE_VND;
         }
 
-        // Áp dụng mã giới thiệu để giảm từ 60.000đ -> 50.000đ (luôn kiểm tra cả máy chủ Firebase)
-        window.applyReferralCode = async function () {
-            loadLocalAuthStore();
-            const input = document.getElementById('buy-ref-input');
-            const statusEl = document.getElementById('buy-ref-status');
-            const raw = normalizeKeyCode(input.value).replace(/-/g, '');
-
-            if (!raw) {
-                appliedReferralCode = '';
-                statusEl.classList.add('hidden');
-                updateBuyCheckoutUI();
-                return;
-            }
-
-            let refObj = memoryReferrals[raw];
-            if (!refObj) {
-                statusEl.textContent = '⏳ Đang kiểm tra mã giới thiệu trên hệ thống...';
-                statusEl.className = 'text-xs font-medium mt-1.5 text-slate-500 dark:text-slate-400';
-                statusEl.classList.remove('hidden');
-                refObj = await fetchReferralFromCloud(raw);
-            }
-
-            if (!refObj) {
-                appliedReferralCode = '';
-                statusEl.textContent = '✗ Mã giới thiệu không tồn tại. Vui lòng kiểm tra lại hoặc để trống để mua giá 60.000đ.';
-                statusEl.className = 'text-xs font-medium mt-1.5 text-rose-600 dark:text-rose-400';
-                statusEl.classList.remove('hidden');
-                updateBuyCheckoutUI();
-                return;
-            }
-
-            appliedReferralCode = raw;
-            statusEl.textContent = `✓ Đã áp dụng mã ${raw} (Người giới thiệu: ${refObj.owner}) — Giảm 10.000đ!`;
-            statusEl.className = 'text-xs font-medium mt-1.5 text-emerald-600 dark:text-emerald-400';
-            statusEl.classList.remove('hidden');
-            updateBuyCheckoutUI();
-            showToast(`Đã áp dụng mã giới thiệu ${raw}: còn 50.000đ!`, 'success');
-        };
+        function getTransferNoteText() {
+            const prefix = (currentGoogleEmail || 'USER').split('@')[0].replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+            return appliedReferralCode ? `KEY ${prefix} ${appliedReferralCode}` : `KEY ${prefix}`;
+        }
 
         function updateBuyCheckoutUI() {
             loadLocalAuthStore();
-            const hasRef = appliedReferralCode && memoryReferrals[appliedReferralCode];
-            const finalPrice = hasRef ? (BASE_PRICE_VND - REF_DISCOUNT_VND) : BASE_PRICE_VND;
+            const amount = getCurrentFinalPrice();
+            const note = getTransferNoteText();
+            const bank = memoryBankConfig || DEFAULT_BANK_CONFIG;
 
             const origEl = document.getElementById('buy-original-price');
             const finalEl = document.getElementById('buy-final-price');
-            const amountEl = document.getElementById('buy-transfer-amount');
-            const noteEl = document.getElementById('buy-transfer-note');
+            const transAmtEl = document.getElementById('buy-transfer-amount');
+            const transNoteEl = document.getElementById('buy-transfer-note');
             const qrWrap = document.getElementById('buy-qr-image-wrap');
 
-            if (origEl) origEl.classList.toggle('hidden', !hasRef);
-            if (finalEl) finalEl.textContent = formatVnd(finalPrice);
-            if (amountEl) amountEl.textContent = formatVnd(finalPrice);
-
-            const emailPrefix = (currentGoogleEmail || 'user').split('@')[0].replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-            const transferNote = hasRef ? `KEY ${emailPrefix} ${appliedReferralCode}` : `KEY ${emailPrefix}`;
-            if (noteEl) noteEl.textContent = transferNote;
+            if (origEl) origEl.classList.toggle('hidden', !appliedReferralCode);
+            if (finalEl) finalEl.textContent = formatVnd(amount);
+            if (transAmtEl) transAmtEl.textContent = formatVnd(amount);
+            if (transNoteEl) transNoteEl.textContent = note;
 
             if (qrWrap) {
-                const bankId = memoryBankConfig.bankId || DEFAULT_BANK_CONFIG.bankId || 'MB';
-                const accountNo = memoryBankConfig.accountNo || DEFAULT_BANK_CONFIG.accountNo || '0123456789';
-                const accountName = memoryBankConfig.accountName || DEFAULT_BANK_CONFIG.accountName || '';
-                const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bankId)}-${encodeURIComponent(accountNo)}-compact2.png?amount=${finalPrice}&addInfo=${encodeURIComponent(transferNote)}&accountName=${encodeURIComponent(accountName)}`;
+                const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(bank.bankId)}-${encodeURIComponent(bank.accountNo)}-compact2.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(bank.accountName || '')}`;
                 qrWrap.innerHTML = `
-                    <div class="relative inline-block p-2 rounded-2xl bg-white border-2 border-emerald-500/40 shadow-md">
-                        <img src="${qrUrl}" alt="Mã QR chuyển khoản VietQR" class="w-48 h-48 object-contain rounded-xl bg-white" onerror="this.alt='Không tải được ảnh QR';">
-                    </div>
-                    <p class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mt-2">
-                        ${escapeHtml(bankId)} • <span class="font-mono font-bold text-slate-900 dark:text-white">${escapeHtml(accountNo)}</span> ${accountName ? `• ${escapeHtml(accountName)}` : ''}
-                    </p>
+                    <img src="${qrUrl}" alt="Mã QR chuyển khoản" class="w-44 h-44 sm:w-48 sm:h-48 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white p-1.5 object-contain shadow-sm">
+                    <p class="text-[11px] font-bold text-slate-600 dark:text-slate-300 mt-1.5">${escapeHtml(bank.bankId)} • ${escapeHtml(bank.accountNo)} • ${escapeHtml(bank.accountName)}</p>
                 `;
             }
         }
 
-        window.copyTransferNote = function () {
-            const noteText = document.getElementById('buy-transfer-note')?.textContent || '';
-            if (noteText) window.copyKeyCode(noteText);
-        };
-
-        window.copyIssuedKey = function () {
-            if (latestAutoIssuedKey) window.copyKeyCode(latestAutoIssuedKey);
-        };
-
-        window.enterAppWithAutoKey = function () {
-            if (currentGoogleEmail && latestAutoIssuedKey) {
-                stopAutoPaymentPolling();
-                unlockAppForUser(currentGoogleEmail);
-                showToast('Chào mừng bạn vào ôn luyện!', 'success');
+        window.onReferralInputLive = function () {
+            const val = normalizeKeyCode(document.getElementById('buy-ref-input')?.value || '').replace(/-/g, '');
+            if (!val) {
+                appliedReferralCode = null;
+                document.getElementById('buy-ref-status')?.classList.add('hidden');
+                updateBuyCheckoutUI();
             }
         };
 
-        function stopAutoPaymentPolling() {
+        window.applyReferralCode = async function () {
+            const input = document.getElementById('buy-ref-input');
+            const statusEl = document.getElementById('buy-ref-status');
+            const code = normalizeKeyCode(input?.value || '').replace(/-/g, '');
+            if (!code) {
+                showToast('Vui lòng nhập mã giới thiệu!', 'warning');
+                return;
+            }
+            loadLocalAuthStore();
+            let refObj = memoryReferrals[code] || null;
+            if (!refObj && db) {
+                try {
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'referral_codes', code));
+                    if (snap.exists()) {
+                        refObj = { code, ...snap.data() };
+                        memoryReferrals[code] = refObj;
+                        saveLocalAuthStore();
+                    }
+                } catch (e) {}
+            }
+
+            if (!refObj) {
+                appliedReferralCode = null;
+                if (statusEl) {
+                    statusEl.textContent = '✕ Mã giới thiệu không tồn tại hoặc đã hết hạn.';
+                    statusEl.className = 'text-xs font-medium mt-1.5 text-rose-600 dark:text-rose-400';
+                    statusEl.classList.remove('hidden');
+                }
+                updateBuyCheckoutUI();
+                return;
+            }
+
+            appliedReferralCode = code;
+            if (statusEl) {
+                statusEl.textContent = `✓ Đã áp dụng mã ${code} (Người giới thiệu: ${refObj.owner}) — Giảm ${formatVnd(REF_DISCOUNT_VND)}!`;
+                statusEl.className = 'text-xs font-medium mt-1.5 text-emerald-600 dark:text-emerald-400';
+                statusEl.classList.remove('hidden');
+            }
+            updateBuyCheckoutUI();
+            showToast(`Áp dụng mã ${code} thành công!`, 'success');
+        };
+
+        window.copyTransferNote = function () {
+            window.copyKeyCode(getTransferNoteText());
+        };
+
+        function startPaymentPolling() {
+            stopPaymentPolling();
+            paymentPollTimer = setInterval(() => {
+                window.checkBankPaymentNow(false);
+            }, 6000);
+        }
+
+        function stopPaymentPolling() {
             if (paymentPollTimer) {
                 clearInterval(paymentPollTimer);
                 paymentPollTimer = null;
             }
         }
 
-        function startAutoPaymentPolling() {
-            stopAutoPaymentPolling();
-            if (!currentGoogleEmail) return;
-            // Đồng bộ cấu hình ngân hàng & API Token mới nhất từ Firebase trước khi kiểm tra
-            if (db) {
-                getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'system_settings', 'global')).then(snap => {
-                    if (snap.exists()) {
-                        const data = snap.data();
-                        if (data.bankConfig) memoryBankConfig = { ...DEFAULT_BANK_CONFIG, ...data.bankConfig };
-                        if (data.autoConfig) memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG, ...data.autoConfig };
-                        saveLocalAuthStore();
-                        updateBuyCheckoutUI();
-                    }
-                    window.checkBankPaymentNow(false);
-                }).catch(() => window.checkBankPaymentNow(false));
-            } else {
-                window.checkBankPaymentNow(false);
+        window.checkBankPaymentNow = async function (isManual = false) {
+            if (isCheckingPayment || !currentGoogleEmail) return;
+            loadLocalAuthStore();
+            const gasUrl = (memoryAutoConfig?.bankApiToken || DEFAULT_AUTO_CONFIG.bankApiToken || '').trim();
+            const bank = memoryBankConfig || DEFAULT_BANK_CONFIG;
+            const statusTextEl = document.getElementById('auto-payment-status-text');
+
+            if (!gasUrl || !gasUrl.startsWith('http')) {
+                if (statusTextEl) statusTextEl.textContent = 'Đang chờ đối soát thanh toán (hoặc bấm "Gửi Admin duyệt tay")...';
+                return;
             }
-            paymentPollTimer = setInterval(() => {
-                if (document.getElementById('auth-gate')?.classList.contains('hidden')) {
-                    stopAutoPaymentPolling();
-                    return;
-                }
-                if (document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
-                    stopAutoPaymentPolling();
-                    return;
-                }
-                window.checkBankPaymentNow(false);
-            }, 4000);
-        }
 
-        // Gửi Email chứa mã Key về Gmail khách hàng thông qua EmailJS
-        async function sendKeyEmailToCustomer(toEmail, keyCode, amountPaid, refCode) {
-            const svcId = (memoryAutoConfig.emailjsServiceId || DEFAULT_AUTO_CONFIG.emailjsServiceId || '').trim();
-            const tplId = (memoryAutoConfig.emailjsTemplateId || DEFAULT_AUTO_CONFIG.emailjsTemplateId || '').trim();
-            const pubKey = (memoryAutoConfig.emailjsPublicKey || DEFAULT_AUTO_CONFIG.emailjsPublicKey || '').trim();
-
-            if (!svcId || !tplId || !pubKey) {
-                return { sent: false, reason: 'not_configured' };
+            isCheckingPayment = true;
+            if (isManual && statusTextEl) {
+                statusTextEl.textContent = `Đang kiểm tra giao dịch trên tài khoản ${bank.accountNo}...`;
             }
 
             try {
-                const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        service_id: svcId,
-                        template_id: tplId,
-                        user_id: pubKey,
-                        template_params: {
-                            to_email: toEmail,
-                            user_email: toEmail,
-                            key_code: keyCode,
-                            amount: formatVnd(amountPaid),
-                            referral_code: refCode || 'Không có',
-                            web_url: window.location.origin
-                        }
-                    })
+                const sep = gasUrl.includes('?') ? '&' : '?';
+                const fetchUrl = `${gasUrl}${sep}account_number=${encodeURIComponent(bank.accountNo)}&_t=${Date.now()}`;
+                const resp = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
+                const rawText = await resp.text();
+                let data = null;
+                try {
+                    data = JSON.parse(rawText);
+                } catch (parseErr) {
+                    if (statusTextEl) statusTextEl.textContent = 'GAS_NOT_JSON: Link Google Apps Script chưa chọn quyền "Bất kỳ ai (Anyone)" hoặc bị lỗi cú pháp.';
+                    isCheckingPayment = false;
+                    return;
+                }
+
+                const txs = Array.isArray(data?.transactions) ? data.transactions : [];
+                const expectedAmount = getCurrentFinalPrice();
+                const userPrefix = currentGoogleEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
+
+                const matched = txs.find(tx => {
+                    const amountIn = Number(tx.amount_in || 0);
+                    const content = String(tx.transaction_content || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    return amountIn >= expectedAmount && content.includes('KEY') && userPrefix && content.includes(userPrefix);
                 });
-                return { sent: res.ok };
-            } catch (e) {
-                return { sent: false, reason: e.message };
+
+                if (matched) {
+                    stopPaymentPolling();
+                    await issueAutoKeyAfterPayment(expectedAmount, matched.id || matched.reference_number || '');
+                } else if (isManual) {
+                    if (statusTextEl) statusTextEl.textContent = `Chưa thấy giao dịch mới (${formatVnd(expectedAmount)} - nội dung KEY ${userPrefix}). Vui lòng chờ thêm 5 giây rồi bấm lại!`;
+                    showToast('Chưa ghi nhận giao dịch mới, vui lòng thử lại sau vài giây.', 'info');
+                }
+            } catch (err) {
+                if (isManual) {
+                    showToast('Không thể kết nối cổng kiểm tra tự động, vui lòng bấm "Gửi Admin duyệt tay".', 'warning');
+                }
+            } finally {
+                isCheckingPayment = false;
             }
-        }
+        };
 
-        // Tự động hoàn tất đơn hàng khi ngân hàng xác nhận nhận đủ tiền:
-        // 1. Sinh Key theo Gmail | 2. Cộng hoa hồng mã giới thiệu | 3. Hiện Key ngay lên màn hình
-        async function completeAutomatedPayment(matchedTxId, paidAmount, refCodeUsed) {
-            stopAutoPaymentPolling();
-            loadLocalAuthStore();
-
-            const normEmail = currentGoogleEmail;
+        async function issueAutoKeyAfterPayment(paidAmount, txRef) {
+            const normEmail = currentGoogleEmail.trim().toLowerCase();
             const code = generateEmailBoundKey(normEmail);
             const nowStr = new Date().toLocaleString('vi-VN');
-            const refObj = (refCodeUsed && memoryReferrals[refCodeUsed]) ? memoryReferrals[refCodeUsed] : null;
-            const commAmount = refObj ? Number(refObj.commissionPerOrder || 0) : 0;
+            latestAutoIssuedKey = code;
 
-            // 1. Lưu Key & kích hoạt tài khoản
             const keyRecord = {
                 id: code,
                 code,
@@ -2251,234 +2289,90 @@
                 status: 'used',
                 usedBy: normEmail,
                 usedAt: nowStr,
-                note: refCodeUsed ? `Tự động CK (Mã GT: ${refCodeUsed})` : 'Tự động CK (60K)',
+                note: `Tự động cấp qua Bank (${formatVnd(paidAmount)} - Ref: ${txRef})`,
                 createdAt: nowStr,
                 createdTimestamp: Date.now()
             };
-            memoryKeys[code] = keyRecord;
 
-            const accRecord = {
-                email: normEmail,
-                keyCode: code,
-                activatedAt: nowStr,
-                activeDeviceId: CURRENT_DEVICE_ID,
-                lastLoginAt: nowStr
-            };
-            delete memoryRevoked[code];
-            memoryAccounts[emailToDocId(normEmail)] = accRecord;
-
-            // 2. Cộng hoa hồng cho người thụ hưởng mã giới thiệu (nếu có và chưa cộng cho giao dịch này)
-            const orderId = matchedTxId ? `AUTO_${matchedTxId}` : `AUTO_${Date.now()}`;
-            const alreadyProcessed = !!memoryOrders[orderId];
-            if (!alreadyProcessed && refObj) {
-                refObj.usesCount = (Number(refObj.usesCount) || 0) + 1;
-                refObj.totalEarned = (Number(refObj.totalEarned) || 0) + commAmount;
-            }
-
+            const orderId = 'ORD-' + Date.now();
+            const refObj = appliedReferralCode ? memoryReferrals[appliedReferralCode] : null;
             const orderRecord = {
                 id: orderId,
                 email: normEmail,
                 amount: paidAmount,
-                originalAmount: BASE_PRICE_VND,
-                referralCode: refCodeUsed || '',
-                referralOwner: refObj ? refObj.owner : '',
-                commissionAmount: commAmount,
+                referralCode: appliedReferralCode || '',
+                referralOwner: refObj?.owner || '',
+                commissionAmount: refObj ? Number(refObj.commissionPerOrder || 10000) : 0,
                 status: 'approved',
                 issuedKey: code,
                 createdAt: nowStr,
                 approvedAt: nowStr,
                 createdTimestamp: Date.now()
             };
+
+            delete memoryRevoked[code];
+            memoryKeys[code] = keyRecord;
+            memoryAccounts[emailToDocId(normEmail)] = {
+                email: normEmail,
+                keyCode: code,
+                activatedAt: nowStr,
+                activeDeviceId: getBrowserDeviceId(),
+                lastLoginAt: nowStr
+            };
             memoryOrders[orderId] = orderRecord;
+
+            if (refObj) {
+                refObj.usesCount = (Number(refObj.usesCount) || 0) + 1;
+                refObj.totalEarned = (Number(refObj.totalEarned) || 0) + Number(refObj.commissionPerOrder || 10000);
+            }
             saveLocalAuthStore();
 
-            // 3. Đồng bộ lên máy chủ Firebase Firestore
             if (db) {
                 try {
-                    if (auth && !systemUser) {
-                        const cred = await signInAnonymously(auth);
-                        systemUser = cred.user;
-                        useMemoryFallback = false;
-                    }
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', code), keyRecord);
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', emailToDocId(normEmail)), accRecord);
-                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'revoked_keys', code)).catch(() => {});
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', emailToDocId(normEmail)), memoryAccounts[emailToDocId(normEmail)], { merge: true });
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'purchase_orders', orderId), orderRecord);
-                    if (!alreadyProcessed && refObj) {
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'referral_codes', refCodeUsed), refObj);
+                    if (refObj) {
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'referral_codes', refObj.code), refObj);
                     }
-                } catch (e) { /* Bỏ qua */ }
+                } catch (e) {}
             }
 
-            // 4. Hiển thị Key trực tiếp ngay trên màn hình cho khách
-            latestAutoIssuedKey = code;
             document.getElementById('auto-payment-status')?.classList.add('hidden');
-            const keyBox = document.getElementById('auto-issued-key-box');
+            const issuedBox = document.getElementById('auto-issued-key-box');
             const keyCodeEl = document.getElementById('auto-issued-key-code');
-            const emailNoteEl = document.getElementById('auto-email-sent-note');
-
+            const noteEl = document.getElementById('auto-email-sent-note');
             if (keyCodeEl) keyCodeEl.textContent = code;
-            if (emailNoteEl) {
-                emailNoteEl.textContent = `✓ Tài khoản ${normEmail} đã được kích hoạt vĩnh viễn. Bạn có thể bấm Copy Key để lưu lại!`;
-            }
-            keyBox?.classList.remove('hidden');
-            showToast('🎉 Đã nhận chuyển khoản & cấp Key tự động!', 'success');
+            if (noteEl) noteEl.textContent = `Đã gắn vĩnh viễn với Gmail ${normEmail}. Bạn có thể lưu lại mã này hoặc bấm vào học ngay!`;
+            issuedBox?.classList.remove('hidden');
+            showToast('🎉 Thanh toán thành công! Đã cấp Key tự động!', 'success');
         }
 
-        // Kiểm tra biến động số dư từ cổng Google Apps Script / SePay / Casso
-        window.checkBankPaymentNow = async function (isManualClick = false) {
-            if (isCheckingPayment || !currentGoogleEmail || latestAutoIssuedKey) return;
-            isCheckingPayment = true;
-
-            const statusTextEl = document.getElementById('auto-payment-status-text');
-            if (isManualClick && statusTextEl) {
-                statusTextEl.textContent = 'Đang kiểm tra giao dịch ngân hàng...';
-            }
-
-            try {
-                loadLocalAuthStore();
-                const hasRef = appliedReferralCode && memoryReferrals[appliedReferralCode];
-                const expectedAmount = hasRef ? (BASE_PRICE_VND - REF_DISCOUNT_VND) : BASE_PRICE_VND;
-                const emailPrefix = currentGoogleEmail.split('@')[0].replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-                const expectedKeyword = `KEY ${emailPrefix}`;
-                const expectedKeywordCompact = `KEY${emailPrefix}`;
-
-                // Bước A: Kiểm tra xem trên Firebase đã có Key hoặc đơn approved cho Gmail này chưa
-                if (db) {
-                    try {
-                        const expectedKey = generateEmailBoundKey(currentGoogleEmail);
-                        const keySnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', expectedKey));
-                        if (keySnap.exists()) {
-                            await completeAutomatedPayment(null, expectedAmount, hasRef ? appliedReferralCode : '');
-                            return;
-                        }
-                    } catch (e) { /* Bỏ qua */ }
-                }
-
-                // Bước B: Gọi API kiểm tra biến động số dư ngân hàng (Google Apps Script / SePay / Casso)
-                let provider = memoryAutoConfig.bankProvider || DEFAULT_AUTO_CONFIG.bankProvider || 'gas';
-                let token = (memoryAutoConfig.bankApiToken || DEFAULT_AUTO_CONFIG.bankApiToken || '').trim();
-                if (!token.startsWith('https://script.google.com') || token.includes('AKfycbzytHLumiPD4rVe7P4aRZgrFMTc6YOaJc_J5oeqqbZcOtU81DFGFqiDbYIVkyjEihbO')) {
-                    provider = 'gas';
-                    token = DEFAULT_AUTO_CONFIG.bankApiToken;
-                }
-                const accountNo = (memoryBankConfig.accountNo || DEFAULT_BANK_CONFIG.accountNo || '').trim();
-
-                if (!token) {
-                    if (statusTextEl) {
-                        statusTextEl.textContent = isManualClick
-                            ? 'Admin chưa gắn link kiểm tra ngân hàng trong Cài đặt. Vui lòng bấm "Gửi Admin duyệt tay" bên cạnh!'
-                            : 'Đang chờ xác nhận thanh toán (hoặc bấm "Gửi Admin duyệt tay" sau khi CK)...';
-                    }
-                    return;
-                }
-
-                if (statusTextEl) {
-                    statusTextEl.textContent = `Đang tự động đối soát tài khoản MB ${accountNo} (4 giây/lần)...`;
-                }
-
-                let transactions = [];
-                if (provider === 'gas' || token.startsWith('https://script.google.com')) {
-                    const sep = token.includes('?') ? '&' : '?';
-                    const resp = await fetch(`${token}${sep}account_number=${encodeURIComponent(accountNo)}&t=${Date.now()}`, {
-                        method: 'GET',
-                        redirect: 'follow'
-                    });
-                    const rawText = await resp.text();
-                    let json = null;
-                    try {
-                        json = JSON.parse(rawText);
-                    } catch (parseErr) {
-                        throw new Error('GAS_NOT_JSON: Link Google Apps Script chưa chọn quyền "Bất kỳ ai (Anyone)" hoặc bị lỗi cú pháp.');
-                    }
-                    if (json && json.error) {
-                        throw new Error('SEPAY_API_ERR: ' + (json.messages?.error || json.error || 'Token SePay không hợp lệ'));
-                    }
-                    transactions = Array.isArray(json.transactions) ? json.transactions : [];
-                } else if (provider === 'sepay') {
-                    const targetUrl = `https://my.sepay.vn/userapi/transactions/list?account_number=${encodeURIComponent(accountNo)}&limit=15`;
-                    const resp = await fetch(targetUrl, {
-                        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' }
-                    });
-                    if (!resp.ok) throw new Error('CORS_BLOCKED');
-                    const json = await resp.json();
-                    transactions = Array.isArray(json.transactions) ? json.transactions : [];
-                } else if (provider === 'casso') {
-                    const targetUrl = 'https://oauth.casso.vn/v2/transactions?pageSize=15&sort=DESC';
-                    const resp = await fetch(targetUrl, {
-                        headers: { 'Authorization': `Apikey ${token}`, 'Content-Type': 'application/json' }
-                    });
-                    if (!resp.ok) throw new Error('CORS_BLOCKED');
-                    const json = await resp.json();
-                    transactions = Array.isArray(json?.data?.records) ? json.data.records : [];
-                }
-
-                // Tìm giao dịch tiền vào khớp nội dung & số tiền
-                const matched = transactions.find(tx => {
-                    const amountIn = Number(tx.amount_in ?? tx.amount ?? 0);
-                    const rawDesc = String(tx.transaction_content ?? tx.description ?? '').toUpperCase();
-                    const compactDesc = rawDesc.replace(/[^A-Z0-9]/g, '');
-                    const hasKeyword = rawDesc.includes(expectedKeyword) || compactDesc.includes(expectedKeywordCompact);
-                    return amountIn >= expectedAmount && hasKeyword;
-                });
-
-                if (matched) {
-                    const txId = String(matched.id || matched.reference_number || matched.tid || Date.now());
-                    const paidAmt = Number(matched.amount_in ?? matched.amount ?? expectedAmount);
-                    const rawDesc = String(matched.transaction_content ?? matched.description ?? '').toUpperCase();
-
-                    // Tự nhận diện mã giới thiệu có trong nội dung chuyển khoản (nếu khách có nhập)
-                    let detectedRef = hasRef ? appliedReferralCode : '';
-                    if (!detectedRef) {
-                        const foundRef = Object.keys(memoryReferrals).find(c => rawDesc.includes(c));
-                        if (foundRef) detectedRef = foundRef;
-                    }
-
-                    await completeAutomatedPayment(txId, paidAmt, detectedRef);
-                    return;
-                }
-
-                if (isManualClick) {
-                    showToast(`Đã kết nối ngân hàng thành công (${transactions.length} GD gần nhất), chưa thấy GD mới khớp "${expectedKeyword}".`, 'info');
-                }
-            } catch (err) {
-                const detailMsg = (err && err.message) ? err.message : 'Lỗi kết nối cổng kiểm tra';
-                if (statusTextEl) {
-                    statusTextEl.textContent = detailMsg.startsWith('GAS_NOT_JSON') || detailMsg.startsWith('SEPAY_API_ERR')
-                        ? detailMsg
-                        : 'Đang chờ đối soát... (Bạn có thể bấm "Gửi Admin duyệt tay" nếu đã chuyển khoản)';
-                }
-                if (isManualClick) {
-                    showToast(detailMsg.startsWith('GAS_NOT_JSON') || detailMsg.startsWith('SEPAY_API_ERR')
-                        ? detailMsg
-                        : 'Không kết nối được Google Apps Script (kiểm tra quyền "Bất kỳ ai" khi Deploy).', 'warning');
-                }
-            } finally {
-                isCheckingPayment = false;
-            }
+        window.copyIssuedKey = function () {
+            window.copyKeyCode(latestAutoIssuedKey);
         };
 
-        // Khách bấm xác nhận đã chuyển khoản -> lưu đơn hàng chờ Admin duyệt & cộng điểm hoa hồng
+        window.enterAppWithAutoKey = function () {
+            unlockAppForUser(currentGoogleEmail, false);
+        };
+
         window.submitPurchaseOrder = async function () {
             if (!currentGoogleEmail) return;
             loadLocalAuthStore();
-            const hasRef = appliedReferralCode && memoryReferrals[appliedReferralCode];
-            const finalPrice = hasRef ? (BASE_PRICE_VND - REF_DISCOUNT_VND) : BASE_PRICE_VND;
-            const refObj = hasRef ? memoryReferrals[appliedReferralCode] : null;
-            const commAmount = refObj ? Number(refObj.commissionPerOrder || 0) : 0;
+            const normEmail = currentGoogleEmail.trim().toLowerCase();
+            const amount = getCurrentFinalPrice();
+            const refObj = appliedReferralCode ? memoryReferrals[appliedReferralCode] : null;
+            const orderId = 'ORD-' + Date.now();
             const nowStr = new Date().toLocaleString('vi-VN');
-            const orderId = 'ORD_' + Date.now();
 
             const orderRecord = {
                 id: orderId,
-                email: currentGoogleEmail,
-                amount: finalPrice,
-                originalAmount: BASE_PRICE_VND,
-                referralCode: hasRef ? appliedReferralCode : '',
-                referralOwner: refObj ? refObj.owner : '',
-                commissionAmount: commAmount,
+                email: normEmail,
+                amount,
+                referralCode: appliedReferralCode || '',
+                referralOwner: refObj?.owner || '',
+                commissionAmount: refObj ? Number(refObj.commissionPerOrder || 10000) : 0,
                 status: 'pending',
-                issuedKey: '',
                 createdAt: nowStr,
                 createdTimestamp: Date.now()
             };
@@ -2488,33 +2382,23 @@
 
             if (db) {
                 try {
-                    if (auth && !systemUser) {
-                        const cred = await signInAnonymously(auth);
-                        systemUser = cred.user;
-                        useMemoryFallback = false;
-                    }
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'purchase_orders', orderId), orderRecord);
-                } catch (e) { /* Bỏ qua */ }
+                } catch (e) {}
             }
 
             const fbEl = document.getElementById('buy-order-feedback');
             if (fbEl) {
-                fbEl.textContent = `✓ Đã ghi nhận đơn hàng (${formatVnd(finalPrice)}) cho ${currentGoogleEmail}. Quản trị viên sẽ đối chiếu và cấp Key cho bạn ngay!`;
+                fbEl.textContent = `✓ Đã ghi nhận đơn hàng (${formatVnd(amount)}) cho ${normEmail}. Quản trị viên sẽ đối chiếu và cấp Key cho bạn ngay!`;
                 fbEl.classList.remove('hidden');
             }
-            showToast('Đã gửi yêu cầu duyệt đơn lên Quản trị viên!', 'success');
+            showToast('Đã gửi yêu cầu duyệt đơn tới Quản trị viên!', 'success');
         };
 
+        // --- Tra cứu điểm hoa hồng cho Cộng tác viên ---
         window.openAffiliateLookupModal = function () {
             const modal = document.getElementById('affiliate-lookup-modal');
             modal?.classList.remove('hidden');
             modal?.classList.add('flex');
-            document.getElementById('aff-lookup-result')?.classList.add('hidden');
-            const inp = document.getElementById('aff-lookup-input');
-            if (inp) {
-                inp.value = '';
-                setTimeout(() => inp.focus(), 100);
-            }
         };
 
         window.closeAffiliateLookupModal = function () {
@@ -2524,399 +2408,38 @@
         };
 
         window.lookupAffiliateStats = async function () {
-            const inp = document.getElementById('aff-lookup-input');
+            const input = document.getElementById('aff-lookup-input');
             const resEl = document.getElementById('aff-lookup-result');
-            const code = normalizeKeyCode(inp?.value || '').replace(/-/g, '');
-            if (!code || !resEl) return;
-
-            loadLocalAuthStore();
-            let refObj = memoryReferrals[code];
-            if (!refObj) {
-                refObj = await fetchReferralFromCloud(code);
-            }
-
-            resEl.classList.remove('hidden');
-            if (!refObj) {
-                resEl.innerHTML = `<p class="text-rose-600 dark:text-rose-400 font-semibold">Không tìm thấy mã giới thiệu <strong>${escapeHtml(code)}</strong> trên hệ thống.</p>`;
+            const code = normalizeKeyCode(input?.value || '').replace(/-/g, '');
+            if (!code) {
+                showToast('Vui lòng nhập mã giới thiệu của bạn!', 'warning');
                 return;
             }
-
+            loadLocalAuthStore();
+            let refObj = memoryReferrals[code] || null;
+            if (!refObj && db) {
+                try {
+                    const snap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'referral_codes', code));
+                    if (snap.exists()) refObj = { code, ...snap.data() };
+                } catch (e) {}
+            }
+            if (!resEl) return;
+            resEl.classList.remove('hidden');
+            if (!refObj) {
+                resEl.innerHTML = `<p class="text-rose-600 dark:text-rose-400 font-semibold">Không tìm thấy mã giới thiệu <strong>${escapeHtml(code)}</strong>.</p>`;
+                return;
+            }
             resEl.innerHTML = `
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Mã giới thiệu:</span>
-                    <span class="font-mono font-extrabold text-violet-600 dark:text-violet-400">${escapeHtml(refObj.code)}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Người thụ hưởng:</span>
-                    <span class="font-bold text-slate-900 dark:text-white">${escapeHtml(refObj.owner || '')}</span>
-                </div>
-                <div class="flex justify-between">
-                    <span class="text-slate-500">Số lượt khách mua:</span>
-                    <span class="font-bold text-slate-900 dark:text-white">${Number(refObj.usesCount || 0)} lượt</span>
-                </div>
-                <div class="flex justify-between pt-2 border-t border-slate-200 dark:border-slate-700">
-                    <span class="text-slate-600 dark:text-slate-300 font-semibold">Tổng hoa hồng tích lũy:</span>
-                    <span class="font-extrabold text-emerald-600 dark:text-emerald-400 text-sm">${formatVnd(refObj.totalEarned || 0)}</span>
-                </div>
+                <div class="flex justify-between"><span>Mã giới thiệu:</span><strong class="font-mono text-violet-600 dark:text-violet-400">${escapeHtml(refObj.code)}</strong></div>
+                <div class="flex justify-between"><span>Người thụ hưởng:</span><strong>${escapeHtml(refObj.owner)}</strong></div>
+                <div class="flex justify-between"><span>Số lượt giới thiệu thành công:</span><strong>${refObj.usesCount || 0} lượt</strong></div>
+                <div class="flex justify-between"><span>Tổng hoa hồng tích lũy:</span><strong class="text-emerald-600 dark:text-emerald-400 text-sm">${formatVnd(refObj.totalEarned || 0)}</strong></div>
             `;
         };
 
-        function forceKickUserToGate(reasonMsg) {
-            if (unsubscribeUserSessionGuard) {
-                unsubscribeUserSessionGuard();
-                unsubscribeUserSessionGuard = null;
-            }
-            const kickedEmail = currentGoogleEmail;
-            if (kickedEmail) {
-                delete memoryAccounts[emailToDocId(kickedEmail)];
-                saveLocalAuthStore();
-            }
-            currentGoogleEmail = '';
-            isAdminAuthenticated = false;
-            window.AppPersistentStore.remove(SESSION_EMAIL_STORE);
-            document.getElementById('header-user-pill')?.classList.add('hidden');
-            const adminBtn = document.getElementById('btn-header-admin');
-            adminBtn?.classList.add('hidden');
-            adminBtn?.classList.remove('inline-flex');
-            document.getElementById('header-admin-badge')?.classList.add('hidden');
-            document.getElementById('auth-gate')?.classList.remove('hidden');
-            showGateStep('login');
-            if (reasonMsg) showToast(reasonMsg, 'warning');
-        }
-
-        function startUserSessionGuard(email, isAdminUser) {
-            if (unsubscribeUserSessionGuard) {
-                unsubscribeUserSessionGuard();
-                unsubscribeUserSessionGuard = null;
-            }
-            if (!db || isAdminUser) return;
-            const normEmail = String(email || '').trim().toLowerCase();
-            const accDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', emailToDocId(normEmail));
-
-            unsubscribeUserSessionGuard = onSnapshot(accDocRef, (snap) => {
-                if (!currentGoogleEmail || currentGoogleEmail !== normEmail) return;
-                // 1. Nếu Admin đã xóa tài khoản/Key khỏi danh sách -> khóa lại ngay lập tức
-                if (!snap.exists()) {
-                    forceKickUserToGate('Tài khoản của bạn đã bị Quản trị viên thu hồi quyền truy cập. Vui lòng mua Key mới để tiếp tục!');
-                    return;
-                }
-                const data = snap.data() || {};
-                if (!data.keyCode) {
-                    forceKickUserToGate('Quyền truy cập của bạn đã bị thu hồi. Vui lòng kích hoạt lại!');
-                    return;
-                }
-                // 2. Nếu có thiết bị/trình duyệt khác đăng nhập bằng Gmail này -> đăng xuất thiết bị cũ ngay
-                if (data.activeDeviceId && data.activeDeviceId !== CURRENT_DEVICE_ID) {
-                    forceKickUserToGate('Tài khoản này vừa đăng nhập trên một thiết bị khác! Mỗi tài khoản chỉ dùng được trên 1 thiết bị.');
-                }
-            }, () => {});
-        }
-
-        function unlockAppForUser(email, asAdmin = false) {
-            currentGoogleEmail = email;
-            window.AppPersistentStore.set(SESSION_EMAIL_STORE, email);
-            document.getElementById('auth-gate').classList.add('hidden');
-            window.showWelcomeScreenIfNeeded();
-            const pill = document.getElementById('header-user-pill');
-            if (pill) {
-                pill.classList.remove('hidden');
-                pill.classList.add('flex');
-            }
-            const avatar = document.getElementById('header-user-avatar');
-            const emailEl = document.getElementById('header-user-email');
-            if (avatar) avatar.textContent = email.charAt(0).toUpperCase();
-            if (emailEl) emailEl.textContent = email;
-
-            const adminBtn = document.getElementById('btn-header-admin');
-            const adminBadge = document.getElementById('header-admin-badge');
-            const isActuallyAdmin = asAdmin || isAdminEmail(email) || isAdminAuthenticated;
-            if (isActuallyAdmin) {
-                isAdminAuthenticated = true;
-                adminBtn?.classList.remove('hidden');
-                adminBtn?.classList.add('inline-flex');
-                adminBadge?.classList.remove('hidden');
-            } else {
-                adminBtn?.classList.add('hidden');
-                adminBtn?.classList.remove('inline-flex');
-                adminBadge?.classList.add('hidden');
-            }
-            startUserSessionGuard(email, isActuallyAdmin);
-        }
-
-        async function claimSingleDeviceSession(normEmail, keyCode, existingData = {}) {
-            const nowStr = new Date().toLocaleString('vi-VN');
-            const updatedAcc = {
-                ...existingData,
-                email: normEmail,
-                keyCode,
-                activatedAt: existingData.activatedAt || nowStr,
-                activeDeviceId: CURRENT_DEVICE_ID,
-                lastLoginAt: nowStr
-            };
-            memoryAccounts[emailToDocId(normEmail)] = updatedAcc;
-            saveLocalAuthStore();
-            if (db) {
-                try {
-                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', emailToDocId(normEmail)), updatedAcc, { merge: true });
-                } catch (e) { /* Bỏ qua */ }
-            }
-        }
-
-        async function checkGoogleAccountActivation(email, silent = false) {
-            const normEmail = String(email || '').trim().toLowerCase();
-            currentGoogleEmail = normEmail;
-
-            // 1. Kiểm tra nếu là Tài khoản Gmail Admin -> tự động vào thẳng & mở quyền Admin
-            loadLocalAuthStore();
-            if (isAdminEmail(normEmail)) {
-                isAdminAuthenticated = true;
-                unlockAppForUser(normEmail, true);
-                if (!silent) showToast(`Chào mừng Quản trị viên (${normEmail})!`, 'success');
-                return;
-            }
-
-            const expectedKey = generateEmailBoundKey(normEmail);
-
-            // 2. Luôn ưu tiên đối chiếu trực tiếp với máy chủ Firebase Firestore (đảm bảo khi Admin đã xóa là bị chặn ngay)
-            if (db) {
-                try {
-                    if (auth && !systemUser) {
-                        try {
-                            const cred = await signInAnonymously(auth);
-                            systemUser = cred.user;
-                            useMemoryFallback = false;
-                        } catch (e) { /* Vẫn đọc trực tiếp Firestore */ }
-                    }
-
-                    const [accSnap, keySnap, revokedSnap] = await Promise.all([
-                        getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', emailToDocId(normEmail))),
-                        getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', expectedKey)),
-                        getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'revoked_keys', expectedKey))
-                    ]);
-
-                    // Nếu Key đã bị Admin xóa/thu hồi và chưa được cấp lại trong license_keys -> chặn & xóa cache cũ
-                    if (revokedSnap.exists() && !keySnap.exists()) {
-                        delete memoryAccounts[emailToDocId(normEmail)];
-                        delete memoryKeys[expectedKey];
-                        memoryRevoked[expectedKey] = revokedSnap.data();
-                        saveLocalAuthStore();
-                        if (!silent) showToast('Tài khoản này đã bị thu hồi quyền truy cập. Vui lòng mua Key mới!', 'warning');
-                    } else if (accSnap.exists() && accSnap.data()?.keyCode) {
-                        const accData = accSnap.data();
-                        // Kiểm tra xem Key gắn với tài khoản còn tồn tại trong danh sách của Admin hay đã bị xóa
-                        const boundKeySnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', accData.keyCode));
-                        if (!boundKeySnap.exists()) {
-                            await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'activated_accounts', emailToDocId(normEmail))).catch(() => {});
-                            delete memoryAccounts[emailToDocId(normEmail)];
-                            delete memoryKeys[accData.keyCode];
-                            saveLocalAuthStore();
-                            if (!silent) showToast('Mã Key của tài khoản đã bị xóa khỏi hệ thống. Vui lòng mua Key mới!', 'warning');
-                        } else {
-                            // Hợp lệ -> chiếm quyền thiết bị duy nhất cho phiên hiện tại
-                            await claimSingleDeviceSession(normEmail, accData.keyCode, accData);
-                            unlockAppForUser(normEmail);
-                            if (!silent) showToast(`Chào mừng ${normEmail} quay trở lại!`, 'success');
-                            return;
-                        }
-                    } else if (keySnap.exists()) {
-                        // Admin đã cấp Key mới cho Gmail này trên máy chủ -> tự động mở khóa & khóa thiết bị
-                        await claimSingleDeviceSession(normEmail, expectedKey, {});
-                        unlockAppForUser(normEmail);
-                        if (!silent) showToast(`Tài khoản ${normEmail} đã được cấp Key và mở khóa tự động!`, 'success');
-                        return;
-                    } else {
-                        // Trên Firebase không có tài khoản cũng không có Key -> xóa sạch cache cũ nếu từng lưu
-                        delete memoryAccounts[emailToDocId(normEmail)];
-                        delete memoryKeys[expectedKey];
-                        saveLocalAuthStore();
-                    }
-                } catch (err) {
-                    enableMemoryFallback();
-                }
-            } else {
-                // Chế độ offline dự phòng
-                const localAcc = memoryAccounts[emailToDocId(normEmail)];
-                if (localAcc && localAcc.keyCode && !memoryRevoked[localAcc.keyCode]) {
-                    await claimSingleDeviceSession(normEmail, localAcc.keyCode, localAcc);
-                    unlockAppForUser(normEmail);
-                    if (!silent) showToast(`Chào mừng ${normEmail} quay trở lại!`, 'success');
-                    return;
-                }
-            }
-
-            // Chưa kích hoạt hoặc đã bị Admin xóa -> mở giao diện mua Key & hiển thị mã QR tự động
-            document.getElementById('gate-user-email').textContent = normEmail;
-            document.getElementById('gate-user-avatar').textContent = normEmail.charAt(0).toUpperCase();
-            document.getElementById('gate-key-error').classList.add('hidden');
-            document.getElementById('license-key-input').value = '';
-            appliedReferralCode = '';
-            const buyRefInp = document.getElementById('buy-ref-input');
-            if (buyRefInp) buyRefInp.value = '';
-            document.getElementById('buy-ref-status')?.classList.add('hidden');
-            document.getElementById('buy-order-feedback')?.classList.add('hidden');
-            window.switchGateSubTab('buy');
-            showGateStep('key');
-        }
-
-        // Đăng nhập bằng tài khoản Google
-        window.handleGoogleLogin = async function () {
-            if (!useMemoryFallback && auth) {
-                try {
-                    const provider = new GoogleAuthProvider();
-                    const res = await signInWithPopup(auth, provider);
-                    if (res && res.user && res.user.email) {
-                        await checkGoogleAccountActivation(res.user.email, false);
-                        return;
-                    }
-                } catch (err) {
-                    // Dự phòng khi iframe chặn popup
-                }
-            }
-            const fallbackBox = document.getElementById('gate-fallback-box');
-            fallbackBox.classList.remove('hidden');
-            document.getElementById('fallback-gmail-input')?.focus();
-        };
-
-        window.submitFallbackGmail = async function () {
-            const input = document.getElementById('fallback-gmail-input');
-            const email = (input.value || '').trim().toLowerCase();
-            if (!email || !email.includes('@') || !email.includes('.')) {
-                showToast('Vui lòng nhập địa chỉ Gmail hợp lệ!', 'warning');
-                input.focus();
-                return;
-            }
-            await checkGoogleAccountActivation(email, false);
-        };
-
-        window.logoutGoogleGate = function () {
-            if (unsubscribeUserSessionGuard) {
-                unsubscribeUserSessionGuard();
-                unsubscribeUserSessionGuard = null;
-            }
-            stopAutoPaymentPolling();
-            currentGoogleEmail = '';
-            isAdminAuthenticated = false;
-            window.AppPersistentStore.remove(SESSION_EMAIL_STORE);
-            document.getElementById('header-user-pill')?.classList.add('hidden');
-            const adminBtn = document.getElementById('btn-header-admin');
-            adminBtn?.classList.add('hidden');
-            adminBtn?.classList.remove('inline-flex');
-            document.getElementById('header-admin-badge')?.classList.add('hidden');
-            document.getElementById('auth-gate').classList.remove('hidden');
-            showGateStep('login');
-        };
-
-        // Kích hoạt mã Key cho tài khoản Google hiện tại
-        window.activateLicenseKey = async function () {
-            const input = document.getElementById('license-key-input');
-            const errEl = document.getElementById('gate-key-error');
-            const rawKeyInput = normalizeKeyCode(input.value);
-
-            errEl.classList.add('hidden');
-
-            if (!rawKeyInput) {
-                errEl.textContent = 'Vui lòng nhập mã Key kích hoạt.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            if (isMatchingEmailBoundKey(currentGoogleEmail, rawKeyInput)) {
-                const canonicalKey = generateEmailBoundKey(currentGoogleEmail);
-                const nowIso = new Date().toLocaleString('vi-VN');
-                loadLocalAuthStore();
-
-                // Bắt buộc Key phải đang tồn tại trong danh sách license_keys trên Firebase (không cho dùng lại Key đã bị Admin xóa)
-                if (db) {
-                    try {
-                        const [keySnap, revokedSnap] = await Promise.all([
-                            getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', canonicalKey)),
-                            getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'revoked_keys', canonicalKey))
-                        ]);
-                        if (!keySnap.exists() || revokedSnap.exists()) {
-                            errEl.textContent = 'Mã Key này không tồn tại hoặc đã bị Quản trị viên thu hồi. Vui lòng chuyển sang tab "Mua Key (60K)" để mua mã mới!';
-                            errEl.classList.remove('hidden');
-                            return;
-                        }
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'license_keys', canonicalKey), {
-                            ...keySnap.data(),
-                            status: 'used',
-                            usedBy: currentGoogleEmail,
-                            usedAt: nowIso
-                        }, { merge: true });
-                    } catch (e) { /* Bỏ qua */ }
-                } else if (!memoryKeys[canonicalKey] || memoryRevoked[canonicalKey]) {
-                    errEl.textContent = 'Mã Key này chưa được cấp hoặc đã bị thu hồi. Vui lòng mua Key mới!';
-                    errEl.classList.remove('hidden');
-                    return;
-                }
-
-                if (memoryKeys[canonicalKey]) {
-                    memoryKeys[canonicalKey].status = 'used';
-                    memoryKeys[canonicalKey].usedBy = currentGoogleEmail;
-                    memoryKeys[canonicalKey].usedAt = nowIso;
-                }
-                await claimSingleDeviceSession(currentGoogleEmail, canonicalKey, { activatedAt: nowIso });
-                unlockAppForUser(currentGoogleEmail);
-                showToast('Kích hoạt thành công! Tài khoản đã khóa theo thiết bị này.', 'success');
-                return;
-            }
-
-            const strippedKey = rawKeyInput.replace(/-/g, '');
-            if (/^KTCT[A-Z0-9]{12}$/.test(strippedKey)) {
-                errEl.textContent = 'Mã Key này không khớp với tài khoản Gmail hiện tại (mỗi Key chỉ dùng cho đúng 1 Gmail được cấp).';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            loadLocalAuthStore();
-            const matchedCode = findLocalKeyCode(rawKeyInput);
-            const keyData = matchedCode ? memoryKeys[matchedCode] : null;
-            if (!keyData) {
-                errEl.textContent = 'Mã Key không hợp lệ hoặc không khớp với Gmail này. Vui lòng kiểm tra lại hoặc chọn tab "Mua Key (60K)".';
-                errEl.classList.remove('hidden');
-                return;
-            }
-            if (keyData.usedBy && keyData.usedBy !== currentGoogleEmail) {
-                errEl.textContent = 'Mã Key này đã được sử dụng cho một tài khoản Google khác.';
-                errEl.classList.remove('hidden');
-                return;
-            }
-
-            const nowIso = new Date().toLocaleString('vi-VN');
-            keyData.status = 'used';
-            keyData.usedBy = currentGoogleEmail;
-            keyData.usedAt = nowIso;
-            memoryAccounts[emailToDocId(currentGoogleEmail)] = {
-                email: currentGoogleEmail,
-                keyCode: matchedCode,
-                activatedAt: nowIso
-            };
-            saveLocalAuthStore();
-            unlockAppForUser(currentGoogleEmail);
-            showToast('Kích hoạt thành công! Chúc bạn ôn tập tốt.', 'success');
-        };
-
         // ==========================================
-        // QUẢN TRỊ VIÊN (ADMIN PANEL - BÍ MẬT)
+        // 6. QUẢN TRỊ ADMIN (ĐƠN HÀNG, MÃ GT, KEY, CÀI ĐẶT)
         // ==========================================
-        window.handleSecretAdminTap = function () {
-            secretTapCount++;
-            clearTimeout(secretTapTimer);
-            if (secretTapCount >= 5) {
-                secretTapCount = 0;
-                window.openAdminModal();
-            } else {
-                secretTapTimer = setTimeout(() => { secretTapCount = 0; }, 1500);
-            }
-        };
-
-        document.addEventListener('keydown', (e) => {
-            if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'k') {
-                e.preventDefault();
-                window.openAdminModal();
-            }
-        });
-
         window.switchAdminSubTab = function (sub) {
             activeAdminSubTab = sub;
             ['orders', 'referrals', 'keys', 'settings'].forEach(t => {
