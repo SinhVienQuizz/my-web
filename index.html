@@ -71,6 +71,12 @@
             background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.14), transparent 45%),
                         radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.14), transparent 45%);
         }
+        /* Khoảng đệm đáy cho thanh điều hướng mobile cố định dưới cùng */
+        @media (max-width: 1023px) {
+            body {
+                padding-bottom: 4.5rem;
+            }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
@@ -539,63 +545,63 @@
     </div>
 
     <!-- Thanh điều hướng trên cùng (Header) -->
-    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-16 gap-3">
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-3">
                 <!-- Logo & Tiêu đề -->
-                <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchTab('dashboard')">
-                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-primary-500/20 shrink-0">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="flex items-center gap-2.5 cursor-pointer min-w-0" onclick="switchTab('dashboard')">
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-primary-500/20 shrink-0">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
                         </svg>
                     </div>
-                    <div class="leading-tight">
-                        <h1 id="header-subject-title" class="font-bold text-base sm:text-lg text-slate-900 dark:text-white tracking-tight">KTCT Mác - Lênin</h1>
-                        <p id="header-subject-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden xl:block">Ôn luyện trắc nghiệm 300 câu (250 chính + 50 bổ sung)</p>
+                    <div class="leading-tight min-w-0">
+                        <h1 id="header-subject-title" class="font-bold text-sm sm:text-base lg:text-lg text-slate-900 dark:text-white tracking-tight truncate">KTCT Mác - Lênin</h1>
+                        <p id="header-subject-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400 hidden xl:block truncate">Ôn luyện trắc nghiệm 300 câu (250 chính + 50 bổ sung)</p>
                     </div>
                 </div>
 
-                <!-- Bộ chuyển đổi Môn học (Desktop) -->
-                <div class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
-                    <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">📘 KTCT Mác - Lênin</button>
-                    <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all">📗 Triết học Mác - Lênin</button>
+                <!-- Bộ chuyển đổi Môn học (Desktop/Tablet) -->
+                <div class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700 shrink-0">
+                    <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all">📘 KTCT Mác - Lênin</button>
+                    <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all">📗 Triết học Mác - Lênin</button>
                 </div>
 
-                <!-- Menu chính trên Desktop -->
-                <nav class="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl">
-                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all">Tổng quan</button>
-                    <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all">Ôn luyện</button>
-                    <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all">Thi thử</button>
-                    <button onclick="switchTab('review')" data-tab="review" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all flex items-center gap-1.5">
-                        Ôn câu sai
-                        <span id="nav-wrong-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-rose-500 text-white">0</span>
+                <!-- Menu chính trên Desktop (từ 1024px trở lên, ép 1 hàng thẳng đẹp không bao giờ gãy dòng) -->
+                <nav class="hidden lg:flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl shrink-0">
+                    <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Tổng quan</button>
+                    <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Ôn luyện</button>
+                    <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Thi thử</button>
+                    <button onclick="switchTab('review')" data-tab="review" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5">
+                        <span>Ôn câu sai</span>
+                        <span id="nav-wrong-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold leading-none rounded-full bg-rose-500 text-white">0</span>
                     </button>
-                    <button onclick="switchTab('search')" data-tab="search" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all">Tra cứu</button>
+                    <button onclick="switchTab('search')" data-tab="search" class="nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all">Tra cứu</button>
                 </nav>
 
-                <!-- Nút chuyển Sáng/Tối -->
-                <div class="flex items-center gap-2">
+                <!-- Cụm Tài khoản, Admin & Đổi giao diện Sáng/Tối -->
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <!-- Thông tin tài khoản đã kích hoạt -->
-                    <div id="header-user-pill" class="hidden sm:flex items-center gap-2 pl-2 pr-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center">G</span>
-                        <span id="header-user-email" class="text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[140px] truncate"></span>
+                    <div id="header-user-pill" class="hidden items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 sm:pr-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                        <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center shrink-0">G</span>
+                        <span id="header-user-email" class="hidden sm:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[110px] lg:max-w-[130px] truncate"></span>
                         <span id="header-admin-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase">Admin</span>
-                        <button onclick="window.logoutGoogleGate()" class="text-[11px] font-semibold text-rose-500 hover:underline ml-1" title="Đăng xuất">Thoát</button>
+                        <button onclick="window.logoutGoogleGate()" class="text-[11px] font-semibold text-rose-500 hover:underline whitespace-nowrap" title="Đăng xuất">Thoát</button>
                     </div>
                     <!-- Nút Quản trị Key chỉ hiển thị cho tài khoản Admin -->
-                    <button id="btn-header-admin" onclick="window.openAdminModal()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-xs font-bold transition-colors" title="Quản trị Mã Key (Admin)">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <button id="btn-header-admin" onclick="window.openAdminModal()" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-xs font-bold whitespace-nowrap transition-colors" title="Quản trị Mã Key (Admin)">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
                         </svg>
-                        <span class="hidden sm:inline">Quản trị Key</span>
+                        <span class="hidden sm:inline">Quản trị</span>
                     </button>
-                    <button onclick="toggleTheme()" id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Chuyển chế độ Sáng/Tối">
+                    <button onclick="toggleTheme()" id="theme-toggle" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0" title="Chuyển chế độ Sáng/Tối">
                         <!-- Icon Mặt trời (hiện ở dark mode) -->
-                        <svg id="icon-sun" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg id="icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
                         </svg>
                         <!-- Icon Mặt trăng (hiện ở light mode) -->
-                        <svg id="icon-moon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg id="icon-moon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                         </svg>
                     </button>
@@ -603,22 +609,42 @@
             </div>
         </div>
 
-        <!-- Thanh chọn Môn học & Menu phụ trên Mobile (gọn gàng, không bẻ dòng chữ) -->
-        <div class="sm:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-2 bg-slate-50/90 dark:bg-slate-900/90">
-            <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📘 KTCT Mác - Lênin</button>
-            <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📗 Triết học Mác - Lênin</button>
-        </div>
-        <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-white/95 dark:bg-slate-900/95">
-            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tổng quan</button>
-            <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Ôn luyện</button>
-            <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Thi thử</button>
-            <button onclick="switchTab('review')" data-tab="review" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Ôn câu sai</button>
-            <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tra cứu</button>
+        <!-- Thanh chọn Môn học trên Mobile (< 768px) -->
+        <div class="md:hidden border-t border-slate-200/80 dark:border-slate-800 px-3 py-1.5 flex items-center gap-2 bg-slate-50/95 dark:bg-slate-900/95">
+            <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📘 KTCT Mác - Lênin</button>
+            <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📗 Triết học Mác - Lênin</button>
         </div>
     </header>
 
+    <!-- Thanh điều hướng cố định dưới đáy màn hình dành riêng cho Điện thoại & Tablet (< 1024px) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1.5 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+        <div class="grid grid-cols-5 gap-1 max-w-lg mx-auto">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+                <span>Tổng quan</span>
+            </button>
+            <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                <span>Ôn luyện</span>
+            </button>
+            <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Thi thử</span>
+            </button>
+            <button onclick="switchTab('review')" data-tab="review" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all">
+                <span id="nav-wrong-badge-mobile" class="hidden absolute top-1 right-2.5 min-w-[16px] h-4 px-1 text-[10px] font-extrabold leading-4 text-center rounded-full bg-rose-500 text-white">0</span>
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <span>Ôn câu sai</span>
+            </button>
+            <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all">
+                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <span>Tra cứu</span>
+            </button>
+        </div>
+    </nav>
+
     <!-- Nội dung chính -->
-    <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <main id="app-content" class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-7">
         <!-- Nội dung từng tab sẽ được render bằng JS tại đây -->
     </main>
 
@@ -1578,16 +1604,19 @@
 
         function updateWrongBadge() {
             const badge = document.getElementById('nav-wrong-badge');
-            if (!badge) return;
+            const mobileBadge = document.getElementById('nav-wrong-badge-mobile');
             const subj = getActiveSubject();
             const subjIds = new Set(subj.allQuestions.map(q => q.id));
             const count = userProgress.wrongIds.filter(id => subjIds.has(id)).length;
-            if (count > 0) {
-                badge.textContent = count;
-                badge.classList.remove('hidden');
-            } else {
-                badge.classList.add('hidden');
-            }
+            [badge, mobileBadge].forEach(el => {
+                if (!el) return;
+                if (count > 0) {
+                    el.textContent = count;
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
         }
 
         // ==========================================
@@ -1669,14 +1698,14 @@
             document.querySelectorAll('.subj-btn').forEach(btn => {
                 const active = btn.dataset.subject === currentSubject;
                 btn.className = active
-                    ? 'subj-btn px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm'
-                    : 'subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+                    ? 'subj-btn px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm'
+                    : 'subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
             });
             document.querySelectorAll('.subj-btn-mobile').forEach(btn => {
                 const active = btn.dataset.subject === currentSubject;
                 btn.className = active
-                    ? 'subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center bg-primary-600 text-white shadow-sm'
-                    : 'subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-center bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+                    ? 'subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center bg-primary-600 text-white shadow-sm'
+                    : 'subj-btn-mobile flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-center bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
             });
             updateWrongBadge();
         }
@@ -1714,14 +1743,14 @@
             document.querySelectorAll('.nav-btn').forEach(btn => {
                 const active = btn.dataset.tab === currentTab;
                 btn.className = active
-                    ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold transition-all bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm flex items-center gap-1.5'
-                    : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1.5';
+                    ? 'nav-btn px-3.5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap transition-all bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm inline-flex items-center gap-1.5'
+                    : 'nav-btn px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1.5';
             });
             document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
                 const active = btn.dataset.tab === currentTab;
                 btn.className = active
-                    ? 'nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-primary-600 text-white shadow-sm'
-                    : 'nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                    ? 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-bold whitespace-nowrap transition-all bg-primary-50 dark:bg-primary-950/70 text-primary-600 dark:text-primary-400'
+                    : 'nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[11px] font-semibold whitespace-nowrap transition-all text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200';
             });
             updateWrongBadge();
         }
