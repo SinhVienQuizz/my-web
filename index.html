@@ -2989,6 +2989,26 @@
                         refsSnap.forEach(d => { mergedRefs[d.id] = d.data(); });
                         setLocalStore('mln_referrals', mergedRefs);
                     }
+                    // Đồng bộ thêm các tài khoản đã kích hoạt từ activated_accounts
+                    const accSnap = await getDocs(collection(db, 'activated_accounts'));
+                    if (!accSnap.empty) {
+                        const mergedKeys = getLocalStore('mln_license_keys', {});
+                        accSnap.forEach(d => {
+                            const acc = d.data();
+                            if (acc && !acc.revoked && acc.email) {
+                                const kCode = acc.key || generateDeterministicEmailKey(acc.email);
+                                if (!mergedKeys[kCode]) {
+                                    mergedKeys[kCode] = {
+                                        key: kCode,
+                                        email: acc.email,
+                                        note: acc.note || 'Đã kích hoạt trên hệ thống',
+                                        createdAt: acc.activatedAt || acc.updatedAt || Date.now()
+                                    };
+                                }
+                            }
+                        });
+                        setLocalStore('mln_license_keys', mergedKeys);
+                    }
                 } catch (e) {}
             }
 
@@ -3056,6 +3076,57 @@
             const fbArea = document.getElementById('firebase-config-textarea');
             if (fbArea) fbArea.value = localStorage.getItem('mln_firebase_config') || '';
         }
+
+        window.generateEmailKey = async function () {
+            const emailInp = document.getElementById('admin-target-email');
+            const noteInp = document.getElementById('admin-key-note');
+            const email = (emailInp?.value || '').trim().toLowerCase();
+            const note = (noteInp?.value || '').trim() || 'Admin cấp trực tiếp';
+
+            if (!email || !email.includes('@')) {
+                showToast('Vui lòng nhập đúng địa chỉ Gmail cần cấp Key!', 'error');
+                if (emailInp) emailInp.focus();
+                return;
+            }
+
+            const key = generateDeterministicEmailKey(email);
+            const record = {
+                key: key,
+                email: email,
+                note: note,
+                revoked: false,
+                createdAt: Date.now()
+            };
+
+            const keysMap = getLocalStore('mln_license_keys', {});
+            keysMap[key] = record;
+            setLocalStore('mln_license_keys', keysMap);
+
+            const revKeys = getLocalStore('mln_revoked_keys', []).filter(k => k !== key);
+            setLocalStore('mln_revoked_keys', revKeys);
+            const revEmails = getLocalStore('mln_revoked_emails', []).filter(e => e !== email);
+            setLocalStore('mln_revoked_emails', revEmails);
+            localStorage.setItem('mln_unlocked_' + email, '1');
+
+            if (isFirebaseReady && db) {
+                try {
+                    await setDoc(doc(db, 'license_keys', key), record, { merge: true });
+                    await setDoc(doc(db, 'activated_accounts', email), {
+                        email: email,
+                        key: key,
+                        note: note,
+                        revoked: false,
+                        activatedAt: Date.now()
+                    }, { merge: true });
+                } catch (e) {}
+            }
+
+            if (emailInp) emailInp.value = '';
+            if (noteInp) noteInp.value = '';
+            try { await navigator.clipboard?.writeText(key); } catch (e) {}
+            showToast(`Đã cấp & sao chép Key ${key} cho ${email}!`, 'success');
+            renderAdminDashboard();
+        };
 
         window.saveFirebaseConfigFromAdmin = function () {
             const raw = (document.getElementById('firebase-config-textarea')?.value || '').trim();
