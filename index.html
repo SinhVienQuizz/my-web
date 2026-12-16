@@ -66,9 +66,69 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Màn hình chào mừng chọn môn trước khi vào giao diện chính */
+        #welcome-screen {
+            background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.14), transparent 45%),
+                        radial-gradient(circle at bottom right, rgba(16, 185, 129, 0.14), transparent 45%);
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
+
+    <!-- Trang chào mừng chọn môn trước khi vào giao diện làm bài -->
+    <section id="welcome-screen" class="fixed inset-0 z-40 hidden overflow-y-auto bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md">
+        <div class="min-h-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col justify-center fade-in">
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-10 border border-slate-200 dark:border-slate-800 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                    <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300 border border-primary-200 dark:border-primary-800">
+                        🎓 Hệ thống Ôn luyện Trắc nghiệm Đại học
+                    </span>
+                    <button onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" title="Đổi giao diện Sáng/Tối">
+                        <span class="text-xs font-semibold px-1">🌓 Sáng / Tối</span>
+                    </button>
+                </div>
+
+                <div class="max-w-2xl mb-8">
+                    <h1 class="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
+                        Chào mừng bạn đến với phòng ôn luyện trắc nghiệm
+                    </h1>
+                    <p class="text-sm sm:text-base text-slate-600 dark:text-slate-400 mt-2.5 leading-relaxed">
+                        Chọn môn học bạn muốn ôn tập hoặc thi thử bên dưới, sau đó bấm <strong>Bắt đầu</strong> để vào giao diện làm bài.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
+                    <button type="button" id="welcome-card-ktct" onclick="window.selectWelcomeSubject('ktct')" class="text-left p-5 rounded-2xl border-2 border-primary-600 bg-primary-50/60 dark:bg-primary-950/40 ring-2 ring-primary-500/20 transition-all">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-primary-600 text-white">📘 Môn 1</span>
+                            <span class="text-xs font-bold text-primary-700 dark:text-primary-300">300 câu hỏi</span>
+                        </div>
+                        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Kinh tế chính trị Mác - Lênin</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">250 câu bộ chính + 50 câu hỏi bổ sung • 6 chương</p>
+                    </button>
+
+                    <button type="button" id="welcome-card-triet" onclick="window.selectWelcomeSubject('triet')" class="text-left p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-emerald-400 transition-all">
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-emerald-600 text-white">📗 Môn 2</span>
+                            <span class="text-xs font-bold text-emerald-700 dark:text-emerald-300">320 câu hỏi</span>
+                        </div>
+                        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Triết học Mác - Lênin</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">270 câu đề cương + 50 câu bổ sung • 3 chương</p>
+                    </button>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <p id="welcome-selected-hint" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                        Đang chọn: <span class="text-primary-600 dark:text-primary-400 font-extrabold">Kinh tế chính trị Mác - Lênin</span>
+                    </p>
+                    <button type="button" onclick="window.startFromWelcomeScreen()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-primary-600 to-indigo-600 hover:from-primary-700 hover:to-indigo-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-primary-600/30 active:scale-[0.99] transition-all flex items-center justify-center gap-2">
+                        <span>Bắt đầu</span>
+                        <span>→</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Cổng xác thực tài khoản Google & Mã Key kích hoạt -->
     <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
@@ -543,17 +603,17 @@
             </div>
         </div>
 
-        <!-- Thanh chọn Môn học & Menu phụ trên Mobile -->
-        <div class="sm:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-2 bg-slate-50/80 dark:bg-slate-900/80">
-            <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-center">📘 KTCT Mác - Lênin</button>
-            <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-center">📗 Triết học Mác - Lênin</button>
+        <!-- Thanh chọn Môn học & Menu phụ trên Mobile (gọn gàng, không bẻ dòng chữ) -->
+        <div class="sm:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-2 bg-slate-50/90 dark:bg-slate-900/90">
+            <button onclick="switchSubject('ktct')" data-subject="ktct" class="subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📘 KTCT Mác - Lênin</button>
+            <button onclick="switchSubject('triet')" data-subject="triet" class="subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center">📗 Triết học Mác - Lênin</button>
         </div>
-        <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-2 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar">
-            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Tổng quan</button>
-            <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Ôn luyện</button>
-            <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Thi thử</button>
-            <button onclick="switchTab('review')" data-tab="review" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Ôn câu sai</button>
-            <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all">Tra cứu</button>
+        <div class="md:hidden border-t border-slate-200 dark:border-slate-800 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar bg-white/95 dark:bg-slate-900/95">
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tổng quan</button>
+            <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Ôn luyện</button>
+            <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Thi thử</button>
+            <button onclick="switchTab('review')" data-tab="review" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Ôn câu sai</button>
+            <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">Tra cứu</button>
         </div>
     </header>
 
@@ -609,9 +669,9 @@
         ];
 
         const TRIET_CHAPTERS = [
-            { id: 1, title: "Chương 1", name: "Triết học và vai trò của triết học trong đời sống xã hội", range: "34 câu" },
-            { id: 2, title: "Chương 2", name: "Chủ nghĩa duy vật biện chứng (Vật chất, Ý thức, Phép biện chứng & Nhận thức)", range: "136 câu" },
-            { id: 3, title: "Chương 3", name: "Chủ nghĩa duy vật lịch sử (Hình thái KT-XH, Giai cấp, Nhà nước & Con người)", range: "100 câu" }
+            { id: 1, title: "Chương 1", name: "Triết học và vai trò của triết học trong đời sống xã hội", range: "Câu 1 - 34 (cùng các câu Chương 1)", extraRange: "Câu 1 - 30 (bổ sung)" },
+            { id: 2, title: "Chương 2", name: "Chủ nghĩa duy vật biện chứng (Vật chất, Ý thức, Phép biện chứng & Nhận thức)", range: "Câu 35 - 170 (cùng các câu Chương 2)", extraRange: "Câu 31 - 44 (bổ sung)" },
+            { id: 3, title: "Chương 3", name: "Chủ nghĩa duy vật lịch sử (Hình thái KT-XH, Giai cấp, Nhà nước & Con người)", range: "Câu 171 - 270 (cùng các câu Chương 3)", extraRange: "Câu 45 - 50 (bổ sung)" }
         ];
 
         const RAW_QUESTIONS = `1|1|Thuật ngữ khoa học “Kinh tế chính trị” xuất hiện lần đầu tiên trong tác phẩm nào dưới đây?|Tư bản (C. Mác)|Chuyên luận về kinh tế chính trị (A. Montchrétien)|Tình cảnh giai cấp công nhân Anh (Ph. Ăngghen)|Sự trỗi dậy và suy tàn của đế chế thứ ba (W.L. Shirer)|1
@@ -1131,61 +1191,61 @@
 213|2|Nguyên tắc phương pháp luận “tôn trọng tính khách quan" có yêu cầu gì?|Trong nhận thức và hoạt động thực tiễn phải xuất phát từ thực tế khách quan|Trong nhận thức và hoạt động thực tiễn phải phát huy ý kiến cá nhân|Trong nhận thức và hoạt động thực tiễn phải kết hợp hài hòa lợi ích cá nhân và tập thể|Trong nhận thức và hoạt động thực tiễn phải phát huy tính sáng tạo của ý thức|0
 214|2|Sự tác động của ý thức đối với vật chất phải thông qua hoạt động nào sau đây?|Hoạt động tư duy của con người|Hoạt động lý luận|Hoạt động thực tiễn|Hoạt động tinh thần|2
 215|2|Những phát minh nổi bật của khoa học tự nhiên cuối thế kỷ XIX đầu thế kỷ XX có tác động như thế nào đối với chủ nghĩa duy vật?|Là cơ sở khoa học luận chứng rằng vật chất đã biến mất|Là cơ sở khoa học để chủ nghĩa duy vật biện chứng bảo vệ và phát triển quan điểm về vật chất|Là cơ sở lý luận khiến chủ nghĩa duy vật sụp đổ|Là cơ sở để chủ nghĩa duy tâm dung hòa với chủ nghĩa duy vật|1
-216|2|Theo triết học Mác - Lênin, phản ánh là thuộc tính của đối tượng nào trong thế giới vật chất?|Chỉ có ở dạng vật chất vô sinh|Chỉ có ở các dạng vật chất hữu sinh|Chỉ có ở con người|Phổ biến ở mọi tổ chức vật chất|3
-217|2|Theo chủ nghĩa Mác - Lênin, hình thức phản ánh đơn giản nhất là:|Phản ánh sinh học|Phản ánh vật lý, hóa học|Phản ánh tâm lý|Phản ánh của ý thức|1
-218|2|Chọn phương án đúng theo quan điểm của chủ nghĩa duy vật biện chứng về lao động|Lao động là tất cả mọi hoạt động của con người|Lao động là quá trình con người học tập, nghiên cứu và ứng dụng khoa học tự nhiên vào cuộc sống|Lao động là quá trình con người sử dụng công cụ lao động tác động vào giới tự nhiên nhằm thay đổi giới tự nhiên cho phù hợp với nhu cầu của con người|Lao động là toàn bộ các hoạt động vật chất và tinh thần của con người nhằm cải biến giới tự nhiên và xã hội|2
-219|2|Theo quan điểm của triết học Mác - Lênin, khẳng định nào đúng về bản chất của ý thức?|Ý thức là hình ảnh chủ quan của thế giới khách quan, là quá trình phản ánh tích cực, sáng tạo thế giới khách quan của óc người|Ý thức là hình ảnh phản chiếu thế giới khách quan vào trong bộ óc của con người|Ý thức là kết quả của quá trình tư duy của con người|Ý thức là kết quả nhận thức về bản thân mình trong mối quan hệ với thế giới bên ngoài|0
-220|2|Trong các yếu tố tạo thành ý thức, yếu tố tình cảm giữ vai trò gì?|Định hướng hành vi của con người|Xác định bản chất của con người|Phản ánh quan hệ giữa người với người, giữa người với thế giới khách quan|Các phương án được nêu đều đúng|2
-221|2|Hoạt động lai tạo giống, cấy ghép gen thuộc hình thức hoạt động nào sau đây?|Hoạt động sản xuất vật chất|Hoạt động chính trị - xã hội|Hoạt động nghiên cứu tự nhiên|Hoạt động thực nghiệm khoa học|3
-222|2|Theo quan điểm triết học Mác, thực tiễn là:|Toàn bộ các hoạt động vật chất - cảm tính|Toàn bộ các hoạt động tinh thần|Toàn bộ các hoạt động vật chất và tinh thần|Toàn bộ các hoạt động của con người|0
-223|2|Theo quan điểm triết học Mác, chân lý là:|Những ý kiến thuộc về số đông|Những kiến thức khoa học|Những tri thức phù hợp với hiện thực khách quan và được kiểm nghiệm bằng thực tiễn|Những lý luận phù hợp với ý chí, quyền lợi của con người|2
-224|2|Hãy lựa chọn phương án đúng nhất theo quan điểm triết học Mác - Lênin, nhận thức là một quá trình?|Phản ánh trực tiếp thế giới khách quan vào trong đầu óc con người|Phân tích và tổng hợp các thông tin từ thế giới khách quan|Phản ánh sáng tạo hiện thực khách quan vào bộ óc người từ đó hình thành tri thức về thế giới khách quan|Biện chứng của sự vận động tư duy thông qua các quy luật của chính nó|2
-225|2|Nhận thức kinh nghiệm có đặc trưng nào sau đây? Chọn đáp án đúng.|Là tri thức dựa trên sự quan sát trực tiếp các sự vật, hiện tượng hay các thí nghiệm khoa học|Là tri thức chỉ ra được tính tất yếu, bản chất của các sự vật, hiện tượng|Là tri thức mang tính tự phát trong các hoạt động hàng ngày của con người|Là tri thức hình thành một cách chủ động của chủ thể nhận thức phản ánh tính quy luật của đối tượng nhận thức|0
-226|2|Chọn phương án đúng. Một trong các vai trò cơ bản của thực tiễn đối với nhận thức là?|Thực tiễn là mục đích của nhận thức|Thực tiễn thể hiện khả năng chinh phục tự nhiên của con người|Thực tiễn làm nảy sinh nhu cầu giao tiếp|Thực tiễn giúp con người phát triển các giác quan của mình hơn|0
-227|2|Chọn phương án đúng. Theo Lênin hai giai đoạn cơ bản của quá trình nhận thức là:|Nhận thức kinh nghiệm và nhận thức lý luận|Nhận thức thông thường và nhận thức khoa học|Nhận thức cảm tính và nhận thức lý tính|Nhận thức cơ bản và nhận thức nâng cao|2
-228|2|Chọn phương án đúng. Trong các giai đoạn cơ bản của quá trình nhận thức, biểu tượng là:|Hình thức nhận thức cao nhất và phức tạp nhất của nhận thức lý tính|Khâu trung gian chuyển từ nhận thức cảm tính lên nhận thức lý tính|Hình thức đầu tiên của nhận thức lý tính|Tổng số nhận thức cảm giác và tri giác cộng lại|1
-229|2|Theo quan điểm của chủ nghĩa duy vật biện chứng, luận điểm nào sau đây sai?|Chân lý có tính khách quan|Chân lý có tính cụ thể|Chân lý có tính trừu tượng|Chân lý có tính tương đối và tuyệt đối|2
-230|2|Nguyên tắc thống nhất giữa lý luận và thực tiễn được rút ra từ:|Mối quan hệ giữa vật chất và ý thức|Mối quan hệ giữa nội dung và hình thức|Mối liên hệ phổ biến|Lý luận nhận thức|3
-231|2|Chân lý có những tính chất gì? Chọn đáp án đúng nhất|Tính khách quan, tính phổ biến, tính phát triển|Tính khách quan, tính tuyệt đối, tính tương đối, tính cụ thể|Tính đa dạng và phong phú|Tính khách quan, tính phổ biến và tính đa dạng|1
-232|2|Theo chủ nghĩa duy vật biện chứng, bản chất của quá trình nhận thức là:|Sự phản ánh thế giới khách quan một cách năng động của ý thức chủ thể|Là quá trình đi từ trực quan sinh động đến tư duy trừu tượng|Những kinh nghiệm và lí luận được tổng kết từ mọi hoạt động thực tiễn của con người|Các phương án được nêu đều đúng|3
-233|2|Giai đoạn nhận thức lý tính gồm có những hình thức nào? Chọn phương án đúng|Cảm giác, tri giác, biểu tượng|Phán đoán, suy lý, thực tiễn|Khái niệm, phán đoán, suy lý|Trực quan sinh động và tư duy trừu tượng|2
-234|2|Điền cụm từ còn thiếu vào câu sau để hoàn thành nhận định của Lênin: “Thừa nhận....... khách quan, tức là....... không phụ thuộc vào con người và loài người”|Nhận thức|Chân lý|Thực tại|Thực tiễn|1
-235|2|Chọn phương án sai. Bệnh giáo điều là khuynh hướng tư tưởng và hành động thể hiện:|Tách rời lý luận khỏi thực tiễn|Chú trọng công tác tổng kết thực tiễn|Xa rời cuộc sống thực tiễn, rơi vào bệnh sách vở|Áp dụng rập khuôn kiến thức, kinh nghiệm mà không tính đến những điều kiện thực tiễn lịch sử cụ thể|1
-236|2|Hình thức nhận thức tri giác được hình thành từ đâu? Chọn phương án đúng|Hình thành trên cơ sở liên kết các biểu tượng về sự vật|Hình thành trên cơ sở liên kết, tổng hợp những cảm giác về sự vật|Hình thành từ sự tưởng tượng của chủ thể nhận thức|Hình thành từ những suy luận của chủ thể nhận thức với những tri thức đã được tích lũy|1
-237|2|Quan niệm của triết học Mác - Lênin về khái niệm? Chọn phương án đúng nhất|Là những thuật ngữ của con người để mô tả sự vật hoặc để trao đổi thông tin|Là hình thức tiên thiên, vốn có trước khi con người xuất hiện|Là hình thức cơ bản của nhận thức lý tính, phản ánh những đặc tính bản chất của sự vật|Là cơ sở để hình thành nên những ý niệm trong quá trình con người tư duy về sự vật khách quan|2
-238|2|Theo quan điểm của triết học Mác - Lênin, tính cụ thể của chân lý là gì?|Nội dung chân lý phù hợp với một mục đích nào đó của một cá nhân cụ thể|Nội dung chân lý phù hợp với một quan niệm nào đó của một cá nhân cụ thể|Sự phản ánh chân thực và đầy đủ về một đối tượng cụ thể|Sự phản ánh đúng về sự vật, hiện tượng ở trong một điều kiện cụ thể, một không gian và thời gian xác định|3
-239|2|Giai đoạn nhận thức nào phản ánh trừu tượng, khái quát những đặc điểm chung, bản chất của các sự vật, hiện tượng?|Nhận thức lý tính|Nhận thức cảm tính|Nhận thức kinh nghiệm|Nhận thức khoa học|0
-240|3|Theo Ăngghen trong các chế độ xã hội sau thì xã hội nào chưa có “Nhà nước”?|Công xã nguyên thủy|Chiếm hữu nô lệ|Phong kiến|Tư bản chủ nghĩa|0
-241|3|Nguyên nhân sâu xa của sự xuất hiện Nhà nước là do?|Sự phát triển của lực lượng sản xuất dẫn đến sự dư thừa tương đối của cải, xuất hiện chế độ tư hữu|Mâu thuẫn giữa các giai cấp không thể điều hòa|Chiến tranh mở rộng bờ cõi|Nhu cầu trị thủy chống lại thiên tai|0
-242|3|Nguyên nhân trực tiếp dẫn đến sự xuất hiện của Nhà nước?|Mâu thuẫn giai cấp trong xã hội gay gắt không thể điều hòa được|Chế độ sở hữu tư nhân về tư liệu sản xuất|Sự xâm chiếm đất đai mở rộng bờ cõi|Nhu cầu đoàn kết chống lại thiên tai|0
-243|3|Đâu không phải là đặc trưng cơ bản của Nhà nước?|Nhà nước quản lý cư dân trên một vùng lãnh thổ nhất định|Nhà nước là một cộng đồng thống nhất về văn hóa, tâm lý, tính cách|Nhà nước có hệ thống các cơ quan quyền lực chuyên nghiệp mang tính cưỡng chế đối với mọi thành viên|Nhà nước có hệ thống thuế khóa để nuôi bộ máy chính quyền|1
-244|3|Bản chất giai cấp đã quy định chức năng nào của Nhà nước được đặt lên hàng đầu?|Chức năng thống trị chính trị|Chức năng xã hội|Chức năng giáo dục|Chức năng đối ngoại|0
-245|3|Kiểu nhà nước nào sau đây được xem là nhà nước đặc biệt, nhà nước của số đông thống trị số ít?|Nhà nước chủ nô quý tộc|Nhà nước phong kiến|Nhà nước tư sản|Nhà nước vô sản|3
-246|3|Để thực hiện sứ mệnh của mình giai cấp vô sản phải thực hiện những chức năng nào sau đây?|Chức năng đối nội và đối ngoại|Chức năng thống trị chính trị và chức năng xã hội|Chức năng tổ chức xây dựng và chức năng trấn áp|Chức năng thống trị chính trị và chức năng trấn áp|2
-247|3|Sự thay đổi căn bản về chất toàn bộ các lĩnh vực của đời sống xã hội được gọi là?|Cách mạng xã hội|Cải cách xã hội|Tiến hóa xã hội|Đảo chính|0
-248|3|Lực lượng của cách mạng xã hội là?|Những giai cấp, tầng lớp có lợi ích gắn bó với cách mạng, tham gia vào phong trào cách mạng, đang thực hiện mục đích cách mạng|Những giai cấp có lợi ích gắn bó chặt chẽ và lâu dài đối với cách mạng|Những giai cấp và lực lượng đối lập cần phải đánh đổ của cách mạng|Những giai cấp có hệ tư tưởng tiến bộ, đại diện cho xu hướng phát triển xã hội, cho phương thức sản xuất tiến bộ|0
-249|3|Ai là người đã cho rằng nhiệm vụ hàng đầu của của chuyên chính vô sản là: “phát triển nền dân chủ đến cùng, tìm ra những hình thức của sự phát triển ấy, đem thí nghiệm những hình thức ấy trong thực tiễn”.|C.Mác|Ph.Ăngghen|V.I.Lênin|Stalin|2
-250|3|Yếu tố cơ bản nhất của tồn tại xã hội là gì?|Phương thức sản xuất vật chất|Điều kiện tự nhiên|Hoàn cảnh địa lý|Dân số và mật độ dân số|0
-251|3|Nhận định nào sau đây là đúng theo quan điểm của chủ nghĩa duy vật biện chứng?|Tồn tại xã hội quyết định hoàn toàn ý thức xã hội|Ý thức xã hội quyết định hoàn toàn tồn tại xã hội|Tồn tại xã hội quyết định ý thức xã hội và ý thức xã hội có tác động ngược trở lại tồn tại xã hội|Ý thức xã hội quyết định tồn tại xã hội và tồn tại xã hội có tác động ngược trở lại ý thức xã hội|2
-252|3|Hình thức đặc biệt và cao nhất của tri thức cũng như của ý thức xã hội là?|Ý thức pháp quyền|Ý thức đạo đức|Ý thức khoa học|Ý thức triết học|3
-253|3|Hình thái ý thức nào sau đây được xem là sự phản ánh hư ảo sức mạnh của giới tự nhiên bên ngoài lẫn các quan hệ xã hội vào đầu óc con người?|Ý thức đạo đức|Ý thức thẩm mỹ|Ý thức tôn giáo|Ý thức triết học|2
-254|3|Những tư tưởng, quan điểm được tổng hợp, được hệ thống hóa và khái quát thành các học thuyết xã hội dưới dạng các khái niệm, phạm trù, quy luật được gọi là?|Ý thức cá nhân|Ý thức thông thường|Ý thức lý luận|Tâm lý xã hội|2
-255|3|Nguồn gốc trực tiếp dẫn đến cách mạng xã hội là do?|Mâu thuẫn giữa lực lượng sản xuất và quan hệ sản xuất|Đấu tranh giai cấp|Kết quả đấu tranh của các lực lượng xã hội tiến bộ|Giai cấp cầm quyền muốn duy trì trật tự xã hội|1
-256|3|Một trong những biểu hiện tính độc lập tương đối của ý thức xã hội là?|Hoàn toàn độc lập với tồn tại xã hội|Biến mất cùng tồn tại xã hội ngay lập tức|Nó vận động chỉ bằng những quy luật nội tại của đời sống tinh thần|Nó có thể vượt trước tồn tại xã hội|3
-257|3|Câu nói sau đây là của ai? “Bất cứ ở đâu, hễ lúc nào và chừng nào, về mặt khách quan những mâu thuẫn giai cấp không thể điều hòa được thì nhà nước xuất hiện.”|C.Mác|Ph.Ăngghen|V.I.Lênin|Platon|2
-258|3|C.Mác viết: “Các học thuyết duy vật chủ nghĩa cho rằng con người là sản phẩm của những hoàn cảnh giáo dục... Các học thuyết ấy quên rằng chính những con người làm thay đổi hoàn cảnh và bản thân nhà giáo dục cũng cần phải được giáo dục”. Câu nói này trong tác phẩm nào sau đây:|Luận cương về Phoiơbắc|Hệ tư tưởng Đức|Bản thảo kinh tế - triết học năm 1844|Góp phần phê phán triết học pháp quyền của Hêghen|0
-259|3|Con người là thể thống nhất của các mặt cơ bản:|Sinh học - xã hội|Tâm lý - xã hội|Xã hội - tinh thần|Nhân cách - xã hội|0
-260|3|Cống hiến quan trọng nhất của triết học Mác về bản chất con người:|Vạch ra bản chất con người là chủ thể sáng tạo lịch sử|Vạch ra vai trò của quan hệ xã hội trong việc hình thành bản chất con người|Vạch ra hai mặt cơ bản tạo thành bản chất con người là cái sinh vật và cái xã hội|Vạch ra bản chất con người vừa là sản phẩm của hoàn cảnh, vừa là chủ thể của hoàn cảnh|1
-261|3|Yếu tố căn bản và mang tính quyết định của lực lượng sản xuất là:|Tầng lớp trí thức|Quần chúng nhân dân lao động|Giai cấp tư sản|Vĩ nhân|1
-262|3|Theo quan điểm của triết học Mác, yếu tố nào được xem là “thân thể vô cơ” của con người?|Xã hội|Giới tự nhiên|Lao động|Tài nguyên thiên nhiên|1
-263|3|Hãy điền vào chỗ trống để hoàn thành luận điểm đúng theo quan điểm của triết học Mác: “Con người vừa là chủ thể của lịch sử, vừa là......của lịch sử”|Tác nhân|Nhân tố|Sản phẩm|Động cơ|2
-264|3|Chọn luận điểm đúng nhất trong các luận điểm dưới đây:|Cho dù các quan hệ xã hội thay đổi thì bản chất của con người vẫn không bao giờ thay đổi|Các quan hệ xã hội thay đổi thì ít hoặc nhiều, sớm hoặc muộn, bản chất con người cũng sẽ thay đổi theo|Các quan hệ xã hội thay đổi trước, bản chất con người thay đổi sau|Các quan hệ xã hội tồn tại độc lập với bản chất của con người|1
-265|3|Theo quan điểm của triết học Mác, thực chất của lao động bị tha hóa là:|Lao động tạo ra của cải vật chất cho đời sống xã hội|Quá trình lao động và sản phẩm của lao động từ chỗ để phục vụ con người, để phát triển con người đã bị biến thành lực lượng đối lập, nô dịch và thống trị con người|Lao động mang lại giá trị và sự tự do cho con người|Lao động là vinh quang|1
-266|3|Quan hệ giữa cá nhân và xã hội theo quan điểm của chủ nghĩa duy vật lịch sử:|Cá nhân và xã hội không tách rời nhau|Xã hội do các cá nhân cụ thể hợp thành, mỗi cá nhân là một phần tử của xã hội sống và hoạt động trong xã hội đó|Quan hệ cá nhân - xã hội là tất yếu, là tiền đề và điều kiện tồn tại và phát triển của cả cá nhân lẫn xã hội|Các phương án được nêu đều đúng|3
-267|3|Theo quan điểm của chủ nghĩa duy vật lịch sử, luận điểm nào được nêu dưới đây sai?|Con người là một sinh vật có tính xã hội ở trình độ phát triển cao nhất của giới tự nhiên và của lịch sử xã hội|Con người cũng như mọi động vật khác phải tìm kiếm thức ăn, nước uống, phải “đấu tranh sinh tồn” để ăn uống, sinh đẻ con cái, tồn tại và phát triển|Con người là một sáng tạo tuyệt đối của đấng sáng tạo tối cao trong vũ trụ, có quyền năng vô hạn|Con người là một bộ phận đặc biệt, quan trọng của giới tự nhiên, nhưng lại có thể biến đổi giới tự nhiên và chính bản thân mình, dựa trên các quy luật khách quan|2
-268|3|Hãy điền chữ còn thiếu chỗ trống trong luận điểm sau theo quan điểm của triết học Mác về bản chất của con người: “Bản chất của con người là......các quan hệ xã hội”|Tổng hợp|Sự thống nhất|Tổng hòa|Biện chứng|2
-269|3|Ăngghen đã trình bày vai trò của lao động đối với việc hình thành và phát triển con người chủ yếu trong tác phẩm:|Gia đình thần thành|Tuyên ngôn của đảng cộng sản|Biện chứng của tự nhiên|Hệ tư tưởng Đức|2
-270|3|Một trong những nội dung cơ bản thể hiện quan hệ giữa lãnh tụ với quần chúng nhân dân:|Trong mối quan hệ thống nhất biện chứng giữa quần chúng nhân dân và lãnh tụ, chủ nghĩa Mác - Lênin khẳng định vai trò quyết định của quần chúng nhân dân đồng thời đánh giá cao vai trò của lãnh tụ|Trong mối quan hệ thống nhất biện chứng giữa quần chúng nhân dân và lãnh tụ, chủ nghĩa Mác - Lênin khẳng định vai trò quyết định của lãnh tụ đồng thời đánh giá cao vai trò của quần chúng nhân dân|Trong mối quan hệ thống nhất biện chứng giữa quần chúng nhân dân và lãnh tụ, chủ nghĩa Mác - Lênin khẳng định vai trò độc lập lẫn nhau giữa quần chúng nhân dân và lãnh tụ|Trong mối quan hệ thống nhất biện chứng giữa quần chúng nhân dân và lãnh tụ, chủ nghĩa Mác - Lênin khẳng định vai trò tương đương nhau giữa quần chúng nhân dân và lãnh tụ|0`;
+90|2|Quan điểm siêu hình xem xét sự phát triển của thế giới vật chất như thế nào?|Sự phát triển chỉ là sự tăng, giảm đơn thuần về lượng|Sự phát triển là một quá trình tiến lên từ thấp đến cao, từ đơn giản đến phức tạp, bao hàm cả sự thụt lùi, đứt đoạn|Sự phát triển là một quá trình đi lên, bao hàm cả sự lặp lại cái cũ trên cơ sở cái mới|Sự phát triển bao hàm sự thay đổi về lượng và sự nhảy vọt về chất|0
+91|3|Theo quan điểm triết học Mác - Lênin, giữa cá nhân và xã hội có quan hệ với nhau như thế nào? Chọn phương án sai:|Cá nhân và xã hội không tách rời nhau|Quan hệ cá nhân - xã hội là tất yếu, là tiền đề và điều kiện tồn tại và phát triển của nhau|Cá nhân và xã hội vừa thống nhất vừa mâu thuẫn|Cá nhân và xã hội thống nhất với nhau một cách tuyệt đối|3
+92|3|Theo quan điểm của chủ nghĩa Mác - Lênin, cách mạng là sự nghiệp của ai?|Giai cấp nông dân|Giai cấp công nhân|Giai cấp tư sản|Quần chúng nhân dân|3`;
+
+        // 50 câu trắc nghiệm bổ sung môn Triết học Mác - Lênin (từ file TRẮC NGHIỆM BỔ SUNG TRIẾT HỌC MÁC - LÊNIN.pdf)
+        const RAW_TRIET_EXTRA_QUESTIONS = `1|1|Tiền đề lý luận của sự ra đời chủ nghĩa Mác? Chọn câu trả lời đúng|Chủ nghĩa duy vật triết học của Phoiơbắc, Kinh tế học Anh, Chủ nghĩa xã hội không tưởng Pháp|Triết học biện chứng của Hêghen, Kinh tế chính trị cổ điển Anh, tư tưởng xã hội chủ nghĩa của Pháp|Kinh tế học của Anh, Chủ nghĩa xã hội Pháp, Triết học cổ điển Đức|Triết học cổ điển Đức, Kinh tế chính trị cổ điển Anh, Chủ nghĩa xã hội không tưởng Pháp|3
+2|1|Hình thức nào dưới đây không phải là hình thức cơ bản của chủ nghĩa duy vật?|Chủ nghĩa duy vật chất phác Cổ đại|Chủ nghĩa duy vật tầm thường|Chủ nghĩa duy vật siêu hình|Chủ nghĩa duy vật biện chứng|1
+3|1|Tiền đề khoa học tự nhiên của sự ra đời chủ nghĩa Mác? Chọn phương án sai|Định luật bảo toàn và chuyển hoá năng lượng|Học thuyết tiến hoá|Học thuyết nguyên tử|Học thuyết tế bào|2
+4|1|Chức năng của triết học mácxít là gì? Chọn câu trả lời đúng|Chức năng làm cầu nối cho các khoa học|Chức năng làm sáng tỏ cấu trúc ngôn ngữ|Chức năng khoa học của các khoa học|Chức năng thế giới quan và phương pháp luận|3
+5|1|C.Mác đã kế thừa “hạt nhân hợp lý” trong triết học của ông để xây dựng phép biện chứng duy vật. Ông là ai?|Phoiơbắc|Platôn|Hêghen|Ăngghen|2
+6|1|Bộ phận nào dưới đây không phải là một trong ba bộ phận cấu thành của Chủ nghĩa Mác - Lênin?|Triết học Mác - Lênin|Kinh tế chính trị Mác - Lênin|Lịch sử đảng cộng sản Việt Nam|Chủ nghĩa xã hội khoa học|2
+7|1|Chủ nghĩa Mác - Lênin gồm mấy bộ phận cấu thành?|3|4|5|6|0
+8|1|Triết học Mác ra đời là kết quả kế thừa trực tiếp:|Thế giới quan duy vật của Hêghen và phép biện chứng của Phoiơbắc|Thế giới quan duy vật của Phoiơbắc và phép biện chứng của Hêghen|Thế giới quan duy vật của Hêghen và Phoiơbắc|Thế giới quan duy tâm của Hêghen và Platon|1
+9|1|Triết học Mác ra đời vào thời gian nào?|Những năm 20 của thế kỷ XIX|Những năm 30 của thế kỷ XIX|Những năm 40 của thế kỷ XIX|Những năm 50 của thế kỷ XIX|2
+10|1|Triết học Mác - Lênin do ai sáng lập và phát triển?|C.Mác, Ph.Ăngghen và V.I.Lênin|C.Mác, Hêghen và Ph.Ăngghen|V.I.Lênin, C.Mác và Hồ Chí Minh|Ph.Ăngghen, C.Mác và Hồ Chí Minh|0
+11|1|Khẳng định nào sau đây là sai?|Triết học Mác là sự lắp ghép phép biện chứng của Hêghen và chủ nghĩa duy vật của Phoiơbắc|Triết học Mác có sự thống nhất giữa phương pháp biện chứng và thế giới quan duy vật|Triết học Mác kế thừa và cải tạo phép biện chứng của Hêghen trên cơ sở chủ nghĩa duy vật|Triết học Mác ra đời là một bước ngoặt vĩ đại trong lịch sử tư tưởng của nhân loại|0
+12|1|Triết học ra đời từ nguồn gốc cơ bản nào?|Nguồn gốc ý thức và nguồn gốc tư tưởng|Nguồn gốc tư tưởng và nguồn gốc triết lý|Nguồn gốc nhận thức và nguồn gốc xã hội|Nguồn gốc xã hội và nguồn gốc thế giới quan|2
+13|1|Thời kỳ thứ nhất trong sự hình thành và phát triển của triết học Mác là:|Thời kỳ hình thành tư tưởng triết học với bước quá độ từ chủ nghĩa duy tâm và dân chủ cách mạng sang chủ nghĩa duy vật và chủ nghĩa cộng sản|Thời kỳ đề xuất những nguyên lý triết học duy vật biện chứng và duy vật lịch sử|Thời kỳ C.Mác và Ph.Ăngghen bổ sung và phát triển toàn diện lý luận triết học|Thời kỳ C.Mác và Ph.Ăngghen phân ngành triết học|0
+14|1|Đối tượng của triết học Mác - Lênin là:|Toàn bộ những quan điểm về thế giới và về vị trí của con người trong thế giới đó|Giải quyết mối quan hệ giữa vật chất và ý thức trên lập trường duy vật biện chứng và nghiên cứu những quy luật vận động, phát triển chung nhất của tự nhiên, xã hội và tư duy|Mối quan hệ giữa con người với con người|“Đơn thuốc vạn năng có thể giải quyết được mọi vấn đề”|1
+15|1|Một trong các vai trò cơ bản của triết học Mác - Lênin là gì? Chọn phương án đúng nhất.|Triết học Mác - Lênin trang bị cho con người hệ thống các khái niệm, phạm trù, quy luật|Triết học Mác - Lênin là thế giới quan, phương pháp luận khoa học và cách mạng cho con người trong nhận thức và thực tiễn|Triết học Mác - Lênin trang bị cho con người các nguyên lý cơ bản của phép biện chứng duy vật|Triết học Mác - Lênin làm sáng tỏ mối quan hệ biện chứng giữa vật chất và ý thức|1
+16|1|Chọn luận điểm sai về thế giới quan duy vật biện chứng:|Thế giới quan duy vật biện chứng có vai trò đặc biệt quan trọng định hướng cho con người nhận thức đúng đắn thế giới hiện thực|Thế giới quan duy vật biện chứng giúp con người hình thành quan điểm khoa học định hướng mọi hoạt động|Thế giới quan duy vật biện chứng có vai trò là nền tảng cho thế giới quan duy tâm chủ quan|Thế giới quan duy vật biện chứng nâng cao vai trò tích cực, sáng tạo của con người|2
+17|1|Vai trò nào sau đây không phải là vai trò của triết học Mác - Lênin?|Triết học Mác - Lênin là thế giới quan, phương pháp luận khoa học và cách mạng cho con người trong nhận thức và thực tiễn|Triết học Mác - Lênin là cơ sở thế giới quan và phương pháp luận khoa học và cách mạng để phân tích xu hướng phát triển của xã hội trong điều kiện cuộc cách mạng khoa học và công nghệ hiện đại phát triển mạnh mẽ|Triết học Mác - Lênin là cơ sở để sáng tạo ra các khoa học chuyên ngành|Triết học Mác - Lênin là cơ sở lý luận khoa học của công cuộc xây dựng chủ nghĩa xã hội trên thế giới và sự nghiệp đổi mới theo định hướng xã hội chủ nghĩa ở Việt Nam|2
+18|1|Chức năng trang bị cho con người hệ thống những nguyên tắc phương pháp chung nhất cho hoạt động nhận thức và thực tiễn là chức năng thuộc về:|Thế giới quan|Phương pháp luận|Nhận thức luận|Siêu hình học|1
+19|1|Chọn phương án đúng nhất trong các phương án sau đây. Ở triết học Mác:|Có sự thống nhất hữu cơ giữa tính đảng và tính khoa học|Có sự thống nhất giữa tính chất siêu hình và biện chứng|Có sự thống nhất giữa tính chất duy vật và duy tâm|Có sự thống nhất giữa nguyên nhân và kết quả|0
+20|1|Bộ phận giữ vai trò thế giới quan và phương pháp luận chung của chủ nghĩa Mác - Lênin là gì?|Triết học Mác - Lênin|Kinh tế chính trị Mác - Lênin|Chủ nghĩa xã hội khoa học|Các phương án được nêu đều đúng|0
+21|1|Nội dung nào sau đây không biểu hiện cho tính khách quan của sự phát triển?|Nguồn gốc của sự phát triển nằm trong chính bản thân sự vật, hiện tượng|Sự phát triển không phụ thuộc vào ý muốn chủ quan của con người|Đó là việc giải quyết mâu thuẫn tồn tại khách quan trong chính sự vật quy định sự vận động, phát triển của sự vật|Quá trình phát triển hoàn toàn phụ thuộc vào ý thức của con người|3
+22|1|Khoa học nào là hạt nhân của thế giới quan?|Triết học|Khoa học xã hội|Khoa học tự nhiên|Khoa học nhân văn|0
+23|1|Chọn phương án sai về nguồn gốc ra đời của chủ nghĩa duy tâm:|Xuất phát từ sự xem xét phiến diện, tuyệt đối hóa, thần thánh hóa một mặt, một đặc tính nào đó của quá trình nhận thức như tâm linh, tinh thần, tình cảm|Xuất phát từ lợi ích của các giai cấp, tầng lớp áp bức, bóc lột nhân dân lao động|Do giới hạn trong nhận thức của các nhà triết học|Do sự phát triển của khoa học tự nhiên đạt được những thành tựu mới|3
+24|1|Đâu không phải là một trong ba hình thức cơ bản của chủ nghĩa duy vật?|Chủ nghĩa duy vật cổ đại|Chủ nghĩa duy vật siêu hình|Chủ nghĩa duy vật biện chứng|Chủ nghĩa duy vật thực nghiệm|3
+25|1|Hêraclit cho rằng thực thể đầu tiên của thế giới là gì?|Nước|Lửa|Không khí|Nguyên tử|1
+26|1|Phép biện chứng xem xét các sự vật hiện tượng trong thế giới có quan hệ với nhau như thế nào?|Có mối liên hệ, tác động qua lại lẫn nhau, do đó, chúng vận động, biến đổi và phát triển không ngừng|Tồn tại cô lập, tĩnh tại không vận động và phát triển, hoặc nếu có vận động thì chỉ là sự dịch chuyển vị trí trong không gian và thời gian do những nguyên nhân bên ngoài|Sự tồn tại và biến đổi của các sự vật, hiện tượng là do những tác động từ những nguyên nhân thần bí bên ngoài|Không tuân theo một quy luật nào|0
+27|1|Hình thức vận động nói lên sự thay đổi vị trí của vật thể trong không gian?|Cơ học|Vật lý|Xã hội|Sinh học|0
+28|1|Chọn phương án đúng thể hiện mối quan hệ giữa biện chứng khách quan và biện chứng chủ quan?|Biện chứng khách quan qui định biện chứng chủ quan|Biện chứng chủ quan qui định biện chứng khách quan|Biện chứng chủ quan và biện chứng khách quan tồn tại tách rời nhau|Biện chứng chủ quan là cái có trước, biện chứng khách quan là cái có sau|0
+29|1|Chọn phương án sai về mối quan hệ giữa nội dung và hình thức|Hình thức của sự vật do nội dung quyết định, do vậy, muốn biến đổi sự vật phải tác động làm thay đổi nội dung của nó|Hình thức chỉ thúc đẩy nội dung phát triển khi nó phù hợp với nội dung|Một nội dung có thể có nhiều hình thức thể hiện|Một nội dung chỉ gắn liền với một hình thức nhất định|3
+30|1|Nội dung nào sau đây không thể hiện đúng quan niệm về vật chất của các nhà triết học duy vật thời kỳ Cổ đại?|Xuất phát điểm từ các yếu tố vật chất để giải thích về thế giới vật chất|Lấy bản thân giới tự nhiên để giải thích về giới tự nhiên|Xuất phát từ kinh nghiệm thực tiễn|Xuất phát từ “ý niệm tuyệt đối” để giải thích về thế giới vật chất|3
+31|2|Điền vào chỗ trống từ còn thiếu để hoàn thiện định nghĩa vật chất của V.I.Lênin: “Vật chất là một phạm trù triết học, dùng để chỉ......., được đem lại cho con người trong cảm giác, được cảm giác của chúng ta chép lại, chụp lại, phản ánh lại và tồn tại không lệ thuộc vào cảm giác”.|Tồn tại khách quan|Quy luật khách quan|Mâu thuẫn khách quan|Thực tại khách quan|3
+32|2|Chủ nghĩa duy vật biện chứng quan niệm như thế nào về bản chất của ý thức?|Ý thức là nguyên thể đầu tiên, tồn tại vĩnh viễn, là nguyên nhân hình thành, chi phối sự tồn tại, biến đổi của toàn bộ thế giới vật chất|Tuyệt đối hoá vai trò của lý tính, khẳng định thế giới “ý niệm”, hay “ý niệm tuyệt đối” là bản thể, sinh ra toàn bộ thế giới hiện thực|Tuyệt đối hoá vai trò của cảm giác, coi cảm giác là tồn tại duy nhất, sản sinh ra thế giới vật chất|Ý thức là sự phản ánh năng động sáng tạo thế giới khách quan vào bộ não người|3
+33|2|Talet cho rằng cơ sở vật chất đầu tiên của thế giới là gì?|Apeirôn|Nguyên tử|Nước|Lửa|2
+34|2|Hoạt động thực nghiệm khoa học có mối quan hệ thế nào với hoạt động sản xuất vật chất?|Quyết định|Tác động|Độc lập|Không có mối quan hệ|1
+35|2|Chọn câu trả lời sai. Theo chủ nghĩa duy vật biện chứng, bản chất của quá trình nhận thức là:|Sự phản ánh thế giới khách quan một cách năng động của ý thức chủ thể|Là quá trình đi từ trực quan sinh động đến tư duy trừu tượng|Những kinh nghiệm và lí luận được tổng kết từ mọi hoạt động thực tiễn của con người|Là quá trình đi từ nhận thức lý tính đến nhận thức cảm tính|3
+36|2|Phép biện chứng duy vật bao gồm những nguyên lý cơ bản nào?|Nguyên lý về mối liên hệ phổ biến|Nguyên lý về tính hệ thống, cấu trúc|Nguyên lý về mối liên hệ phổ biến và nguyên lý về sự phát triển|Nguyên lý về sự vận động và nguyên lý về sự phát triển|2
+37|2|Sự vật mới ra đời bao giờ cũng trên cơ sở những cái đã có của sự vật cũ, qua đó tiến hành chọn lọc những cái tích cực, tiến bộ, phù hợp để tiếp tục phát triển. Điều này thể hiện tính chất gì của sự phát triển?|Tính khách quan|Tính phổ biến|Tính đa đạng, phong phú|Tính kế thừa|3
+38|2|Theo quan điểm của chủ nghĩa Mác - Lênin, trong điều kiện nào thì cái chung có thể chuyển hóa thành cái đơn nhất?|Khi cái chung phù hợp với sự vận động và phát triển của sự vật|Khi cái chung không phù hợp với sự vận động và phát triển của sự vật hiện tượng|Khi cái chung chỉ tồn tại trong cái riêng, như một thuộc tính chung của một số cái riêng|Khi cái chung và cái đơn nhất hòa hợp với nhau|1
+39|2|Chọn phương án đúng về quy luật phủ định của phủ định?|Quy luật phủ định của phủ định chỉ ra khuynh hướng của sự phát triển của các sự vật, hiện tượng|Quy luật phủ định của phủ định chỉ ra nguồn gốc của sự phát triển của các sự vật, hiện tượng|Quy luật phủ định của phủ định không thừa nhận phát triển như một quá trình biện chứng|Quy luật phủ định của phủ định coi sự phát triển của sự vật hiện tượng là một quá trình nối tiếp nhau theo đường thẳng đi lên|0
+40|2|Chọn đáp án đúng theo quan điểm chủ nghĩa duy vật siêu hình?|Chất của sự vật không thay đổi gì trong quá trình tồn tại và phát triển của sự vật|Chất của sự vật luôn thay đổi trong quá trình tồn tại và phát triển|Phát triển là sự chuyển hoá từ những thay đổi về lượng thành sự thay đổi về chất|Phát triển bao hàm sự nảy sinh chất mới và sự phá vỡ chất cũ|0
+41|2|Chọn câu trả lời sai:|Cái riêng, cái chung và cái đơn nhất tồn tại độc lập với nhau|Cái chung là cái bộ phận, sâu sắc, bản chất hơn cái riêng|Cái riêng là cái toàn bộ, phong phú, đa dạng hơn cái chung|Trong điều kiện xác định, cái chung và cái đơn nhất có thể chuyển hóa cho nhau|0
+42|2|Lựa chọn câu đúng nhất theo quan điểm của chủ nghĩa duy vật biện chứng.|Mối liên hệ chỉ diễn ra giữa các sự vật hiện tượng với nhau còn trong bản thân sự vật hiện tượng không có sự liên hệ|Mối liên hệ của sự vật hiện tượng chỉ do ý chí con người tạo ra còn bản thân sự vật hiện tượng không có sự liên hệ|Mối liên hệ của sự vật hiện tượng không chỉ diễn ra giữa các sự vật hiện tượng mà còn diễn ra ngay bên trong sự vật hiện tượng|Tất cả các đáp án được nêu đều đúng|2
+43|2|Phép biện chứng duy vật có mấy cặp phạm trù cơ bản?|3 cặp|4 cặp|5 cặp|6 cặp|3
+44|2|Nội dung nào sau đây được xem là một phát kiến vĩ đại của C.Mác đem lại một cuộc cách mạng trong triết học về xã hội?|Chủ nghĩa duy vật biện chứng|Phép biện chứng duy vật|Chủ nghĩa duy vật lịch sử|Học thuyết hình thái kinh tế xã hội|2
+45|3|Cách thức con người tiến hành quá trình sản xuất vật chất ở những giai đoạn lịch sử nhất định của xã hội loài người được gọi là?|Phương thức sản xuất|Lực lượng sản xuất|Quan hệ sản xuất|Tư liệu sản xuất|0
+46|3|Tư liệu lao động bao gồm những yếu tố nào sau đây?|Công cụ lao động và phương tiện lao động|Công cụ lao động và đối tượng lao động|Đối tượng lao động và phương tiện lao động|Người lao động và công cụ lao động|0
+47|3|Yếu tố nào được xem là yếu tố động nhất, cách mạng nhất trong lực lượng sản xuất?|Người lao động|Đối tượng lao động|Công cụ lao động|Phương tiện lao động|2
+48|3|Nhân tố hàng đầu giữ vai trò quyết định trong lực lượng sản xuất là?|Người lao động|Tư liệu sản xuất|Tư liệu lao động|Đối tượng lao động|0
+49|3|Quan hệ nào sau đây có vai trò quyết định các quan hệ còn lại trong quan hệ sản xuất?|Quan hệ sở hữu về tư liệu sản xuất|Quan hệ về tổ chức, quản lý sản xuất|Quan hệ về phân phối sản phẩm lao động|Quan hệ giữa con người và tự nhiên trong quá trình sản xuất|0
+50|3|Nhận định nào sau đây là đúng?|Lực lượng sản xuất và quan hệ sản xuất tồn tại độc lập không tác động lẫn nhau|Lực lượng sản xuất và quan hệ sản xuất là hai mặt của một phương thức sản xuất có tác động biện chứng|Quan hệ sản xuất quyết định lực lượng sản xuất|Lực lượng sản xuất tác động trở lại quan hệ sản xuất|1`;
 
         // Chuyển đổi chuỗi dữ liệu thành mảng đối tượng câu hỏi
         function parseQuestionBlock(rawText, source, idOffset, subjectKey) {
@@ -1213,6 +1273,7 @@
         const KTCT_MAIN_QUESTIONS = parseQuestionBlock(RAW_QUESTIONS, 'main', 0, 'ktct');
         const KTCT_EXTRA_QUESTIONS = parseQuestionBlock(RAW_EXTRA_QUESTIONS, 'extra', 1000, 'ktct');
         const TRIET_MAIN_QUESTIONS = parseQuestionBlock(RAW_TRIET_QUESTIONS, 'main', 2000, 'triet');
+        const TRIET_EXTRA_QUESTIONS = parseQuestionBlock(RAW_TRIET_EXTRA_QUESTIONS, 'extra', 3000, 'triet');
 
         const SUBJECTS = {
             ktct: {
@@ -1232,13 +1293,13 @@
                 key: 'triet',
                 shortTitle: 'Triết học Mác - Lênin',
                 fullTitle: 'Triết Học Mác - Lênin',
-                subtitle: 'Ôn luyện trắc nghiệm trọn bộ 270 câu hỏi theo 3 chương',
-                description: 'Ngân hàng đầy đủ <strong>270 câu hỏi</strong> ôn tập thi kết thúc học phần Triết học Mác - Lênin, được phân loại chi tiết theo 3 chương chuẩn giáo trình.',
+                subtitle: 'Ôn luyện trắc nghiệm 320 câu (270 đề cương + 50 bổ sung)',
+                description: 'Hệ thống ôn luyện đầy đủ <strong>320 câu hỏi</strong> gồm 270 câu đề cương và 50 câu hỏi bổ sung Triết học Mác - Lênin chia theo 3 chương. Ôn luyện tách riêng từng bộ, thi thử trộn ngẫu nhiên cả 2 bộ.',
                 chapters: TRIET_CHAPTERS,
                 mainQuestions: TRIET_MAIN_QUESTIONS,
-                extraQuestions: [],
-                allQuestions: [...TRIET_MAIN_QUESTIONS],
-                hasExtra: false,
+                extraQuestions: TRIET_EXTRA_QUESTIONS,
+                allQuestions: [...TRIET_MAIN_QUESTIONS, ...TRIET_EXTRA_QUESTIONS],
+                hasExtra: true,
                 bannerGradient: 'from-emerald-600 via-teal-600 to-cyan-700 shadow-emerald-600/15'
             }
         };
@@ -1614,8 +1675,8 @@
             document.querySelectorAll('.subj-btn-mobile').forEach(btn => {
                 const active = btn.dataset.subject === currentSubject;
                 btn.className = active
-                    ? 'subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold transition-all text-center bg-primary-600 text-white shadow-sm'
-                    : 'subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold transition-all text-center bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+                    ? 'subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all text-center bg-primary-600 text-white shadow-sm'
+                    : 'subj-btn-mobile flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all text-center bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
             });
             updateWrongBadge();
         }
@@ -1659,8 +1720,8 @@
             document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
                 const active = btn.dataset.tab === currentTab;
                 btn.className = active
-                    ? 'nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-primary-600 text-white shadow-sm'
-                    : 'nav-btn-mobile shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+                    ? 'nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-bold transition-all bg-primary-600 text-white shadow-sm'
+                    : 'nav-btn-mobile shrink-0 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold transition-all bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
             });
             updateWrongBadge();
         }
@@ -1675,224 +1736,225 @@
         }
 
         // ==========================================
-        // 5. TRANG TỔNG QUAN (DASHBOARD THEO TỪNG MÔN)
+        // 5. TAB 1: TỔNG QUAN (DASHBOARD)
         // ==========================================
-        function renderDashboard(container) {
+        function getSubjectQuestionStats() {
             const subj = getActiveSubject();
-            const subjQuestions = subj.allQuestions;
-            const subjIds = new Set(subjQuestions.map(q => q.id));
+            const mainQs = subj.mainQuestions;
+            const extraQs = subj.extraQuestions || [];
+            const allQs = subj.allQuestions;
 
-            const totalQ = subjQuestions.length;
-            const answeredQuestions = subjQuestions.filter(q => userProgress.answered[q.id]);
-            const answeredCount = answeredQuestions.length;
-            const correctCount = answeredQuestions.filter(q => userProgress.answered[q.id].isCorrect).length;
-            const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
-            const wrongCount = userProgress.wrongIds.filter(id => subjIds.has(id)).length;
-            const bookmarkCount = userProgress.bookmarks.filter(id => subjIds.has(id)).length;
+            const mainDone = mainQs.filter(q => !!userProgress.answered[q.id]).length;
+            const mainCorrect = mainQs.filter(q => userProgress.answered[q.id]?.isCorrect).length;
+            const extraDone = extraQs.filter(q => !!userProgress.answered[q.id]).length;
+            const extraCorrect = extraQs.filter(q => userProgress.answered[q.id]?.isCorrect).length;
+            const totalDone = mainDone + extraDone;
+            const totalCorrect = mainCorrect + extraCorrect;
 
-            const buildChapterCards = (source) => {
-                const sourceList = source === 'extra' ? subj.extraQuestions : subj.mainQuestions;
-                return subj.chapters.map(ch => {
-                    const chQuestions = sourceList.filter(q => q.chapter === ch.id);
-                    const chAnswered = chQuestions.filter(q => userProgress.answered[q.id]);
-                    const chCorrect = chAnswered.filter(q => userProgress.answered[q.id].isCorrect);
-                    const pct = chQuestions.length > 0 ? Math.round((chAnswered.length / chQuestions.length) * 100) : 0;
-                    const rangeLabel = source === 'extra' ? ch.extraRange : ch.range;
-                    const badgeColor = source === 'extra'
-                        ? 'bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300'
-                        : 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300';
-                    const barColor = source === 'extra'
-                        ? 'from-violet-500 to-fuchsia-500'
-                        : 'from-primary-500 to-indigo-500';
-                    const btnHover = source === 'extra'
-                        ? 'hover:bg-violet-600 dark:hover:bg-violet-600'
-                        : 'hover:bg-primary-600 dark:hover:bg-primary-600';
-
-                    return `
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-primary-300 dark:hover:border-primary-700 transition-all flex flex-col justify-between">
-                            <div>
-                                <div class="flex items-center justify-between gap-2 mb-2">
-                                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${badgeColor}">${ch.title}</span>
-                                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">${rangeLabel}${subj.hasExtra ? ` (${chQuestions.length} câu)` : ''}</span>
-                                </div>
-                                <h3 class="font-semibold text-slate-900 dark:text-white text-sm sm:text-base leading-snug mb-4">${ch.name}</h3>
-                            </div>
-                            <div>
-                                <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-1.5">
-                                    <span>Đã làm: <strong class="text-slate-700 dark:text-slate-200">${chAnswered.length}/${chQuestions.length}</strong></span>
-                                    <span>Đúng: <strong class="text-emerald-600 dark:text-emerald-400">${chCorrect.length}</strong></span>
-                                </div>
-                                <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
-                                    <div class="h-full bg-gradient-to-r ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%"></div>
-                                </div>
-                                <button onclick="startChapterPractice('${source}', ${ch.id})" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 ${btnHover} hover:text-white dark:hover:text-white transition-colors">
-                                    Ôn luyện ${ch.title}
-                                </button>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+            return {
+                subj,
+                mainQs,
+                extraQs,
+                allQs,
+                mainDone,
+                mainCorrect,
+                extraDone,
+                extraCorrect,
+                totalDone,
+                totalCorrect
             };
+        }
 
-            const mainChapterCardsHtml = buildChapterCards('main');
-            const extraSectionHtml = subj.hasExtra ? (() => {
-                const extraChapterCardsHtml = buildChapterCards('extra');
-                const extraAnsweredCount = subj.extraQuestions.filter(q => userProgress.answered[q.id]).length;
+        function renderDashboard(container) {
+            const {
+                subj,
+                mainQs,
+                extraQs,
+                allQs,
+                mainDone,
+                mainCorrect,
+                extraDone,
+                extraCorrect,
+                totalDone,
+                totalCorrect
+            } = getSubjectQuestionStats();
+
+            const accuracy = totalDone > 0 ? Math.round((totalCorrect / totalDone) * 100) : 0;
+            const subjIdSet = new Set(allQs.map(q => q.id));
+            const wrongCount = userProgress.wrongIds.filter(id => subjIdSet.has(id)).length;
+            const bookmarkCount = userProgress.bookmarks.filter(id => subjIdSet.has(id)).length;
+            const subjHistory = userProgress.examHistory.filter(h => (h.subject || 'ktct') === currentSubject);
+
+            const chapterCardsHtml = subj.chapters.map(ch => {
+                const chMain = mainQs.filter(q => q.chapter === ch.id);
+                const chExtra = extraQs.filter(q => q.chapter === ch.id);
+                const chAll = [...chMain, ...chExtra];
+                const chDone = chAll.filter(q => !!userProgress.answered[q.id]).length;
+                const chCorrect = chAll.filter(q => userProgress.answered[q.id]?.isCorrect).length;
+                const pct = chAll.length > 0 ? Math.round((chDone / chAll.length) * 100) : 0;
+
                 return `
-                    <!-- Danh sách 6 chương - Bộ câu hỏi bổ sung (50 câu) -->
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all flex flex-col justify-between">
                         <div>
-                            <div class="flex items-center gap-2">
-                                <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Câu hỏi bổ sung (${subj.extraQuestions.length} câu)</h2>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300">Mới thêm</span>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300">${escapeHtml(ch.title)}</span>
+                                <span class="text-xs font-medium text-slate-400">${escapeHtml(ch.range)}</span>
                             </div>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Đã làm ${extraAnsweredCount}/${subj.extraQuestions.length} câu bổ sung • Chia theo ${subj.chapters.length} chương</p>
+                            <h3 class="font-bold text-slate-900 dark:text-white text-sm sm:text-base leading-snug mb-3">${escapeHtml(ch.name)}</h3>
+                            ${chExtra.length > 0 ? `<p class="text-[11px] text-amber-600 dark:text-amber-400 font-medium mb-2">+ ${chExtra.length} câu bổ sung (${escapeHtml(ch.extraRange)})</p>` : ''}
                         </div>
-                        <button onclick="startChapterPractice('extra', 'all')" class="px-4 py-2 rounded-xl text-xs font-bold bg-violet-600 hover:bg-violet-700 text-white transition-colors">
-                            Ôn tất cả ${subj.extraQuestions.length} câu bổ sung →
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-                        ${extraChapterCardsHtml}
+                        <div>
+                            <div class="flex items-center justify-between text-xs mb-1.5">
+                                <span class="text-slate-500 dark:text-slate-400">Đã làm: <strong class="text-slate-800 dark:text-slate-200">${chDone}/${chAll.length}</strong> câu</span>
+                                <span class="font-semibold text-emerald-600 dark:text-emerald-400">Đúng: ${chCorrect}/${chDone || 0}</span>
+                            </div>
+                            <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden mb-4">
+                                <div class="h-full rounded-full bg-gradient-to-r from-primary-500 to-indigo-500 transition-all duration-300" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="startPracticeChapter('main', ${ch.id})" class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-primary-50 dark:bg-primary-950/70 text-primary-700 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/70 transition-colors">
+                                    Ôn bộ chính (${chMain.length})
+                                </button>
+                                ${chExtra.length > 0 ? `
+                                    <button onclick="startPracticeChapter('extra', ${ch.id})" class="py-2 px-2.5 rounded-xl text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors" title="Ôn câu bổ sung chương này">
+                                        +${chExtra.length} bổ sung
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
                     </div>
                 `;
-            })() : '';
+            }).join('');
 
-            const subjExamHistory = userProgress.examHistory.filter(h => (h.subject || 'ktct') === currentSubject);
-            const historyHtml = subjExamHistory.length > 0 ? `
-                <div class="mt-8 bg-white dark:bg-slate-900 rounded-2xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-                    <h2 class="text-lg font-bold text-slate-900 dark:text-white mb-4">Lịch sử thi thử môn ${subj.shortTitle}</h2>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-sm text-left">
-                            <thead class="text-xs uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                                <tr>
-                                    <th class="py-2.5 pr-4">Thời gian</th>
-                                    <th class="py-2.5 px-4">Số câu đúng</th>
-                                    <th class="py-2.5 px-4">Điểm (hệ 10)</th>
-                                    <th class="py-2.5 pl-4">Thời lượng</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                                ${subjExamHistory.slice(0, 5).map(h => `
-                                    <tr>
-                                        <td class="py-3 pr-4 text-slate-600 dark:text-slate-300">${h.date}</td>
-                                        <td class="py-3 px-4 font-medium">${h.correct}/${h.total}</td>
-                                        <td class="py-3 px-4">
-                                            <span class="px-2.5 py-0.5 rounded-full font-bold text-xs ${h.score >= 8 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300' : h.score >= 5 ? 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300'}">${h.score.toFixed(2)}</span>
+            const historyHtml = subjHistory.length === 0
+                ? `<div class="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">Chưa có bài thi thử nào cho môn ${escapeHtml(subj.shortTitle)}. Hãy thử sức ở tab <strong>Thi thử</strong>!</div>`
+                : `<div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-200 dark:border-slate-800 text-xs uppercase text-slate-400">
+                                <th class="py-3 px-3">Thời gian</th>
+                                <th class="py-3 px-3">Số câu</th>
+                                <th class="py-3 px-3">Số câu đúng</th>
+                                <th class="py-3 px-3">Điểm số</th>
+                                <th class="py-3 px-3 text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/70">
+                            ${subjHistory.slice(0, 8).map((h, idx) => {
+                                const scoreColor = h.score >= 8 ? 'text-emerald-600 dark:text-emerald-400' : (h.score >= 5 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400');
+                                return `
+                                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                        <td class="py-3 px-3 text-slate-600 dark:text-slate-300 whitespace-nowrap">${escapeHtml(h.date)}</td>
+                                        <td class="py-3 px-3 font-medium">${h.total} câu</td>
+                                        <td class="py-3 px-3 text-emerald-600 dark:text-emerald-400 font-semibold">${h.correct}/${h.total}</td>
+                                        <td class="py-3 px-3 font-extrabold ${scoreColor}">${h.score.toFixed(1)}đ</td>
+                                        <td class="py-3 px-3 text-right">
+                                            <button onclick="viewHistoryExam(${idx})" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-primary-50 dark:hover:bg-primary-950 text-slate-700 dark:text-slate-200 hover:text-primary-600 transition-colors">
+                                                Xem lại
+                                            </button>
                                         </td>
-                                        <td class="py-3 pl-4 text-slate-500 dark:text-slate-400">${h.duration}</td>
                                     </tr>
-                                `).join('')}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            ` : '';
-
-            const bannerButtonsHtml = subj.hasExtra ? `
-                <button onclick="startChapterPractice('main', 'all')" class="px-5 py-3 rounded-xl bg-white text-primary-700 font-bold text-sm hover:bg-indigo-50 transition-colors shadow-md">
-                    Ôn bộ chính (${subj.mainQuestions.length} câu)
-                </button>
-                <button onclick="startChapterPractice('extra', 'all')" class="px-5 py-3 rounded-xl bg-violet-500/80 hover:bg-violet-500 text-white font-bold text-sm border border-white/25 transition-colors shadow-md">
-                    Ôn bổ sung (${subj.extraQuestions.length} câu)
-                </button>
-                <button onclick="switchTab('exam')" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-semibold text-sm border border-white/25 transition-colors">
-                    Thi thử trộn 2 bộ
-                </button>
-            ` : `
-                <button onclick="startChapterPractice('main', 'all')" class="px-5 py-3 rounded-xl bg-white text-emerald-700 font-bold text-sm hover:bg-emerald-50 transition-colors shadow-md">
-                    Ôn toàn bộ (${subj.mainQuestions.length} câu)
-                </button>
-                <button onclick="switchTab('exam')" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 backdrop-blur-sm text-white font-semibold text-sm border border-white/25 transition-colors">
-                    Thi thử ngẫu nhiên
-                </button>
-            `;
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>`;
 
             container.innerHTML = `
-                <div class="fade-in">
-                    <!-- Banner chào mừng -->
-                    <div class="bg-gradient-to-br ${subj.bannerGradient} rounded-3xl p-6 sm:p-8 text-white shadow-xl mb-8">
-                        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                            <div class="max-w-2xl">
-                                <span class="inline-block px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-xs font-semibold tracking-wide uppercase mb-3">Đề cương thi kết thúc học phần</span>
-                                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">${subj.fullTitle}</h2>
+                <div class="space-y-7 fade-in">
+                    <div class="rounded-3xl bg-gradient-to-r ${subj.bannerGradient} text-white p-6 sm:p-8 shadow-xl">
+                        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                            <div class="space-y-2 max-w-2xl">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-semibold backdrop-blur-sm">Môn học: ${escapeHtml(subj.fullTitle)}</span>
+                                    <button onclick="window.openWelcomeScreenManual()" class="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-xs font-semibold backdrop-blur-sm transition-colors">
+                                        🏠 Trang chào mừng / Đổi môn
+                                    </button>
+                                </div>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${escapeHtml(subj.fullTitle)}</h2>
                                 <p class="text-white/90 text-sm sm:text-base leading-relaxed">${subj.description}</p>
                             </div>
                             <div class="flex flex-wrap gap-3 shrink-0">
-                                ${bannerButtonsHtml}
+                                <button onclick="switchTab('practice')" class="px-5 py-3 rounded-2xl bg-white text-primary-700 font-bold text-sm shadow-md hover:bg-primary-50 transition-all">
+                                    Bắt đầu ôn luyện
+                                </button>
+                                <button onclick="switchTab('exam')" class="px-5 py-3 rounded-2xl bg-slate-950/35 hover:bg-slate-950/50 text-white font-bold text-sm backdrop-blur-sm border border-white/20 transition-all">
+                                    Thi thử ngay
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Thẻ thống kê -->
-                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Tiến độ môn này</p>
-                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">${answeredCount}<span class="text-base font-medium text-slate-400">/${totalQ}</span></p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Hoàn thành ${totalQ > 0 ? Math.round((answeredCount / totalQ) * 100) : 0}%</p>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tiến độ môn này</p>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1">${totalDone}<span class="text-base font-medium text-slate-400">/${allQs.length}</span></p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Chính: ${mainDone}/${mainQs.length} • Bổ sung: ${extraDone}/${extraQs.length}</p>
                         </div>
-                        <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Tỷ lệ trả lời đúng</p>
-                            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">${accuracy}%</p>
-                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${correctCount} câu chính xác</p>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tỷ lệ trả lời đúng</p>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1">${accuracy}%</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Đúng ${totalCorrect}/${totalDone || 0} câu đã làm</p>
                         </div>
-                        <div onclick="openReviewSubTab('wrong')" class="cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-700 shadow-sm transition-colors">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Câu làm sai</p>
-                            <p class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400">${wrongCount}</p>
-                            <p class="text-xs text-rose-600/80 dark:text-rose-400/80 mt-1">Nhấn để ôn lại →</p>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Câu làm sai / Đánh dấu</p>
+                            <p class="text-2xl sm:text-3xl font-extrabold text-rose-600 dark:text-rose-400 mt-1">${wrongCount}<span class="text-base font-medium text-slate-400"> / ${bookmarkCount}</span></p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Câu sai / Câu đã lưu</p>
                         </div>
-                        <div onclick="openReviewSubTab('bookmark')" class="cursor-pointer bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-amber-300 dark:hover:border-amber-700 shadow-sm transition-colors">
-                            <p class="text-xs font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Câu đã đánh dấu</p>
-                            <p class="text-2xl sm:text-3xl font-extrabold text-amber-500">${bookmarkCount}</p>
-                            <p class="text-xs text-amber-600/80 dark:text-amber-400/80 mt-1">Xem danh sách →</p>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Dữ liệu môn học</p>
+                                <p class="text-sm font-bold text-slate-700 dark:text-slate-200 mt-1">Tự động lưu trên máy</p>
+                            </div>
+                            <button onclick="confirmResetProgress()" class="mt-3 self-start text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">
+                                Xóa tiến độ môn này
+                            </button>
                         </div>
                     </div>
 
-                    <!-- Danh sách chương -->
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                        <div>
-                            <h2 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">${subj.hasExtra ? `Bộ câu hỏi chính (${subj.mainQuestions.length} câu)` : `Ngân hàng câu hỏi (${subj.mainQuestions.length} câu)`}</h2>
-                            <p class="text-xs text-slate-500 dark:text-slate-400">Chia theo ${subj.chapters.length} chương đề cương ôn tập</p>
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white">Tiến độ theo chương (${escapeHtml(subj.shortTitle)})</h3>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Chọn chương để ôn luyện tách biệt</span>
                         </div>
-                        <button onclick="confirmResetSubjectProgress()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-colors">
-                            Xóa tiến độ môn ${subj.shortTitle}
-                        </button>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 ${subj.hasExtra ? 'mb-10' : ''}">
-                        ${mainChapterCardsHtml}
+                        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                            ${chapterCardsHtml}
+                        </div>
                     </div>
 
-                    ${extraSectionHtml}
-                    ${historyHtml}
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-lg font-bold text-slate-900 dark:text-white">Lịch sử thi thử gần đây (${escapeHtml(subj.shortTitle)})</h3>
+                            <span class="text-xs text-slate-400">${subjHistory.length} bài thi</span>
+                        </div>
+                        ${historyHtml}
+                    </div>
                 </div>
             `;
         }
 
-        function startChapterPractice(source, chapterId) {
-            initPracticeSession(source, chapterId, practiceState.shuffleQ, practiceState.shuffleOpt);
-            switchTab('practice');
-        }
+        window.openWelcomeScreenManual = function () {
+            hasPassedWelcomeScreen = false;
+            window.showWelcomeScreenIfNeeded();
+        };
 
-        function openReviewSubTab(subTab) {
-            reviewState.subTab = subTab;
-            switchTab('review');
-        }
-
-        function confirmResetSubjectProgress() {
+        function confirmResetProgress() {
             const subj = getActiveSubject();
-            const subjIds = new Set(subj.allQuestions.map(q => q.id));
             showConfirmModal(
                 `Xóa tiến độ môn ${subj.shortTitle}?`,
-                `Tất cả dữ liệu câu đã làm, câu sai, câu đánh dấu và lịch sử thi thử của riêng môn ${subj.fullTitle} sẽ bị xóa (tiến độ các môn học khác vẫn được giữ nguyên).`,
+                `Toàn bộ lịch sử làm bài, câu sai, câu đánh dấu và kết quả thi thử của môn ${subj.fullTitle} sẽ bị xóa vĩnh viễn. Tiến độ môn khác vẫn được giữ nguyên.`,
                 () => {
-                    subjIds.forEach(id => { delete userProgress.answered[id]; });
-                    userProgress.wrongIds = userProgress.wrongIds.filter(id => !subjIds.has(id));
-                    userProgress.bookmarks = userProgress.bookmarks.filter(id => !subjIds.has(id));
+                    const targetIds = new Set(subj.allQuestions.map(q => q.id));
+                    targetIds.forEach(id => {
+                        delete userProgress.answered[id];
+                    });
+                    userProgress.wrongIds = userProgress.wrongIds.filter(id => !targetIds.has(id));
+                    userProgress.bookmarks = userProgress.bookmarks.filter(id => !targetIds.has(id));
                     userProgress.examHistory = userProgress.examHistory.filter(h => (h.subject || 'ktct') !== currentSubject);
                     saveProgress();
                     practiceState.items = [];
-                    showToast(`Đã xóa tiến độ môn ${subj.shortTitle}`, 'success');
                     renderCurrentTab();
+                    showToast(`Đã xóa tiến độ môn ${subj.shortTitle}`, 'success');
                 },
                 'Xóa tiến độ môn này',
                 true
@@ -1900,182 +1962,249 @@
         }
 
         // ==========================================
-        // 6. CHẾ ĐỘ ÔN LUYỆN (PRACTICE MODE)
+        // 6. TAB 2: ÔN LUYỆN (PRACTICE MODE)
         // ==========================================
-        function initPracticeSession(source, chapter, shuffleQ, shuffleOpt) {
+        function getSourcePool(source) {
             const subj = getActiveSubject();
-            practiceState.source = (subj.hasExtra && source === 'extra') ? 'extra' : 'main';
-            practiceState.chapter = chapter || 'all';
-            practiceState.shuffleQ = !!shuffleQ;
-            practiceState.shuffleOpt = !!shuffleOpt;
-
-            const pool = practiceState.source === 'extra' ? subj.extraQuestions : subj.mainQuestions;
-            let list = practiceState.chapter === 'all'
-                ? [...pool]
-                : pool.filter(q => q.chapter === Number(practiceState.chapter));
-
-            if (practiceState.shuffleQ) list = shuffleArray(list);
-
-            practiceState.items = list.map(q => {
-                const order = practiceState.shuffleOpt ? shuffleArray([0, 1, 2, 3]) : [0, 1, 2, 3];
-                return {
-                    question: q,
-                    optionOrder: order,
-                    userSelected: null
-                };
-            });
-            practiceState.currentIndex = 0;
+            if (source === 'extra') return subj.extraQuestions || [];
+            if (source === 'all') return subj.allQuestions;
+            return subj.mainQuestions;
         }
 
-        function switchPracticeSource(source) {
-            if (practiceState.source === source) return;
-            initPracticeSession(source, 'all', practiceState.shuffleQ, practiceState.shuffleOpt);
+        function initPracticeSession(source = 'main', chapter = 'all', shuffleQ = false, shuffleOpt = false) {
+            const pool = getSourcePool(source);
+            let filtered = chapter === 'all' ? [...pool] : pool.filter(q => q.chapter === Number(chapter));
+            if (filtered.length === 0) {
+                source = 'main';
+                chapter = 'all';
+                filtered = [...getActiveSubject().mainQuestions];
+            }
+            if (shuffleQ) {
+                filtered = shuffleArray(filtered);
+            }
+            practiceState = {
+                source,
+                chapter,
+                shuffleQ,
+                shuffleOpt,
+                currentIndex: 0,
+                items: filtered.map(q => {
+                    const indices = shuffleOpt ? shuffleArray([0, 1, 2, 3]) : [0, 1, 2, 3];
+                    return {
+                        question: q,
+                        optionOrder: indices,
+                        correctDisplayIndex: indices.indexOf(q.ans)
+                    };
+                })
+            };
+        }
+
+        function startPracticeChapter(source, chapterId) {
+            initPracticeSession(source, chapterId, practiceState.shuffleQ, practiceState.shuffleOpt);
+            currentTab = 'practice';
+            updateNavStyles();
             renderCurrentTab();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function onPracticeFilterChange() {
+            const source = document.getElementById('practice-source-select')?.value || 'main';
+            const chapter = document.getElementById('practice-chapter-select')?.value || 'all';
+            const shuffleQ = !!document.getElementById('practice-shuffle-q')?.checked;
+            const shuffleOpt = !!document.getElementById('practice-shuffle-opt')?.checked;
+            initPracticeSession(source, chapter, shuffleQ, shuffleOpt);
+            renderCurrentTab();
+        }
+
+        function selectPracticeOption(displayIdx) {
+            const entry = practiceState.items[practiceState.currentIndex];
+            if (!entry) return;
+            const q = entry.question;
+            const isCorrect = displayIdx === entry.correctDisplayIndex;
+
+            userProgress.answered[q.id] = {
+                selected: displayIdx,
+                isCorrect,
+                optionOrder: entry.optionOrder,
+                correctDisplayIndex: entry.correctDisplayIndex
+            };
+
+            if (!isCorrect) {
+                if (!userProgress.wrongIds.includes(q.id)) {
+                    userProgress.wrongIds.push(q.id);
+                }
+            } else {
+                userProgress.wrongIds = userProgress.wrongIds.filter(id => id !== q.id);
+            }
+
+            saveProgress();
+            renderCurrentTab();
+        }
+
+        function goToPracticeQuestion(idx) {
+            if (idx >= 0 && idx < practiceState.items.length) {
+                practiceState.currentIndex = idx;
+                renderCurrentTab();
+                closeGridDrawer();
+            }
+        }
+
+        function buildPracticeGridHtml() {
+            return `
+                <div class="grid grid-cols-5 gap-2">
+                    ${practiceState.items.map((entry, idx) => {
+                        const ans = userProgress.answered[entry.question.id];
+                        const isCurrent = idx === practiceState.currentIndex;
+                        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                        if (ans) {
+                            cls = ans.isCorrect
+                                ? 'bg-emerald-500 text-white font-bold'
+                                : 'bg-rose-500 text-white font-bold';
+                        }
+                        if (isCurrent) {
+                            cls += ' ring-2 ring-primary-500 ring-offset-2 dark:ring-offset-slate-900';
+                        }
+                        return `<button onclick="goToPracticeQuestion(${idx})" class="h-9 rounded-xl text-xs transition-all ${cls}">${idx + 1}</button>`;
+                    }).join('')}
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Đúng</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-rose-500 inline-block"></span> Sai</span>
+                    <span class="flex items-center gap-1"><span class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-700 inline-block"></span> Chưa làm</span>
+                </div>
+            `;
         }
 
         function renderPractice(container) {
             const subj = getActiveSubject();
             if (practiceState.items.length === 0) {
-                initPracticeSession(practiceState.source, 'all', false, false);
+                initPracticeSession(practiceState.source, practiceState.chapter, practiceState.shuffleQ, practiceState.shuffleOpt);
             }
 
-            const item = practiceState.items[practiceState.currentIndex];
-            const q = item.question;
+            const entry = practiceState.items[practiceState.currentIndex];
+            const q = entry.question;
+            const savedAns = userProgress.answered[q.id];
             const isBookmarked = userProgress.bookmarks.includes(q.id);
-            const hasAnswered = item.userSelected !== null;
-            const correctDisplayIdx = item.optionOrder.indexOf(q.ans);
-            const isExtra = subj.hasExtra && practiceState.source === 'extra';
-            const poolTotal = isExtra ? subj.extraQuestions.length : subj.mainQuestions.length;
+            const hasAnswered = !!savedAns;
+            const activeOrder = hasAnswered && Array.isArray(savedAns.optionOrder) ? savedAns.optionOrder : entry.optionOrder;
+            const activeCorrectIdx = hasAnswered && typeof savedAns.correctDisplayIndex === 'number' ? savedAns.correctDisplayIndex : entry.correctDisplayIndex;
+            const selectedIdx = hasAnswered ? savedAns.selected : null;
 
-            const optionsHtml = item.optionOrder.map((origIdx, displayIdx) => {
-                let btnClass = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-primary-400 dark:hover:border-primary-500 hover:bg-primary-50/40 dark:hover:bg-primary-950/30 text-slate-800 dark:text-slate-100';
-                let badgeClass = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
+            const chapterOptionsHtml = `
+                <option value="all" ${practiceState.chapter === 'all' ? 'selected' : ''}>Tất cả các chương</option>
+                ${subj.chapters.map(ch => `<option value="${ch.id}" ${String(practiceState.chapter) === String(ch.id) ? 'selected' : ''}>${escapeHtml(ch.title)}: ${escapeHtml(ch.name.slice(0, 38))}...</option>`).join('')}
+            `;
+
+            const optionsHtml = activeOrder.map((origOptIdx, dispIdx) => {
+                const optText = q.options[origOptIdx];
+                let cardCls = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary-400 dark:hover:border-primary-600 hover:bg-primary-50/40 dark:hover:bg-primary-950/20';
+                let badgeCls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
                 let statusIcon = '';
 
                 if (hasAnswered) {
-                    if (displayIdx === correctDisplayIdx) {
-                        btnClass = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100 ring-1 ring-emerald-500';
-                        badgeClass = 'bg-emerald-500 text-white';
-                        statusIcon = '<svg class="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>';
-                    } else if (displayIdx === item.userSelected) {
-                        btnClass = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-100 ring-1 ring-rose-500';
-                        badgeClass = 'bg-rose-500 text-white';
-                        statusIcon = '<svg class="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>';
+                    if (dispIdx === activeCorrectIdx) {
+                        cardCls = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 ring-1 ring-emerald-500';
+                        badgeCls = 'bg-emerald-600 text-white';
+                        statusIcon = `<span class="text-emerald-600 dark:text-emerald-400 font-bold text-sm">✓ Đúng</span>`;
+                    } else if (dispIdx === selectedIdx) {
+                        cardCls = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 ring-1 ring-rose-500';
+                        badgeCls = 'bg-rose-600 text-white';
+                        statusIcon = `<span class="text-rose-600 dark:text-rose-400 font-bold text-sm">✕ Sai</span>`;
                     } else {
-                        btnClass = 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 opacity-60';
+                        cardCls = 'border-slate-200/70 dark:border-slate-800/70 bg-white/60 dark:bg-slate-900/50 opacity-70';
                     }
                 }
 
                 return `
-                    <button onclick="selectPracticeOption(${displayIdx})" ${hasAnswered ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${btnClass}">
-                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${badgeClass}">${LABELS[displayIdx]}</span>
-                        <span class="flex-1 text-sm sm:text-base leading-relaxed">${escapeHtml(q.options[origIdx])}</span>
-                        ${statusIcon}
+                    <button onclick="selectPracticeOption(${dispIdx})" ${hasAnswered ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start justify-between gap-3 ${cardCls} ${!hasAnswered ? 'cursor-pointer active:scale-[0.99]' : 'cursor-default'}">
+                        <div class="flex items-start gap-3.5">
+                            <span class="w-8 h-8 rounded-xl ${badgeCls} font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">${LABELS[dispIdx]}</span>
+                            <span class="text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed pt-0.5">${escapeHtml(optText)}</span>
+                        </div>
+                        <div class="shrink-0 pt-1">${statusIcon}</div>
                     </button>
                 `;
             }).join('');
 
-            const gridHtml = buildPracticeGridHtml();
-            const sourceSwitcherHtml = subj.hasExtra ? `
-                <div class="flex justify-center mb-5">
-                    <div class="inline-flex bg-slate-200/80 dark:bg-slate-800 p-1 rounded-2xl">
-                        <button onclick="switchPracticeSource('main')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${!isExtra ? 'bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
-                            Ôn bộ chính (${subj.mainQuestions.length} câu)
-                        </button>
-                        <button onclick="switchPracticeSource('extra')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${isExtra ? 'bg-white dark:bg-slate-900 text-violet-600 dark:text-violet-400 shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'}">
-                            Ôn luyện bổ sung (${subj.extraQuestions.length} câu)
-                        </button>
-                    </div>
-                </div>
-            ` : '';
+            const feedbackHtml = hasAnswered
+                ? (savedAns.isCorrect
+                    ? `<div class="mt-5 p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-sm flex items-center justify-between gap-3 fade-in">
+                        <div><strong>Chính xác!</strong> Đáp án đúng là <strong>${LABELS[activeCorrectIdx]}</strong>.</div>
+                        <button onclick="goToPracticeQuestion(${practiceState.currentIndex + 1})" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shrink-0">Câu tiếp →</button>
+                    </div>`
+                    : `<div class="mt-5 p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-sm flex items-center justify-between gap-3 fade-in">
+                        <div><strong>Chưa chính xác!</strong> Bạn chọn <strong>${LABELS[selectedIdx]}</strong>, đáp án đúng là <strong>${LABELS[activeCorrectIdx]}</strong>. Câu này đã được lưu vào danh sách <strong>Ôn câu sai</strong>.</div>
+                        <button onclick="goToPracticeQuestion(${practiceState.currentIndex + 1})" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0">Câu tiếp →</button>
+                    </div>`)
+                : '';
 
             container.innerHTML = `
-                <div class="fade-in">
-                    ${sourceSwitcherHtml}
-
-                    <!-- Thanh công cụ cấu hình ôn luyện -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-3">
-                        <div class="flex flex-wrap items-center gap-3">
-                            <select id="practice-chapter-select" onchange="applyPracticeSettings()" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-primary-500">
-                                <option value="all" ${practiceState.chapter === 'all' ? 'selected' : ''}>Tất cả ${subj.chapters.length} chương (${poolTotal} câu)</option>
-                                ${subj.chapters.map(ch => `<option value="${ch.id}" ${String(practiceState.chapter) === String(ch.id) ? 'selected' : ''}>${ch.title} (${isExtra ? ch.extraRange : ch.range})</option>`).join('')}
+                <div class="space-y-5 fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <select id="practice-source-select" onchange="onPracticeFilterChange()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <option value="main" ${practiceState.source === 'main' ? 'selected' : ''}>Bộ đề chính thức (${subj.mainQuestions.length} câu)</option>
+                                ${subj.hasExtra ? `<option value="extra" ${practiceState.source === 'extra' ? 'selected' : ''}>Bộ câu hỏi bổ sung (${subj.extraQuestions.length} câu)</option>` : ''}
                             </select>
-
-                            <label class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-                                <input type="checkbox" id="practice-shuffle-q" onchange="applyPracticeSettings()" ${practiceState.shuffleQ ? 'checked' : ''} class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500">
-                                Đảo câu hỏi
-                            </label>
-
-                            <label class="inline-flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-                                <input type="checkbox" id="practice-shuffle-opt" onchange="applyPracticeSettings()" ${practiceState.shuffleOpt ? 'checked' : ''} class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500">
-                                Đảo đáp án
-                            </label>
+                            <select id="practice-chapter-select" onchange="onPracticeFilterChange()" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                ${chapterOptionsHtml}
+                            </select>
                         </div>
-
-                        <div class="flex items-center gap-2">
-                            <button onclick="openGridDrawer(buildPracticeGridHtml())" class="lg:hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-700 dark:text-slate-300 font-medium">
+                                <input type="checkbox" id="practice-shuffle-q" onchange="onPracticeFilterChange()" ${practiceState.shuffleQ ? 'checked' : ''} class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500">
+                                <span>Trộn câu hỏi</span>
+                            </label>
+                            <label class="inline-flex items-center gap-2 cursor-pointer select-none text-slate-700 dark:text-slate-300 font-medium">
+                                <input type="checkbox" id="practice-shuffle-opt" onchange="onPracticeFilterChange()" ${practiceState.shuffleOpt ? 'checked' : ''} class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500">
+                                <span>Trộn đáp án</span>
+                            </label>
+                            <button onclick="openGridDrawer(buildPracticeGridHtml())" class="lg:hidden px-3 py-1.5 rounded-xl bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300 font-semibold text-xs">
                                 Bảng câu (${practiceState.currentIndex + 1}/${practiceState.items.length})
-                            </button>
-                            <button onclick="applyPracticeSettings()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 hover:bg-primary-100 dark:hover:bg-primary-900/60 transition-colors">
-                                Làm lại phiên này
                             </button>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                        <!-- Khu vực câu hỏi -->
                         <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <div class="flex items-center justify-between gap-3 mb-4">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold ${isExtra ? 'bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300' : 'bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300'}">Câu ${practiceState.currentIndex + 1} / ${practiceState.items.length}</span>
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${getQuestionTag(q)}</span>
+                            <div class="flex items-center justify-between gap-2 pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-primary-600 text-white">Câu ${practiceState.currentIndex + 1}/${practiceState.items.length}</span>
+                                    <span class="px-2.5 py-1 rounded-xl text-xs font-semibold ${q.source === 'extra' ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${escapeHtml(getQuestionTag(q))}</span>
                                 </div>
-                                <button onclick="toggleBookmark(${q.id})" class="p-2 rounded-xl transition-colors ${isBookmarked ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-500' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 hover:text-amber-500'}" title="Đánh dấu câu hỏi khó">
+                                <button onclick="toggleBookmark(${q.id})" class="p-2 rounded-xl border transition-colors ${isBookmarked ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-500' : 'border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500'}" title="Đánh dấu câu hỏi">
                                     <svg class="w-5 h-5" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
                                     </svg>
                                 </button>
                             </div>
 
-                            <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-6">${escapeHtml(q.q)}</h3>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-5">${escapeHtml(q.q)}</h2>
 
-                            <div class="space-y-3 mb-6">
+                            <div class="space-y-3">
                                 ${optionsHtml}
                             </div>
 
-                            ${hasAnswered ? `
-                                <div class="p-4 rounded-2xl mb-6 text-sm font-medium ${item.userSelected === correctDisplayIdx ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800'}">
-                                    ${item.userSelected === correctDisplayIdx
-                                        ? 'Chính xác! Bạn đã trả lời đúng câu hỏi này.'
-                                        : `Chưa chính xác. Đáp án đúng là <strong>${LABELS[correctDisplayIdx]}</strong>: ${escapeHtml(q.options[q.ans])}`}
-                                </div>
-                            ` : ''}
+                            ${feedbackHtml}
 
-                            <!-- Nút chuyển câu -->
-                            <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                                <button onclick="movePractice(-1)" ${practiceState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 transition-colors">
+                            <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                                <button onclick="goToPracticeQuestion(${practiceState.currentIndex - 1})" ${practiceState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition-colors">
                                     ← Câu trước
                                 </button>
-                                <span class="hidden sm:inline text-xs text-slate-400">Phím tắt: A/B/C/D (hoặc 1-4) • Mũi tên ←/→</span>
-                                <button onclick="movePractice(1)" ${practiceState.currentIndex === practiceState.items.length - 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white hover:bg-primary-700 disabled:opacity-40 transition-colors">
+                                <span class="text-xs text-slate-400 hidden sm:inline">Mẹo: Nhấn phím 1–4 để chọn A–D, ←/→ để chuyển câu</span>
+                                <button onclick="goToPracticeQuestion(${practiceState.currentIndex + 1})" ${practiceState.currentIndex === practiceState.items.length - 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 hover:bg-primary-700 text-white disabled:opacity-40 disabled:pointer-events-none transition-colors">
                                     Câu tiếp →
                                 </button>
                             </div>
                         </div>
 
-                        <!-- Bảng điều hướng câu hỏi (Desktop) -->
                         <div class="hidden lg:block lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm sticky top-24">
                             <div class="flex items-center justify-between mb-3">
-                                <h4 class="font-bold text-sm text-slate-900 dark:text-white">Bảng câu hỏi</h4>
-                                <span class="text-xs text-slate-500">${practiceState.items.filter(i => i.userSelected !== null).length}/${practiceState.items.length} đã làm</span>
+                                <h3 class="font-bold text-sm text-slate-900 dark:text-white">Danh sách câu hỏi (${practiceState.items.length})</h3>
+                                <span class="text-xs text-slate-400">Bấm để nhảy nhanh</span>
                             </div>
                             <div class="max-h-[420px] overflow-y-auto pr-1">
-                                ${gridHtml}
-                            </div>
-                            <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-3 text-[11px] text-slate-500 dark:text-slate-400">
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>Đúng</span>
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>Sai</span>
-                                <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm ring-2 ring-amber-400"></span>Đánh dấu</span>
+                                ${buildPracticeGridHtml()}
                             </div>
                         </div>
                     </div>
@@ -2083,115 +2212,242 @@
             `;
         }
 
-        function buildPracticeGridHtml() {
-            return `
-                <div class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-1.5">
-                    ${practiceState.items.map((it, idx) => {
-                        const isCurrent = idx === practiceState.currentIndex;
-                        const isBookmarked = userProgress.bookmarks.includes(it.question.id);
-                        let cls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
-                        if (it.userSelected !== null) {
-                            const correctIdx = it.optionOrder.indexOf(it.question.ans);
-                            cls = it.userSelected === correctIdx
-                                ? 'bg-emerald-500 text-white'
-                                : 'bg-rose-500 text-white';
-                        }
-                        if (isCurrent) cls += ' ring-2 ring-primary-600 ring-offset-2 dark:ring-offset-slate-900 font-extrabold';
-                        else if (isBookmarked) cls += ' ring-2 ring-amber-400';
+        // ==========================================
+        // 7. TAB 3: THI THỬ (EXAM SIMULATION)
+        // ==========================================
+        function startExamSession() {
+            const subj = getActiveSubject();
+            const maxPoolLen = subj.allQuestions.length;
+            const count = Math.min(maxPoolLen, Math.max(5, Number(document.getElementById('exam-count-select')?.value || 40)));
+            const minutes = Math.max(5, Number(document.getElementById('exam-time-select')?.value || 45));
 
-                        return `<button onclick="jumpPractice(${idx})" class="h-9 rounded-lg text-xs font-semibold transition-all ${cls}">${idx + 1}</button>`;
+            const combined = subj.allQuestions;
+            const picked = shuffleArray(combined).slice(0, count).map(q => {
+                const optionOrder = shuffleArray([0, 1, 2, 3]);
+                return {
+                    question: q,
+                    optionOrder,
+                    correctDisplayIndex: optionOrder.indexOf(q.ans),
+                    selectedDisplayIndex: null
+                };
+            });
+
+            if (examState.timerId) clearInterval(examState.timerId);
+
+            examState = {
+                status: 'running',
+                count,
+                minutes,
+                items: picked,
+                currentIndex: 0,
+                timeLeft: minutes * 60,
+                timerId: null,
+                startTime: Date.now(),
+                reviewFilter: 'wrong'
+            };
+
+            examState.timerId = setInterval(() => {
+                examState.timeLeft--;
+                const timerEl = document.getElementById('exam-timer-display');
+                if (timerEl) {
+                    timerEl.textContent = formatTime(Math.max(0, examState.timeLeft));
+                    if (examState.timeLeft <= 60) {
+                        timerEl.classList.add('text-rose-600', 'dark:text-rose-400', 'animate-pulse');
+                    }
+                }
+                if (examState.timeLeft <= 0) {
+                    submitExam(true);
+                }
+            }, 1000);
+
+            renderCurrentTab();
+        }
+
+        function selectExamOption(displayIdx) {
+            if (examState.status !== 'running') return;
+            const item = examState.items[examState.currentIndex];
+            if (!item) return;
+            item.selectedDisplayIndex = displayIdx;
+            renderCurrentTab();
+        }
+
+        function goToExamQuestion(idx) {
+            if (idx >= 0 && idx < examState.items.length) {
+                examState.currentIndex = idx;
+                renderCurrentTab();
+                closeGridDrawer();
+            }
+        }
+
+        function submitExam(autoSubmitted = false) {
+            if (examState.status !== 'running') return;
+            const doFinish = () => {
+                if (examState.timerId) {
+                    clearInterval(examState.timerId);
+                    examState.timerId = null;
+                }
+
+                let correctCount = 0;
+                examState.items.forEach(item => {
+                    const q = item.question;
+                    const isCorrect = item.selectedDisplayIndex === item.correctDisplayIndex;
+                    if (isCorrect) correctCount++;
+
+                    if (item.selectedDisplayIndex !== null) {
+                        userProgress.answered[q.id] = {
+                            selected: item.selectedDisplayIndex,
+                            isCorrect,
+                            optionOrder: item.optionOrder,
+                            correctDisplayIndex: item.correctDisplayIndex
+                        };
+                        if (!isCorrect && !userProgress.wrongIds.includes(q.id)) {
+                            userProgress.wrongIds.push(q.id);
+                        } else if (isCorrect) {
+                            userProgress.wrongIds = userProgress.wrongIds.filter(id => id !== q.id);
+                        }
+                    }
+                });
+
+                const total = examState.items.length;
+                const score = Number(((correctCount / total) * 10).toFixed(2));
+                const spentSeconds = Math.max(1, examState.minutes * 60 - Math.max(0, examState.timeLeft));
+
+                const record = {
+                    subject: currentSubject,
+                    date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }),
+                    total,
+                    correct: correctCount,
+                    score,
+                    spentSeconds,
+                    items: examState.items.map(it => ({
+                        questionId: it.question.id,
+                        optionOrder: it.optionOrder,
+                        correctDisplayIndex: it.correctDisplayIndex,
+                        selectedDisplayIndex: it.selectedDisplayIndex
+                    }))
+                };
+
+                userProgress.examHistory.unshift(record);
+                if (userProgress.examHistory.length > 30) {
+                    userProgress.examHistory = userProgress.examHistory.slice(0, 30);
+                }
+                saveProgress();
+
+                examState.status = 'result';
+                examState.reviewFilter = correctCount < total ? 'wrong' : 'all';
+                renderCurrentTab();
+                showToast(autoSubmitted ? 'Hết giờ! Hệ thống đã tự động nộp bài.' : `Đã nộp bài! Bạn đạt ${score.toFixed(1)} điểm (${correctCount}/${total} câu).`, 'success');
+            };
+
+            if (autoSubmitted) {
+                doFinish();
+                return;
+            }
+
+            const answeredCount = examState.items.filter(i => i.selectedDisplayIndex !== null).length;
+            const unanswered = examState.items.length - answeredCount;
+            const msg = unanswered > 0
+                ? `Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc chắn muốn nộp bài ngay bây giờ?`
+                : 'Bạn đã trả lời tất cả câu hỏi. Xác nhận nộp bài thi thử?';
+
+            showConfirmModal('Nộp bài thi thử', msg, doFinish, 'Nộp bài');
+        }
+
+        function viewHistoryExam(historyIdx) {
+            const subjHistory = userProgress.examHistory.filter(h => (h.subject || 'ktct') === currentSubject);
+            const rec = subjHistory[historyIdx];
+            if (!rec) return;
+
+            const allPool = getAllQuestionsAcrossSubjects();
+            const qMap = new Map(allPool.map(q => [q.id, q]));
+            const restoredItems = (rec.items || []).map(it => {
+                const q = qMap.get(it.questionId);
+                if (!q) return null;
+                return {
+                    question: q,
+                    optionOrder: it.optionOrder || [0, 1, 2, 3],
+                    correctDisplayIndex: typeof it.correctDisplayIndex === 'number' ? it.correctDisplayIndex : q.ans,
+                    selectedDisplayIndex: it.selectedDisplayIndex
+                };
+            }).filter(Boolean);
+
+            if (restoredItems.length === 0) {
+                showToast('Không tìm thấy chi tiết câu hỏi của bài thi này.', 'warning');
+                return;
+            }
+
+            examState = {
+                status: 'result',
+                count: rec.total,
+                minutes: Math.round((rec.spentSeconds || 60) / 60),
+                items: restoredItems,
+                currentIndex: 0,
+                timeLeft: 0,
+                timerId: null,
+                startTime: null,
+                reviewFilter: 'all',
+                historyMeta: rec
+            };
+
+            currentTab = 'exam';
+            updateNavStyles();
+            renderCurrentTab();
+        }
+
+        function buildExamGridHtml() {
+            return `
+                <div class="grid grid-cols-5 gap-2">
+                    ${examState.items.map((it, idx) => {
+                        const done = it.selectedDisplayIndex !== null;
+                        const isCurr = idx === examState.currentIndex;
+                        let cls = done
+                            ? 'bg-primary-600 text-white font-bold'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                        if (isCurr) cls += ' ring-2 ring-amber-400 ring-offset-2 dark:ring-offset-slate-900';
+                        return `<button onclick="goToExamQuestion(${idx})" class="h-9 rounded-xl text-xs transition-all ${cls}">${idx + 1}</button>`;
                     }).join('')}
                 </div>
             `;
         }
 
-        function applyPracticeSettings() {
-            const ch = document.getElementById('practice-chapter-select').value;
-            const shQ = document.getElementById('practice-shuffle-q').checked;
-            const shOpt = document.getElementById('practice-shuffle-opt').checked;
-            initPracticeSession(practiceState.source, ch, shQ, shOpt);
-            renderCurrentTab();
-        }
-
-        function selectPracticeOption(displayIdx) {
-            const item = practiceState.items[practiceState.currentIndex];
-            if (!item || item.userSelected !== null) return;
-
-            item.userSelected = displayIdx;
-            const origSelected = item.optionOrder[displayIdx];
-            const isCorrect = origSelected === item.question.ans;
-
-            userProgress.answered[item.question.id] = { selected: origSelected, isCorrect };
-            if (!isCorrect && !userProgress.wrongIds.includes(item.question.id)) {
-                userProgress.wrongIds.push(item.question.id);
-            }
-            saveProgress();
-            renderCurrentTab();
-        }
-
-        function movePractice(delta) {
-            const next = practiceState.currentIndex + delta;
-            if (next >= 0 && next < practiceState.items.length) {
-                practiceState.currentIndex = next;
-                renderCurrentTab();
-            }
-        }
-
-        function jumpPractice(idx) {
-            practiceState.currentIndex = idx;
-            closeGridDrawer();
-            renderCurrentTab();
-        }
-
-        // ==========================================
-        // 7. CHẾ ĐỘ THI THỬ (EXAM MODE THEO TỪNG MÔN)
-        // ==========================================
         function renderExam(container) {
             const subj = getActiveSubject();
             if (examState.status === 'setup') {
-                const examDescHtml = subj.hasExtra
-                    ? `Đề thi được lấy ngẫu nhiên từ <strong>cả 2 bộ môn ${subj.fullTitle} (${subj.mainQuestions.length} câu chính + ${subj.extraQuestions.length} câu bổ sung = ${subj.allQuestions.length} câu)</strong>. Sau khi nộp bài, hệ thống tự động chấm điểm hệ 10 và liệt kê đầy đủ các câu bạn làm sai để ôn lại.`
-                    : `Đề thi được lấy ngẫu nhiên từ <strong>ngân hàng ${subj.allQuestions.length} câu hỏi môn ${subj.fullTitle}</strong>. Sau khi nộp bài, hệ thống tự động chấm điểm hệ 10 và liệt kê đầy đủ các câu bạn làm sai để ôn lại.`;
-                const examBadgeText = subj.hasExtra
-                    ? `🎲 Môn ${subj.shortTitle}: Trộn ngẫu nhiên ${subj.mainQuestions.length} câu chính + ${subj.extraQuestions.length} câu bổ sung`
-                    : `🎲 Môn ${subj.shortTitle}: Lấy ngẫu nhiên từ trọn bộ ${subj.allQuestions.length} câu hỏi`;
-
+                const maxQ = subj.allQuestions.length;
                 container.innerHTML = `
-                    <div class="max-w-2xl mx-auto fade-in">
-                        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <div class="w-12 h-12 rounded-2xl bg-primary-100 dark:bg-primary-900/50 text-primary-600 dark:text-primary-400 flex items-center justify-center mb-4">
-                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </div>
-                            <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Thi thử môn ${subj.shortTitle}</h2>
-                            <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">${examDescHtml}</p>
-                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 text-xs font-semibold mb-6 border border-violet-200 dark:border-violet-800">
-                                <span>${examBadgeText}</span>
-                            </div>
-
-                            <div class="space-y-5 mb-8">
-                                <div>
-                                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Số lượng câu hỏi</label>
-                                    <div class="grid grid-cols-3 gap-3">
-                                        ${[40, 50, 60].map(n => `
-                                            <button onclick="setExamConfig('count', ${n})" class="py-3 rounded-xl font-bold text-sm border-2 transition-all ${examState.count === n ? 'border-primary-600 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300'}">${n} câu</button>
-                                        `).join('')}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Thời gian làm bài</label>
-                                    <div class="grid grid-cols-3 gap-3">
-                                        ${[30, 45, 60].map(m => `
-                                            <button onclick="setExamConfig('minutes', ${m})" class="py-3 rounded-xl font-bold text-sm border-2 transition-all ${examState.minutes === m ? 'border-primary-600 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-slate-300'}">${m} phút</button>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <button onclick="startExam()" class="w-full py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-base shadow-lg shadow-primary-600/25 transition-all">
-                                Bắt đầu làm bài thi
-                            </button>
+                    <div class="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm fade-in">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300 mb-3">
+                            <span>⏱️ Thi thử ${escapeHtml(subj.shortTitle)}</span>
                         </div>
+                        <h2 class="text-2xl font-extrabold text-slate-900 dark:text-white mb-2">Thiết lập đề thi thử</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-6">Đề thi được trộn ngẫu nhiên từ toàn bộ ${maxQ} câu hỏi của môn <strong>${escapeHtml(subj.fullTitle)}</strong> và đảo thứ tự 4 đáp án A/B/C/D.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Số lượng câu hỏi</label>
+                                <select id="exam-count-select" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                    <option value="20">20 câu hỏi</option>
+                                    <option value="40" selected>40 câu hỏi (Chuẩn)</option>
+                                    <option value="50">50 câu hỏi</option>
+                                    <option value="60">60 câu hỏi</option>
+                                    <option value="${maxQ}">Toàn bộ ${maxQ} câu</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Thời gian làm bài</label>
+                                <select id="exam-time-select" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                    <option value="20">20 phút</option>
+                                    <option value="30">30 phút</option>
+                                    <option value="45" selected>45 phút</option>
+                                    <option value="60">60 phút</option>
+                                    <option value="90">90 phút</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button onclick="startExamSession()" class="w-full py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-base shadow-lg shadow-primary-600/25 transition-all">
+                            Bắt đầu làm bài thi
+                        </button>
                     </div>
                 `;
                 return;
@@ -2200,23 +2456,31 @@
             if (examState.status === 'running') {
                 const item = examState.items[examState.currentIndex];
                 const q = item.question;
-                const answeredTotal = examState.items.filter(i => i.userSelected !== null).length;
+                const answeredCount = examState.items.filter(i => i.selectedDisplayIndex !== null).length;
+
+                const optionsHtml = item.optionOrder.map((origIdx, dispIdx) => {
+                    const checked = item.selectedDisplayIndex === dispIdx;
+                    return `
+                        <button onclick="selectExamOption(${dispIdx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${checked ? 'border-primary-600 bg-primary-50/80 dark:bg-primary-950/40 ring-1 ring-primary-600' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary-400'}">
+                            <span class="w-8 h-8 rounded-xl font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 ${checked ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${LABELS[dispIdx]}</span>
+                            <span class="text-sm sm:text-base text-slate-800 dark:text-slate-100 leading-relaxed pt-0.5">${escapeHtml(q.options[origIdx])}</span>
+                        </button>
+                    `;
+                }).join('');
 
                 container.innerHTML = `
-                    <div class="fade-in">
-                        <!-- Thanh trạng thái thi -->
-                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-6 flex flex-wrap items-center justify-between gap-3">
+                    <div class="space-y-5 fade-in">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3 sticky top-20 z-20">
                             <div class="flex items-center gap-3">
-                                <div id="exam-timer" class="px-4 py-2 rounded-xl font-mono text-base font-extrabold ${examState.timeLeft <= 300 ? 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300' : 'bg-primary-50 text-primary-700 dark:bg-primary-900/40 dark:text-primary-300'}">
-                                    ⏱ ${formatTime(examState.timeLeft)}
+                                <span class="px-3 py-1 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300 text-xs font-bold">Đã làm: ${answeredCount}/${examState.items.length}</span>
+                                <div class="flex items-center gap-1.5 text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">
+                                    <span>⏳</span>
+                                    <span id="exam-timer-display" class="font-mono">${formatTime(Math.max(0, examState.timeLeft))}</span>
                                 </div>
-                                <span class="text-sm font-medium text-slate-600 dark:text-slate-300">Đã chọn: <strong>${answeredTotal}/${examState.items.length}</strong></span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <button onclick="openGridDrawer(buildExamGridHtml())" class="lg:hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
-                                    Danh sách câu
-                                </button>
-                                <button onclick="confirmSubmitExam()" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors">
+                                <button onclick="openGridDrawer(buildExamGridHtml())" class="lg:hidden px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Phiếu trả lời</button>
+                                <button onclick="submitExam(false)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors">
                                     Nộp bài
                                 </button>
                             </div>
@@ -2224,38 +2488,20 @@
 
                         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
                             <div class="lg:col-span-8 bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm">
-                                <div class="flex items-center justify-between gap-2 mb-4">
-                                    <span class="px-3 py-1 rounded-full text-xs font-bold bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300">Câu ${examState.currentIndex + 1} / ${examState.items.length}</span>
-                                    <button onclick="toggleExamFlag()" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors ${item.flagged ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-amber-600'}">
-                                        ${item.flagged ? '★ Đã cắm cờ xem lại' : '☆ Cắm cờ xem lại'}
-                                    </button>
+                                <div class="flex items-center justify-between pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
+                                    <span class="px-3 py-1 rounded-xl text-xs font-bold bg-primary-600 text-white">Câu ${examState.currentIndex + 1}/${examState.items.length}</span>
+                                    <span class="text-xs font-medium text-slate-400">${escapeHtml(getQuestionTag(q))}</span>
                                 </div>
-
-                                <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-6">${escapeHtml(q.q)}</h3>
-
-                                <div class="space-y-3 mb-6">
-                                    ${item.optionOrder.map((origIdx, displayIdx) => {
-                                        const isSelected = item.userSelected === displayIdx;
-                                        return `
-                                            <button onclick="selectExamOption(${displayIdx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${isSelected ? 'border-primary-600 bg-primary-50 dark:bg-primary-950/50 ring-1 ring-primary-500' : 'border-slate-200 dark:border-slate-700 hover:border-primary-300 dark:hover:border-primary-600'}">
-                                                <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${isSelected ? 'bg-primary-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'}">${LABELS[displayIdx]}</span>
-                                                <span class="flex-1 text-sm sm:text-base leading-relaxed">${escapeHtml(q.options[origIdx])}</span>
-                                            </button>
-                                        `;
-                                    }).join('')}
-                                </div>
-
-                                <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
-                                    <button onclick="moveExam(-1)" ${examState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40">← Câu trước</button>
-                                    <button onclick="moveExam(1)" ${examState.currentIndex === examState.items.length - 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white disabled:opacity-40">Câu tiếp →</button>
+                                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-5">${escapeHtml(q.q)}</h2>
+                                <div class="space-y-3">${optionsHtml}</div>
+                                <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                    <button onclick="goToExamQuestion(${examState.currentIndex - 1})" ${examState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 disabled:opacity-40">← Câu trước</button>
+                                    <button onclick="goToExamQuestion(${examState.currentIndex + 1})" ${examState.currentIndex === examState.items.length - 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white disabled:opacity-40">Câu tiếp →</button>
                                 </div>
                             </div>
-
-                            <div class="hidden lg:block lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm sticky top-24">
-                                <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-3">Phiếu trả lời</h4>
-                                <div class="max-h-[420px] overflow-y-auto pr-1">
-                                    ${buildExamGridHtml()}
-                                </div>
+                            <div class="hidden lg:block lg:col-span-4 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm sticky top-36">
+                                <h3 class="font-bold text-sm text-slate-900 dark:text-white mb-3">Phiếu trả lời trắc nghiệm</h3>
+                                ${buildExamGridHtml()}
                             </div>
                         </div>
                     </div>
@@ -2263,243 +2509,52 @@
                 return;
             }
 
-            // Trạng thái xem kết quả thi (result)
-            renderExamResult(container);
-        }
-
-        function buildExamGridHtml() {
-            return `
-                <div class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-1.5">
-                    ${examState.items.map((it, idx) => {
-                        const isCurrent = idx === examState.currentIndex;
-                        let cls = it.userSelected !== null
-                            ? 'bg-primary-600 text-white'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
-                        if (isCurrent) cls += ' ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-slate-900 font-extrabold';
-                        else if (it.flagged) cls += ' ring-2 ring-amber-400';
-
-                        return `<button onclick="jumpExam(${idx})" class="h-9 rounded-lg text-xs font-semibold transition-all ${cls}">${idx + 1}</button>`;
-                    }).join('')}
-                </div>
-            `;
-        }
-
-        function setExamConfig(key, value) {
-            examState[key] = value;
-            renderCurrentTab();
-        }
-
-        function startExam() {
-            const subj = getActiveSubject();
-            const selected = shuffleArray(subj.allQuestions).slice(0, examState.count);
-            examState.items = selected.map(q => ({
-                question: q,
-                optionOrder: shuffleArray([0, 1, 2, 3]),
-                userSelected: null,
-                flagged: false
-            }));
-            examState.currentIndex = 0;
-            examState.timeLeft = examState.minutes * 60;
-            examState.startTime = Date.now();
-            examState.status = 'running';
-            examState.reviewFilter = 'wrong';
-
-            if (examState.timerId) clearInterval(examState.timerId);
-            examState.timerId = setInterval(() => {
-                examState.timeLeft--;
-                const timerEl = document.getElementById('exam-timer');
-                if (timerEl) {
-                    timerEl.textContent = `⏱ ${formatTime(Math.max(0, examState.timeLeft))}`;
-                }
-                if (examState.timeLeft <= 0) {
-                    finishExam();
-                    showToast('Đã hết thời gian làm bài! Hệ thống tự động nộp bài.', 'warning');
-                }
-            }, 1000);
-
-            renderCurrentTab();
-        }
-
-        function selectExamOption(displayIdx) {
-            examState.items[examState.currentIndex].userSelected = displayIdx;
-            renderCurrentTab();
-        }
-
-        function toggleExamFlag() {
-            const it = examState.items[examState.currentIndex];
-            it.flagged = !it.flagged;
-            renderCurrentTab();
-        }
-
-        function moveExam(delta) {
-            const next = examState.currentIndex + delta;
-            if (next >= 0 && next < examState.items.length) {
-                examState.currentIndex = next;
-                renderCurrentTab();
-            }
-        }
-
-        function jumpExam(idx) {
-            examState.currentIndex = idx;
-            closeGridDrawer();
-            renderCurrentTab();
-        }
-
-        function confirmSubmitExam() {
-            const unanswered = examState.items.filter(i => i.userSelected === null).length;
-            const msg = unanswered > 0
-                ? `Bạn còn ${unanswered} câu chưa chọn đáp án. Bạn có chắc chắn muốn nộp bài ngay bây giờ?`
-                : 'Bạn đã hoàn thành tất cả các câu hỏi. Xác nhận nộp bài để chấm điểm?';
-            showConfirmModal('Nộp bài thi thử', msg, finishExam, 'Nộp bài');
-        }
-
-        function finishExam() {
-            if (examState.timerId) {
-                clearInterval(examState.timerId);
-                examState.timerId = null;
-            }
-
-            let correct = 0;
-            examState.items.forEach(it => {
-                const isCorrect = it.userSelected !== null && it.optionOrder[it.userSelected] === it.question.ans;
-                if (isCorrect) {
-                    correct++;
-                    userProgress.answered[it.question.id] = { selected: it.question.ans, isCorrect: true };
-                } else {
-                    const origSel = it.userSelected !== null ? it.optionOrder[it.userSelected] : -1;
-                    userProgress.answered[it.question.id] = { selected: origSel, isCorrect: false };
-                    if (!userProgress.wrongIds.includes(it.question.id)) {
-                        userProgress.wrongIds.push(it.question.id);
-                    }
-                }
-            });
-
+            // Trạng thái xem kết quả bài thi ('result')
             const total = examState.items.length;
-            const score = (correct / total) * 10;
-            const elapsedSec = Math.max(1, Math.round((Date.now() - examState.startTime) / 1000));
+            const correctCount = examState.items.filter(i => i.selectedDisplayIndex === i.correctDisplayIndex).length;
+            const wrongCount = total - correctCount;
+            const score = examState.historyMeta ? examState.historyMeta.score : Number(((correctCount / total) * 10).toFixed(2));
 
-            userProgress.examHistory.unshift({
-                subject: currentSubject,
-                date: new Date().toLocaleString('vi-VN'),
-                correct,
-                total,
-                score,
-                duration: formatTime(elapsedSec)
-            });
-            if (userProgress.examHistory.length > 40) userProgress.examHistory.pop();
-
-            saveProgress();
-            examState.status = 'result';
-            renderCurrentTab();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        function renderExamResult(container) {
-            const subj = getActiveSubject();
-            const total = examState.items.length;
-            const correct = examState.items.filter(it => it.userSelected !== null && it.optionOrder[it.userSelected] === it.question.ans).length;
-            const wrong = total - correct;
-            const score = (correct / total) * 10;
-
-            const mainItems = examState.items.filter(it => it.question.source === 'main');
-            const mainCorrect = mainItems.filter(it => it.userSelected !== null && it.optionOrder[it.userSelected] === it.question.ans).length;
-            const extraItems = examState.items.filter(it => it.question.source === 'extra');
-            const extraCorrect = extraItems.filter(it => it.userSelected !== null && it.optionOrder[it.userSelected] === it.question.ans).length;
-
-            // Nếu đúng tuyệt đối 100% thì mặc định hiện tất cả để khỏi trống
-            const activeFilter = (wrong === 0 && examState.reviewFilter === 'wrong') ? 'all' : examState.reviewFilter;
-
-            // Thống kê theo từng chương
-            const chapterStatsHtml = subj.chapters.map(ch => {
-                const chItems = examState.items.filter(it => it.question.chapter === ch.id);
-                if (chItems.length === 0) return '';
-                const chCorrect = chItems.filter(it => it.userSelected !== null && it.optionOrder[it.userSelected] === it.question.ans).length;
-                const pct = Math.round((chCorrect / chItems.length) * 100);
-                return `
-                    <div>
-                        <div class="flex justify-between text-xs font-medium mb-1">
-                            <span class="text-slate-700 dark:text-slate-300">${ch.title}</span>
-                            <span class="text-slate-500">${chCorrect}/${chItems.length} (${pct}%)</span>
-                        </div>
-                        <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                            <div class="h-full ${pct >= 70 ? 'bg-emerald-500' : pct >= 50 ? 'bg-amber-500' : 'bg-rose-500'} rounded-full" style="width: ${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            const filteredItems = examState.items.map((it, idx) => ({ ...it, idx })).filter(it => {
-                const isCorrect = it.userSelected !== null && it.optionOrder[it.userSelected] === it.question.ans;
-                if (activeFilter === 'correct') return isCorrect;
-                if (activeFilter === 'wrong') return !isCorrect;
+            const filteredReview = examState.items.filter(it => {
+                const isRight = it.selectedDisplayIndex === it.correctDisplayIndex;
+                if (examState.reviewFilter === 'wrong') return !isRight;
+                if (examState.reviewFilter === 'correct') return isRight;
                 return true;
             });
 
-            const sourceBreakdownHtml = subj.hasExtra ? `
-                <div class="flex flex-wrap justify-center gap-2 text-xs mb-6">
-                    <span class="px-2.5 py-1 rounded-lg bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300 font-semibold">Bộ chính: ${mainCorrect}/${mainItems.length}</span>
-                    <span class="px-2.5 py-1 rounded-lg bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 font-semibold">Bổ sung: ${extraCorrect}/${extraItems.length}</span>
-                </div>
-            ` : `<div class="mb-5"></div>`;
-
             container.innerHTML = `
-                <div class="fade-in space-y-6">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                        <!-- Điểm tổng -->
-                        <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center flex flex-col items-center justify-center">
-                            <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Kết quả bài thi ${subj.shortTitle}</span>
-                            <div class="text-5xl sm:text-6xl font-extrabold ${score >= 8 ? 'text-emerald-600 dark:text-emerald-400' : score >= 5 ? 'text-amber-500' : 'text-rose-600 dark:text-rose-400'} mb-2">
-                                ${score.toFixed(2)}<span class="text-2xl text-slate-400">/10</span>
-                            </div>
-                            <p class="text-sm text-slate-600 dark:text-slate-300 mb-3">Đúng <strong class="text-emerald-600 dark:text-emerald-400">${correct}</strong> • Sai/Bỏ trống <strong class="text-rose-600 dark:text-rose-400">${wrong}</strong> / ${total} câu (${Math.round((correct / total) * 100)}%)</p>
-                            ${sourceBreakdownHtml}
-                            <div class="flex flex-wrap justify-center gap-3 w-full">
-                                <button onclick="resetExamToSetup()" class="flex-1 px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-semibold text-sm">Thi đề mới</button>
-                                <button onclick="switchTab('dashboard')" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm">Về tổng quan</button>
-                            </div>
-                        </div>
-
-                        <!-- Biểu đồ theo chương -->
-                        <div class="lg:col-span-7 bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-                            <h3 class="font-bold text-slate-900 dark:text-white mb-4">Phân tích kết quả theo chương</h3>
-                            <div class="space-y-3.5">
-                                ${chapterStatsHtml}
-                            </div>
+                <div class="space-y-6 fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Kết quả bài thi thử (${escapeHtml(subj.shortTitle)})</p>
+                        <p class="text-4xl sm:text-5xl font-extrabold text-primary-600 dark:text-primary-400 mt-2">${Number(score).toFixed(1)}<span class="text-xl text-slate-400"> / 10đ</span></p>
+                        <p class="text-sm text-slate-600 dark:text-slate-300 mt-2">Trả lời đúng <strong>${correctCount}/${total}</strong> câu • Sai/Chưa làm <strong>${wrongCount}</strong> câu</p>
+                        <div class="mt-6 flex flex-wrap justify-center gap-3">
+                            <button onclick="examState.status = 'setup'; renderCurrentTab();" class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold">Làm đề thi mới</button>
+                            <button onclick="switchTab('review')" class="px-5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-sm font-bold">Sang tab Ôn câu sai</button>
                         </div>
                     </div>
 
-                    <!-- Chi tiết từng câu (mặc định mở sẵn tab Câu sai để xem ngay) -->
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
-                        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-                            <h3 class="font-bold text-lg text-slate-900 dark:text-white">Xem lại chi tiết bài làm</h3>
-                            <div class="flex gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
-                                <button onclick="setExamReviewFilter('wrong')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${activeFilter === 'wrong' ? 'bg-white dark:bg-slate-900 text-rose-600 shadow-sm' : 'text-slate-600 dark:text-slate-300'}">Câu sai (${wrong})</button>
-                                <button onclick="setExamReviewFilter('all')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${activeFilter === 'all' ? 'bg-white dark:bg-slate-900 text-primary-600 shadow-sm' : 'text-slate-600 dark:text-slate-300'}">Tất cả (${total})</button>
-                                <button onclick="setExamReviewFilter('correct')" class="px-3 py-1.5 rounded-lg text-xs font-semibold ${activeFilter === 'correct' ? 'bg-white dark:bg-slate-900 text-emerald-600 shadow-sm' : 'text-slate-600 dark:text-slate-300'}">Câu đúng (${correct})</button>
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-base text-slate-900 dark:text-white">Chi tiết đáp án (${filteredReview.length} câu)</h3>
+                            <div class="flex gap-1.5 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+                                <button onclick="examState.reviewFilter = 'wrong'; renderCurrentTab();" class="px-3 py-1.5 rounded-lg ${examState.reviewFilter === 'wrong' ? 'bg-rose-600 text-white' : ''}">Câu sai (${wrongCount})</button>
+                                <button onclick="examState.reviewFilter = 'correct'; renderCurrentTab();" class="px-3 py-1.5 rounded-lg ${examState.reviewFilter === 'correct' ? 'bg-emerald-600 text-white' : ''}">Câu đúng (${correctCount})</button>
+                                <button onclick="examState.reviewFilter = 'all'; renderCurrentTab();" class="px-3 py-1.5 rounded-lg ${examState.reviewFilter === 'all' ? 'bg-primary-600 text-white' : ''}">Tất cả (${total})</button>
                             </div>
                         </div>
-
-                        <div class="space-y-4">
-                            ${filteredItems.length === 0 ? `
-                                <div class="p-8 text-center text-sm text-slate-500 dark:text-slate-400">Không có câu hỏi nào trong mục này.</div>
-                            ` : filteredItems.map(it => {
+                        <div class="space-y-3">
+                            ${filteredReview.map(it => {
                                 const q = it.question;
-                                const correctDisplayIdx = it.optionOrder.indexOf(q.ans);
-                                const isCorrect = it.userSelected === correctDisplayIdx;
+                                const rightOrigIdx = it.optionOrder[it.correctDisplayIndex];
+                                const userOrigIdx = it.selectedDisplayIndex !== null ? it.optionOrder[it.selectedDisplayIndex] : null;
+                                const isRight = it.selectedDisplayIndex === it.correctDisplayIndex;
                                 return `
-                                    <div class="p-4 sm:p-5 rounded-2xl border ${isCorrect ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/30 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/30 dark:bg-rose-950/20'}">
-                                        <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-                                            <span class="text-xs font-bold ${isCorrect ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">Câu ${it.idx + 1} (${getQuestionTag(q)}) — ${isCorrect ? 'Đúng' : it.userSelected === null ? 'Chưa chọn' : 'Sai'}</span>
-                                        </div>
-                                        <p class="font-semibold text-sm sm:text-base text-slate-900 dark:text-white mb-3">${escapeHtml(q.q)}</p>
-                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm">
-                                            ${it.optionOrder.map((origIdx, dIdx) => {
-                                                let cls = 'bg-white/70 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300';
-                                                if (dIdx === correctDisplayIdx) cls = 'bg-emerald-100 dark:bg-emerald-900/50 border-emerald-400 text-emerald-900 dark:text-emerald-100 font-semibold';
-                                                else if (dIdx === it.userSelected) cls = 'bg-rose-100 dark:bg-rose-900/50 border-rose-400 text-rose-900 dark:text-rose-100 font-semibold';
-                                                return `<div class="px-3 py-2 rounded-xl border ${cls}"><strong>${LABELS[dIdx]}.</strong> ${escapeHtml(q.options[origIdx])}</div>`;
-                                            }).join('')}
-                                        </div>
+                                    <div class="p-4 rounded-2xl border ${isRight ? 'border-emerald-200 dark:border-emerald-900 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-rose-200 dark:border-rose-900 bg-rose-50/40 dark:bg-rose-950/20'}">
+                                        <p class="text-xs font-bold text-slate-400 mb-1">${escapeHtml(getQuestionTag(q))}</p>
+                                        <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-2">${escapeHtml(q.q)}</p>
+                                        <p class="text-xs sm:text-sm text-emerald-700 dark:text-emerald-300 font-semibold">✓ Đáp án đúng (${LABELS[it.correctDisplayIndex]}): ${escapeHtml(q.options[rightOrigIdx])}</p>
+                                        ${!isRight ? `<p class="text-xs sm:text-sm text-rose-700 dark:text-rose-300 mt-1">✕ Bạn chọn (${it.selectedDisplayIndex !== null ? LABELS[it.selectedDisplayIndex] : 'Chưa chọn'}): ${userOrigIdx !== null ? escapeHtml(q.options[userOrigIdx]) : 'Không trả lời'}</p>` : ''}
                                     </div>
                                 `;
                             }).join('')}
@@ -2509,335 +2564,244 @@
             `;
         }
 
-        function setExamReviewFilter(filter) {
-            examState.reviewFilter = filter;
-            renderCurrentTab();
-        }
-
-        function resetExamToSetup() {
-            examState.status = 'setup';
-            renderCurrentTab();
-        }
-
         // ==========================================
-        // 8. CHẾ ĐỘ ÔN CÂU SAI & CÂU ĐÃ ĐÁNH DẤU (THEO TỪNG MÔN)
+        // 8. TAB 4: ÔN CÂU SAI & CÂU ĐÃ ĐÁNH DẤU
         // ==========================================
         function buildReviewItems() {
             const subj = getActiveSubject();
-            const ids = reviewState.subTab === 'wrong' ? userProgress.wrongIds : userProgress.bookmarks;
-            if (!subj.hasExtra) reviewState.source = 'main';
-            const pool = (subj.hasExtra && reviewState.source === 'extra') ? subj.extraQuestions : subj.mainQuestions;
-            const list = pool.filter(q => ids.includes(q.id));
-            reviewState.items = list.map(q => ({
-                question: q,
-                optionOrder: [0, 1, 2, 3],
-                userSelected: null
-            }));
-            if (reviewState.currentIndex >= reviewState.items.length) {
-                reviewState.currentIndex = Math.max(0, reviewState.items.length - 1);
+            const pool = getSourcePool(reviewState.source);
+            const idList = reviewState.subTab === 'bookmark' ? userProgress.bookmarks : userProgress.wrongIds;
+            const idSet = new Set(idList);
+            const matched = pool.filter(q => idSet.has(q.id));
+            reviewState.items = matched;
+            if (reviewState.currentIndex >= matched.length) {
+                reviewState.currentIndex = 0;
             }
         }
 
-        function switchReviewSource(source) {
-            reviewState.source = source;
-            reviewState.currentIndex = 0;
-            buildReviewItems();
-            renderCurrentTab();
-        }
-
-        function switchReviewSubTab(subTab) {
-            reviewState.subTab = subTab;
-            reviewState.currentIndex = 0;
-            buildReviewItems();
+        function selectReviewOption(displayIdx) {
+            const q = reviewState.items[reviewState.currentIndex];
+            if (!q) return;
+            const isCorrect = displayIdx === q.ans;
+            userProgress.answered[q.id] = {
+                selected: displayIdx,
+                isCorrect,
+                optionOrder: [0, 1, 2, 3],
+                correctDisplayIndex: q.ans
+            };
+            if (isCorrect) {
+                userProgress.wrongIds = userProgress.wrongIds.filter(id => id !== q.id);
+                showToast('Tuyệt vời! Bạn đã trả lời đúng câu này.', 'success');
+            } else if (!userProgress.wrongIds.includes(q.id)) {
+                userProgress.wrongIds.push(q.id);
+            }
+            saveProgress();
             renderCurrentTab();
         }
 
         function renderReview(container) {
             const subj = getActiveSubject();
-            const isExtra = subj.hasExtra && reviewState.source === 'extra';
-            const mainWrongLen = subj.mainQuestions.filter(q => userProgress.wrongIds.includes(q.id)).length;
-            const extraWrongLen = subj.extraQuestions.filter(q => userProgress.wrongIds.includes(q.id)).length;
-            const mainBmLen = subj.mainQuestions.filter(q => userProgress.bookmarks.includes(q.id)).length;
-            const extraBmLen = subj.extraQuestions.filter(q => userProgress.bookmarks.includes(q.id)).length;
+            buildReviewItems();
 
-            const wrongLen = isExtra ? extraWrongLen : mainWrongLen;
-            const bmLen = isExtra ? extraBmLen : mainBmLen;
-            const scopeLabel = subj.hasExtra ? (isExtra ? 'bộ bổ sung' : 'bộ chính') : `môn ${subj.shortTitle}`;
-
-            let bodyHtml = '';
-            if (reviewState.items.length === 0) {
-                bodyHtml = `
-                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-10 border border-slate-200 dark:border-slate-800 text-center">
-                        <div class="w-16 h-16 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 mb-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-1">${reviewState.subTab === 'wrong' ? `Tuyệt vời! Không có câu sai nào trong ${scopeLabel}` : `Chưa có câu hỏi nào được đánh dấu trong ${scopeLabel}`}</h3>
-                        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5">${reviewState.subTab === 'wrong' ? 'Các câu bạn trả lời sai khi ôn luyện hoặc thi thử sẽ tự động được gom vào đây.' : 'Hãy nhấn biểu tượng đánh dấu ở góc câu hỏi để lưu lại những câu khó cần xem lại.'}</p>
-                        <button onclick="startChapterPractice('${reviewState.source}', 'all')" class="px-5 py-2.5 rounded-xl bg-primary-600 text-white font-semibold text-sm hover:bg-primary-700 transition-colors">Đi tới Ôn luyện ${scopeLabel}</button>
-                    </div>
-                `;
-            } else {
-                const item = reviewState.items[reviewState.currentIndex];
-                const q = item.question;
-                const hasAnswered = item.userSelected !== null;
-                const isCorrect = hasAnswered && item.userSelected === q.ans;
-                const isBookmarked = userProgress.bookmarks.includes(q.id);
-
-                bodyHtml = `
-                    <div class="max-w-3xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm">
-                        <div class="flex items-center justify-between gap-2 mb-4">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span class="px-3 py-1 rounded-full text-xs font-bold ${isExtra ? 'bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300' : 'bg-primary-100 dark:bg-primary-900/50 text-primary-700 dark:text-primary-300'}">Câu ${reviewState.currentIndex + 1} / ${reviewState.items.length}</span>
-                                <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${getQuestionTag(q)}</span>
-                            </div>
-                            <button onclick="toggleBookmark(${q.id})" class="p-2 rounded-xl ${isBookmarked ? 'bg-amber-100 dark:bg-amber-900/40 text-amber-500' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}">
-                                <svg class="w-5 h-5" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                            </button>
-                        </div>
-
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed mb-6">${escapeHtml(q.q)}</h3>
-
-                        <div class="space-y-3 mb-6">
-                            ${q.options.map((opt, idx) => {
-                                let cls = 'border-slate-200 dark:border-slate-700 hover:border-primary-400';
-                                let bCls = 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200';
-                                if (hasAnswered) {
-                                    if (idx === q.ans) {
-                                        cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 ring-1 ring-emerald-500';
-                                        bCls = 'bg-emerald-500 text-white';
-                                    } else if (idx === item.userSelected) {
-                                        cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 ring-1 ring-rose-500';
-                                        bCls = 'bg-rose-500 text-white';
-                                    } else {
-                                        cls = 'border-slate-200 dark:border-slate-800 opacity-60';
-                                    }
-                                }
-                                return `
-                                    <button onclick="selectReviewOption(${idx})" ${hasAnswered ? 'disabled' : ''} class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${cls}">
-                                        <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${bCls}">${LABELS[idx]}</span>
-                                        <span class="flex-1 text-sm sm:text-base leading-relaxed">${escapeHtml(opt)}</span>
-                                    </button>
-                                `;
-                            }).join('')}
-                        </div>
-
-                        ${hasAnswered && isCorrect && reviewState.subTab === 'wrong' ? `
-                            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 flex flex-wrap items-center justify-between gap-3 mb-6">
-                                <span class="text-sm font-medium text-emerald-800 dark:text-emerald-200">Bạn đã trả lời đúng lại câu này!</span>
-                                <button onclick="removeFromWrongList(${q.id})" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
-                                    Gỡ khỏi danh sách câu sai
-                                </button>
-                            </div>
-                        ` : ''}
-
-                        <div class="flex items-center justify-between pt-4 border-t border-slate-100 dark:border-slate-800">
-                            <button onclick="moveReview(-1)" ${reviewState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 disabled:opacity-40">← Câu trước</button>
-                            <button onclick="moveReview(1)" ${reviewState.currentIndex === reviewState.items.length - 1 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white disabled:opacity-40">Câu tiếp →</button>
-                        </div>
-                    </div>
-                `;
-            }
-
-            const reviewSourceSwitchHtml = subj.hasExtra ? `
-                <div class="inline-flex bg-slate-200/80 dark:bg-slate-800 p-1 rounded-2xl">
-                    <button onclick="switchReviewSource('main')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${!isExtra ? 'bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm' : 'text-slate-600 dark:text-slate-300'}">
-                        Bộ chính (${mainWrongLen} sai)
-                    </button>
-                    <button onclick="switchReviewSource('extra')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition-all ${isExtra ? 'bg-white dark:bg-slate-900 text-violet-600 dark:text-violet-400 shadow-sm' : 'text-slate-600 dark:text-slate-300'}">
-                        Bộ bổ sung (${extraWrongLen} sai)
-                    </button>
-                </div>
-            ` : '';
+            const q = reviewState.items[reviewState.currentIndex];
+            const savedAns = q ? userProgress.answered[q.id] : null;
+            const hasAnswered = !!savedAns;
 
             container.innerHTML = `
-                <div class="fade-in">
-                    <div class="flex flex-col items-center gap-3 mb-6">
-                        ${reviewSourceSwitchHtml}
-
-                        <div class="inline-flex bg-slate-100 dark:bg-slate-800/70 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
-                            <button onclick="switchReviewSubTab('wrong')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${reviewState.subTab === 'wrong' ? 'bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 shadow-sm' : 'text-slate-600 dark:text-slate-300'}">
-                                Câu làm sai (${wrongLen})
-                            </button>
-                            <button onclick="switchReviewSubTab('bookmark')" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${reviewState.subTab === 'bookmark' ? 'bg-white dark:bg-slate-900 text-amber-600 dark:text-amber-400 shadow-sm' : 'text-slate-600 dark:text-slate-300'}">
-                                Câu đã đánh dấu (${bmLen})
-                            </button>
+                <div class="space-y-5 fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex gap-2 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-bold">
+                            <button onclick="reviewState.subTab = 'wrong'; reviewState.currentIndex = 0; renderCurrentTab();" class="px-3.5 py-2 rounded-lg ${reviewState.subTab === 'wrong' ? 'bg-rose-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Câu làm sai</button>
+                            <button onclick="reviewState.subTab = 'bookmark'; reviewState.currentIndex = 0; renderCurrentTab();" class="px-3.5 py-2 rounded-lg ${reviewState.subTab === 'bookmark' ? 'bg-amber-500 text-white' : 'text-slate-600 dark:text-slate-300'}">Câu đã đánh dấu</button>
                         </div>
+                        <select onchange="reviewState.source = this.value; reviewState.currentIndex = 0; renderCurrentTab();" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-semibold">
+                            <option value="main" ${reviewState.source === 'main' ? 'selected' : ''}>Bộ chính thức</option>
+                            ${subj.hasExtra ? `<option value="extra" ${reviewState.source === 'extra' ? 'selected' : ''}>Bộ bổ sung</option>` : ''}
+                            <option value="all" ${reviewState.source === 'all' ? 'selected' : ''}>Cả 2 bộ</option>
+                        </select>
                     </div>
-                    ${bodyHtml}
+
+                    ${!q ? `
+                        <div class="bg-white dark:bg-slate-900 rounded-3xl p-10 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+                            <p class="text-lg font-bold text-slate-800 dark:text-white">Không có câu hỏi nào trong mục này</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Hãy tiếp tục ôn luyện hoặc thi thử môn ${escapeHtml(subj.shortTitle)}.</p>
+                        </div>
+                    ` : `
+                        <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                            <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
+                                <span class="px-3 py-1 rounded-xl text-xs font-bold bg-primary-600 text-white">Câu ${reviewState.currentIndex + 1}/${reviewState.items.length}</span>
+                                <span class="text-xs font-semibold text-slate-500">${escapeHtml(getQuestionTag(q))}</span>
+                            </div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-relaxed">${escapeHtml(q.q)}</h2>
+                            <div class="space-y-3">
+                                ${q.options.map((optText, idx) => {
+                                    let cls = 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-primary-400';
+                                    if (hasAnswered) {
+                                        if (idx === q.ans) cls = 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40';
+                                        else if (idx === savedAns.selected) cls = 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/40';
+                                    }
+                                    return `
+                                        <button onclick="selectReviewOption(${idx})" class="w-full text-left p-4 rounded-2xl border-2 transition-all flex items-start gap-3.5 ${cls}">
+                                            <span class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm flex items-center justify-center shrink-0">${LABELS[idx]}</span>
+                                            <span class="text-sm sm:text-base text-slate-800 dark:text-slate-100 pt-0.5">${escapeHtml(optText)}</span>
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <button onclick="if(reviewState.currentIndex>0){reviewState.currentIndex--;renderCurrentTab();}" ${reviewState.currentIndex === 0 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 disabled:opacity-40">← Câu trước</button>
+                                <button onclick="if(reviewState.currentIndex<reviewState.items.length-1){reviewState.currentIndex++;renderCurrentTab();}" ${reviewState.currentIndex === reviewState.items.length - 1 ? 'disabled' : ''} class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-primary-600 text-white disabled:opacity-40">Câu tiếp →</button>
+                            </div>
+                        </div>
+                    `}
                 </div>
             `;
         }
 
-        function selectReviewOption(idx) {
-            const item = reviewState.items[reviewState.currentIndex];
-            if (!item || item.userSelected !== null) return;
-            item.userSelected = idx;
-            const isCorrect = idx === item.question.ans;
-            userProgress.answered[item.question.id] = { selected: idx, isCorrect };
-            saveProgress();
-            renderCurrentTab();
-        }
-
-        function removeFromWrongList(qId) {
-            const qObj = getAllQuestionsAcrossSubjects().find(q => q.id === qId);
-            const label = qObj ? (qObj.source === 'extra' ? `câu bổ sung #${qObj.displayNum}` : `câu #${qObj.displayNum}`) : `câu ${qId}`;
-            userProgress.wrongIds = userProgress.wrongIds.filter(id => id !== qId);
-            saveProgress();
-            buildReviewItems();
-            showToast(`Đã gỡ ${label} khỏi danh sách câu sai`, 'success');
-            renderCurrentTab();
-        }
-
-        function moveReview(delta) {
-            const next = reviewState.currentIndex + delta;
-            if (next >= 0 && next < reviewState.items.length) {
-                reviewState.currentIndex = next;
-                renderCurrentTab();
-            }
-        }
-
         // ==========================================
-        // 9. CHẾ ĐỘ TRA CỨU NHANH (SEARCH & STUDY THEO MÔN)
+        // 9. TAB 5: TRA CỨU CÂU HỎI & ĐÁP ÁN
         // ==========================================
         function renderSearch(container) {
             const subj = getActiveSubject();
+            const pool = getSourcePool(searchState.source);
             const normQuery = removeVietnameseTones(searchState.query.trim());
-            const filtered = subj.allQuestions.filter(q => {
-                if (subj.hasExtra && searchState.source !== 'all' && q.source !== searchState.source) return false;
+
+            const results = pool.filter(q => {
                 if (searchState.chapter !== 'all' && q.chapter !== Number(searchState.chapter)) return false;
                 if (!normQuery) return true;
-                const haystack = removeVietnameseTones(`${q.displayNum} ${q.q} ${q.options.join(' ')}`);
-                return haystack.includes(normQuery);
-            });
-
-            const searchSourceSelectHtml = subj.hasExtra ? `
-                <select onchange="onSearchSourceChange(this.value)" class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none">
-                    <option value="all" ${searchState.source === 'all' ? 'selected' : ''}>Cả 2 bộ (${subj.allQuestions.length} câu)</option>
-                    <option value="main" ${searchState.source === 'main' ? 'selected' : ''}>Bộ chính (${subj.mainQuestions.length} câu)</option>
-                    <option value="extra" ${searchState.source === 'extra' ? 'selected' : ''}>Bổ sung (${subj.extraQuestions.length} câu)</option>
-                </select>
-            ` : '';
+                const hay = removeVietnameseTones([q.q, ...q.options, `#${q.displayNum}`].join(' '));
+                return hay.includes(normQuery);
+            }).slice(0, 80);
 
             container.innerHTML = `
-                <div class="fade-in">
-                    <!-- Thanh tìm kiếm & lọc -->
-                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm mb-6 flex flex-col md:flex-row gap-3">
-                        <div class="relative flex-1">
-                            <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                            <input type="text" id="search-input" value="${escapeHtml(searchState.query)}" oninput="onSearchInput(this.value)" placeholder="Tìm trong môn ${subj.shortTitle} (nhập từ khóa câu hỏi, đáp án hoặc số câu)..." class="w-full pl-11 pr-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-transparent focus:border-primary-500 focus:bg-white dark:focus:bg-slate-900 text-sm focus:outline-none transition-all">
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            ${searchSourceSelectHtml}
-                            <select onchange="onSearchChapterChange(this.value)" class="px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 focus:outline-none">
+                <div class="space-y-5 fade-in">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <div class="flex flex-col sm:flex-row gap-3">
+                            <input type="text" value="${escapeHtml(searchState.query)}" oninput="searchState.query = this.value; renderCurrentTab();" placeholder="Nhập từ khóa hoặc số thứ tự câu hỏi (${escapeHtml(subj.shortTitle)})..." class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            <select onchange="searchState.chapter = this.value; renderCurrentTab();" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
                                 <option value="all" ${searchState.chapter === 'all' ? 'selected' : ''}>Tất cả chương</option>
-                                ${subj.chapters.map(ch => `<option value="${ch.id}" ${String(searchState.chapter) === String(ch.id) ? 'selected' : ''}>${ch.title}</option>`).join('')}
+                                ${subj.chapters.map(ch => `<option value="${ch.id}" ${String(searchState.chapter) === String(ch.id) ? 'selected' : ''}>${escapeHtml(ch.title)}</option>`).join('')}
                             </select>
-                            <button onclick="toggleSearchAnswers()" class="px-4 py-2.5 rounded-xl text-sm font-semibold transition-colors ${searchState.showAnswers ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">
-                                ${searchState.showAnswers ? 'Đang hiện đáp án' : 'Đang ẩn đáp án'}
-                            </button>
+                            <select onchange="searchState.source = this.value; renderCurrentTab();" class="px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium">
+                                <option value="all" ${searchState.source === 'all' ? 'selected' : ''}>Tất cả bộ</option>
+                                <option value="main" ${searchState.source === 'main' ? 'selected' : ''}>Bộ chính</option>
+                                ${subj.hasExtra ? `<option value="extra" ${searchState.source === 'extra' ? 'selected' : ''}>Bộ bổ sung</option>` : ''}
+                            </select>
+                        </div>
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                            <span>Hiển thị ${results.length} câu hỏi phù hợp</span>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-slate-700 dark:text-slate-300">
+                                <input type="checkbox" ${searchState.showAnswers ? 'checked' : ''} onchange="searchState.showAnswers = this.checked; renderCurrentTab();" class="rounded text-primary-600">
+                                <span>Hiện đáp án đúng</span>
+                            </label>
                         </div>
                     </div>
 
-                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-4">Tìm thấy ${filtered.length} / ${subj.allQuestions.length} câu hỏi (${subj.shortTitle})</p>
-
-                    <div id="search-results" class="space-y-4">
-                        ${filtered.length === 0 ? `
-                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-8 text-center text-slate-500 border border-slate-200 dark:border-slate-800">Không tìm thấy câu hỏi nào khớp với từ khóa.</div>
-                        ` : filtered.map(q => {
-                            const isBookmarked = userProgress.bookmarks.includes(q.id);
-                            const tagCls = q.source === 'extra'
-                                ? 'bg-violet-50 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300'
-                                : 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300';
-                            return `
-                                <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
-                                    <div class="flex items-start justify-between gap-3 mb-2">
-                                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold ${tagCls}">${getQuestionTag(q)}</span>
-                                        <button onclick="toggleBookmark(${q.id})" class="p-1.5 rounded-lg ${isBookmarked ? 'text-amber-500 bg-amber-50 dark:bg-amber-900/30' : 'text-slate-400 hover:text-amber-500'}" title="Đánh dấu">
-                                            <svg class="w-4 h-4" fill="${isBookmarked ? 'currentColor' : 'none'}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
-                                        </button>
-                                    </div>
-                                    <h4 class="font-bold text-sm sm:text-base text-slate-900 dark:text-white mb-3 leading-relaxed">${escapeHtml(q.q)}</h4>
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-sm">
-                                        ${q.options.map((opt, idx) => {
-                                            const isAns = searchState.showAnswers && idx === q.ans;
-                                            return `
-                                                <div class="px-3.5 py-2.5 rounded-xl border ${isAns ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400 text-emerald-900 dark:text-emerald-100 font-semibold' : 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300'}">
-                                                    <span class="font-bold mr-1">${LABELS[idx]}.</span> ${escapeHtml(opt)}
-                                                </div>
-                                            `;
-                                        }).join('')}
-                                    </div>
+                    <div class="space-y-3">
+                        ${results.map(q => `
+                            <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-primary-600 dark:text-primary-400">${escapeHtml(getQuestionTag(q))}</span>
+                                    <button onclick="toggleBookmark(${q.id})" class="text-xs font-semibold ${userProgress.bookmarks.includes(q.id) ? 'text-amber-500' : 'text-slate-400 hover:text-amber-500'}">
+                                        ${userProgress.bookmarks.includes(q.id) ? '★ Đã lưu' : '☆ Lưu câu'}
+                                    </button>
                                 </div>
-                            `;
-                        }).join('')}
+                                <p class="font-bold text-sm sm:text-base text-slate-900 dark:text-white">${escapeHtml(q.q)}</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+                                    ${q.options.map((opt, idx) => {
+                                        const isRight = searchState.showAnswers && idx === q.ans;
+                                        return `<div class="p-2.5 rounded-xl border ${isRight ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-semibold' : 'border-slate-100 dark:border-slate-800 text-slate-600 dark:text-slate-300'}"><strong>${LABELS[idx]}.</strong> ${escapeHtml(opt)}</div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        `).join('')}
                     </div>
                 </div>
             `;
-
-            // Giữ focus ở ô tìm kiếm nếu người dùng đang gõ
-            const input = document.getElementById('search-input');
-            if (input && searchState.query) {
-                input.focus();
-                input.setSelectionRange(input.value.length, input.value.length);
-            }
-        }
-
-        function onSearchInput(val) {
-            searchState.query = val;
-            renderCurrentTab();
-        }
-
-        function onSearchSourceChange(val) {
-            searchState.source = val;
-            renderCurrentTab();
-        }
-
-        function onSearchChapterChange(val) {
-            searchState.chapter = val;
-            renderCurrentTab();
-        }
-
-        function toggleSearchAnswers() {
-            searchState.showAnswers = !searchState.showAnswers;
-            renderCurrentTab();
         }
 
         // ==========================================
-        // 10. HỖ TRỢ PHÍM TẮT (KEYBOARD SHORTCUTS)
+        // 10. PHÍM TẮT BÀN PHÍM CHO CHẾ ĐỘ ÔN LUYỆN
         // ==========================================
         document.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
-            if (!document.getElementById('custom-modal').classList.contains('hidden')) return;
-            if (!document.getElementById('auth-gate').classList.contains('hidden')) return;
-            if (!document.getElementById('admin-modal').classList.contains('hidden')) return;
-
-            const key = e.key.toLowerCase();
-            const mapOpt = { a: 0, '1': 0, b: 1, '2': 1, c: 2, '3': 2, d: 3, '4': 3 };
-
-            if (currentTab === 'practice') {
-                if (key in mapOpt) selectPracticeOption(mapOpt[key]);
-                else if (e.key === 'ArrowRight') movePractice(1);
-                else if (e.key === 'ArrowLeft') movePractice(-1);
-            } else if (currentTab === 'exam' && examState.status === 'running') {
-                if (key in mapOpt) selectExamOption(mapOpt[key]);
-                else if (e.key === 'ArrowRight') moveExam(1);
-                else if (e.key === 'ArrowLeft') moveExam(-1);
-            } else if (currentTab === 'review') {
-                if (key in mapOpt) selectReviewOption(mapOpt[key]);
-                else if (e.key === 'ArrowRight') moveReview(1);
-                else if (e.key === 'ArrowLeft') moveReview(-1);
+            if (currentTab !== 'practice' || practiceState.items.length === 0) return;
+            if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
+            if (e.key === 'ArrowRight') {
+                goToPracticeQuestion(practiceState.currentIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                goToPracticeQuestion(practiceState.currentIndex - 1);
+            } else if (['1', '2', '3', '4'].includes(e.key)) {
+                selectPracticeOption(Number(e.key) - 1);
             }
         });
 
         // ==========================================
-        // 11. KHỞI CHẠY ỨNG DỤNG
+        // 11. TRANG CHÀO MỪNG CHỌN MÔN & KHỞI CHẠY ỨNG DỤNG
         // ==========================================
+        let welcomeSelectedSubject = 'ktct';
+        let hasPassedWelcomeScreen = false;
+
+        window.updateWelcomeCardsUI = function () {
+            const ktctCard = document.getElementById('welcome-card-ktct');
+            const trietCard = document.getElementById('welcome-card-triet');
+            const hintEl = document.getElementById('welcome-selected-hint');
+
+            if (ktctCard) {
+                ktctCard.className = welcomeSelectedSubject === 'ktct'
+                    ? 'text-left p-5 rounded-2xl border-2 border-primary-600 bg-primary-50/70 dark:bg-primary-950/40 ring-2 ring-primary-500/25 transition-all'
+                    : 'text-left p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-primary-400 transition-all';
+            }
+            if (trietCard) {
+                trietCard.className = welcomeSelectedSubject === 'triet'
+                    ? 'text-left p-5 rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 dark:bg-emerald-950/40 ring-2 ring-emerald-500/25 transition-all'
+                    : 'text-left p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/70 hover:border-emerald-400 transition-all';
+            }
+            if (hintEl) {
+                const isTriet = welcomeSelectedSubject === 'triet';
+                hintEl.innerHTML = isTriet
+                    ? 'Đang chọn: <span class="text-emerald-600 dark:text-emerald-400 font-extrabold">Triết học Mác - Lênin (320 câu)</span>'
+                    : 'Đang chọn: <span class="text-primary-600 dark:text-primary-400 font-extrabold">Kinh tế chính trị Mác - Lênin (300 câu)</span>';
+            }
+        };
+
+        window.selectWelcomeSubject = function (subjKey) {
+            if (!SUBJECTS[subjKey]) return;
+            welcomeSelectedSubject = subjKey;
+            window.updateWelcomeCardsUI();
+        };
+
+        window.showWelcomeScreenIfNeeded = function () {
+            const gateHidden = document.getElementById('auth-gate')?.classList.contains('hidden');
+            const screen = document.getElementById('welcome-screen');
+            if (!screen) return;
+            if (gateHidden && !hasPassedWelcomeScreen) {
+                welcomeSelectedSubject = SUBJECTS[currentSubject] ? currentSubject : 'ktct';
+                window.updateWelcomeCardsUI();
+                screen.classList.remove('hidden');
+            } else {
+                screen.classList.add('hidden');
+            }
+        };
+
+        window.startFromWelcomeScreen = function () {
+            hasPassedWelcomeScreen = true;
+            document.getElementById('welcome-screen')?.classList.add('hidden');
+            if (welcomeSelectedSubject && welcomeSelectedSubject !== currentSubject) {
+                applySubjectSwitch(welcomeSelectedSubject);
+            } else {
+                renderCurrentTab();
+            }
+        };
+
         window.addEventListener('DOMContentLoaded', function () {
             try {
                 loadProgress();
+                welcomeSelectedSubject = SUBJECTS[currentSubject] ? currentSubject : 'ktct';
+                window.updateWelcomeCardsUI();
                 updateSubjectHeaderUI();
                 updateNavStyles();
                 renderCurrentTab();
+                window.showWelcomeScreenIfNeeded();
             } catch (e) {
                 console.error('Lỗi khởi tạo giao diện:', e);
             }
@@ -3764,7 +3728,7 @@
             currentGoogleEmail = email;
             window.AppPersistentStore.set(SESSION_EMAIL_STORE, email);
             document.getElementById('auth-gate').classList.add('hidden');
-
+            window.showWelcomeScreenIfNeeded();
             const pill = document.getElementById('header-user-pill');
             if (pill) {
                 pill.classList.remove('hidden');
