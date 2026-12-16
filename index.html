@@ -2886,7 +2886,7 @@
         // Cấu hình tự động check giao dịch ngân hàng & gửi Email Key (có thể nhập trực tiếp trong Admin -> Cài đặt Bank & Admin)
         const DEFAULT_AUTO_CONFIG = {
             bankProvider: 'gas', // 'gas' | 'sepay' | 'casso'
-            bankApiToken: 'https://script.google.com/macros/s/AKfycbzytHLumiPD4rVe7P4aRZgrFMTc6YOaJc_J5oeqqbZcOtU81DFGFqiDbYIVkyjEihbO/exec',
+            bankApiToken: 'https://script.google.com/macros/s/AKfycbw_S5yr7whFaQNxHfbveivk1wC7dAYJO2Vx-qDatqJJj9Nd3dqMsf5wfPO81BKl-t41/exec',
             emailjsServiceId: '',
             emailjsTemplateId: '',
             emailjsPublicKey: ''
@@ -3009,7 +3009,7 @@
                 if (useMemoryFallback && rawAutoCfg) {
                     const parsedAuto = JSON.parse(rawAutoCfg);
                     memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG, ...parsedAuto };
-                    if (!memoryAutoConfig.bankApiToken || !memoryAutoConfig.bankApiToken.startsWith('https://script.google.com')) {
+                    if (!memoryAutoConfig.bankApiToken || memoryAutoConfig.bankApiToken.includes('AKfycbzytHLumiPD4rVe7P4aRZgrFMTc6YOaJc_J5oeqqbZcOtU81DFGFqiDbYIVkyjEihbO')) {
                         memoryAutoConfig.bankProvider = DEFAULT_AUTO_CONFIG.bankProvider;
                         memoryAutoConfig.bankApiToken = DEFAULT_AUTO_CONFIG.bankApiToken;
                     }
@@ -3506,7 +3506,7 @@
                 // Bước B: Gọi API kiểm tra biến động số dư ngân hàng (Google Apps Script / SePay / Casso)
                 let provider = memoryAutoConfig.bankProvider || DEFAULT_AUTO_CONFIG.bankProvider || 'gas';
                 let token = (memoryAutoConfig.bankApiToken || DEFAULT_AUTO_CONFIG.bankApiToken || '').trim();
-                if (!token.startsWith('https://script.google.com') && DEFAULT_AUTO_CONFIG.bankApiToken) {
+                if (!token.startsWith('https://script.google.com') || token.includes('AKfycbzytHLumiPD4rVe7P4aRZgrFMTc6YOaJc_J5oeqqbZcOtU81DFGFqiDbYIVkyjEihbO')) {
                     provider = 'gas';
                     token = DEFAULT_AUTO_CONFIG.bankApiToken;
                 }
@@ -4749,7 +4749,7 @@
                         const data = snap.data();
                         if (data.autoConfig) {
                             memoryAutoConfig = { ...DEFAULT_AUTO_CONFIG, ...data.autoConfig };
-                            if (!memoryAutoConfig.bankApiToken || !memoryAutoConfig.bankApiToken.startsWith('https://script.google.com')) {
+                            if (!memoryAutoConfig.bankApiToken || memoryAutoConfig.bankApiToken.includes('AKfycbzytHLumiPD4rVe7P4aRZgrFMTc6YOaJc_J5oeqqbZcOtU81DFGFqiDbYIVkyjEihbO')) {
                                 memoryAutoConfig.bankProvider = DEFAULT_AUTO_CONFIG.bankProvider;
                                 memoryAutoConfig.bankApiToken = DEFAULT_AUTO_CONFIG.bankApiToken;
                             }
