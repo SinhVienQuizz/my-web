@@ -1021,6 +1021,7 @@
                                 ${filteredFiles.map(f => {
                                     const meta = extIcon(f.fileName);
                                     const sizeMb = f.sizeBytes ? (f.sizeBytes / (1024 * 1024)).toFixed(2) + ' MB' : '';
+                                    const canDel = typeof window.canDeleteSharedDoc === 'function' ? window.canDeleteSharedDoc(f) : false;
                                     return `
                                         <div class="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
                                             <div class="flex items-center gap-3 min-w-0">
@@ -1034,6 +1035,7 @@
                                             </div>
                                             <div class="flex items-center gap-1.5 shrink-0">
                                                 <a href="${escapeHtml(f.viewUrl || f.downloadUrl)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-primary-600 hover:text-white text-xs font-bold transition-colors">Xem / Tải</a>
+                                                ${canDel ? `<button onclick="window.confirmDeleteSharedDoc('${escapeHtml(f.id || '')}')" class="px-2.5 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-600 text-rose-600 dark:text-rose-400 hover:text-white text-xs font-bold transition-colors" title="Xóa tài liệu này">Xóa</button>` : ''}
                                             </div>
                                         </div>
                                     `;
@@ -3320,9 +3322,12 @@
                     throw new Error(result?.error || 'Tải file lên Drive thất bại.');
                 }
 
+                const docId = 'DOC_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
                 const docObj = {
+                    id: docId,
                     title: titleInputVal || file.name,
                     fileName: file.name,
+                    fileId: result.fileId || '',
                     sizeBytes: file.size,
                     province: docsState.province,
                     university: docsState.university,
@@ -3336,7 +3341,7 @@
                 docsState.files.unshift(docObj);
                 incrementUserDailyUploadCount();
                 if (isFirebaseReady && db) {
-                    await setDoc(doc(db, 'shared_docs', 'DOC_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)), docObj);
+                    await setDoc(doc(db, 'shared_docs', docId), docObj);
                 }
                 showToast('Tải tài liệu lên Google Drive thành công!', 'success');
             } catch (err) {
@@ -3352,6 +3357,58 @@
                 if (inputEl) inputEl.value = '';
                 renderCurrentTab();
             }
+        };
+
+        // Kiểm tra quyền xóa tài liệu (Admin hoặc chính người đã tải lên)
+        window.canDeleteSharedDoc = function (docItem) {
+            if (!docItem || !docItem.id) return false;
+            if (isAdminAuthenticated || isAdminEmail(currentUserEmail)) return true;
+            const uploader = String(docItem.uploader || '').trim().toLowerCase();
+            return Boolean(currentUserEmail && uploader && uploader === currentUserEmail);
+        };
+
+        // Xác nhận và xóa tài liệu khỏi Firestore + chuyển file vào thùng rác Google Drive
+        window.confirmDeleteSharedDoc = function (docId) {
+            if (!docId) return;
+            const target = docsState.files.find(item => item.id === docId);
+            if (!target) return;
+            if (!window.canDeleteSharedDoc(target)) {
+                showToast('Bạn không có quyền xóa tài liệu này!', 'error');
+                return;
+            }
+            showConfirmModal(
+                'Xóa tài liệu?',
+                `Bạn có chắc chắn muốn xóa tài liệu "${target.title || target.fileName}" không? Thao tác này không thể hoàn tác.`,
+                async () => {
+                    try {
+                        if (isFirebaseReady && db) {
+                            await deleteDoc(doc(db, 'shared_docs', docId));
+                        }
+                        docsState.files = docsState.files.filter(item => item.id !== docId);
+                        renderCurrentTab();
+                        showToast('Đã xóa tài liệu thành công!', 'success');
+
+                        // Gửi lệnh đưa file vào thùng rác trên Google Drive (nếu có fileId)
+                        let driveFileId = target.fileId || '';
+                        if (!driveFileId && target.viewUrl) {
+                            const m = String(target.viewUrl).match(/\/d\/([^/]+)/);
+                            if (m && m[1]) driveFileId = m[1];
+                        }
+                        const uploadUrl = localStorage.getItem('mln_drive_upload_url') || DEFAULT_DRIVE_UPLOAD_URL;
+                        if (driveFileId && uploadUrl) {
+                            fetch(uploadUrl, {
+                                method: 'POST',
+                                mode: 'cors',
+                                redirect: 'follow',
+                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                                body: JSON.stringify({ action: 'delete', fileId: driveFileId })
+                            }).catch(() => {});
+                        }
+                    } catch (err) {
+                        showToast('Không thể xóa tài liệu: ' + (err?.message || err), 'error');
+                    }
+                }
+            );
         };
 
         window.refreshDocsFromCloud();
