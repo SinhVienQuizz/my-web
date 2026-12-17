@@ -2324,10 +2324,10 @@
                             </div>
                         </div>
                         <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 cursor-pointer select-none border border-transparent hover:border-primary-400/50 transition-colors">
-                            <input type="checkbox" id="exam-shuffle-opts" class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500 accent-primary-600">
+                            <input type="checkbox" id="exam-shuffle-opts" checked class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500 accent-primary-600">
                             <div>
                                 <span class="block text-sm font-bold text-slate-900 dark:text-white">Đảo thứ tự đáp án (A, B, C, D)</span>
-                                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Trộn ngẫu nhiên vị trí các đáp án trong mỗi câu hỏi</span>
+                                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Trộn ngẫu nhiên vị trí các đáp án trong mỗi câu hỏi (mặc định bật)</span>
                             </div>
                         </label>
                         <button onclick="window.startNewExam()" class="w-full py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-primary-600/25 transition-all">
@@ -2435,19 +2435,28 @@
             const count = parseInt(document.getElementById('exam-count-select')?.value || '40', 10);
             const mins = parseInt(document.getElementById('exam-time-select')?.value || '45', 10);
             const shuffleOpts = Boolean(document.getElementById('exam-shuffle-opts')?.checked);
-            const pool = [...subj.questions]
-                .sort(() => Math.random() - 0.5)
-                .slice(0, Math.min(count, subj.questions.length))
+
+            // Trộn ngẫu nhiên danh sách câu hỏi bằng thuật toán Fisher-Yates
+            const shuffledQuestions = [...subj.questions];
+            for (let i = shuffledQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [shuffledQuestions[i], shuffledQuestions[j]] = [shuffledQuestions[j], shuffledQuestions[i]];
+            }
+
+            const pool = shuffledQuestions
+                .slice(0, Math.min(count, shuffledQuestions.length))
                 .map(q => {
-                    if (!shuffleOpts) return q;
-                    const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
-                    for (let i = indexed.length - 1; i > 0; i--) {
-                        const j = Math.floor(Math.random() * (i + 1));
-                        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+                    const indexed = q.opts.map((text, idx) => ({ text, origIdx: idx, isCorrect: idx === q.ans }));
+                    if (shuffleOpts) {
+                        for (let i = indexed.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+                        }
                     }
                     return {
                         ...q,
                         opts: indexed.map(item => item.text),
+                        origOptIndices: indexed.map(item => item.origIdx),
                         ans: indexed.findIndex(item => item.isCorrect)
                     };
                 });
@@ -2455,6 +2464,7 @@
                 status: 'running',
                 count: pool.length,
                 durationMin: mins,
+                shuffleOpts,
                 questions: pool,
                 answers: {},
                 currentIndex: 0,
@@ -2500,8 +2510,14 @@
             examState.questions.forEach(q => {
                 const u = examState.answers[q.id];
                 if (u !== undefined) {
-                    prog.answered[q.id] = u;
-                    if (u !== q.ans && !prog.wrongIds.includes(q.id)) prog.wrongIds.push(q.id);
+                    // Ánh xạ lại chỉ số đáp án gốc trước khi lưu vào tiến độ chung
+                    const origChoice = Array.isArray(q.origOptIndices) ? q.origOptIndices[u] : u;
+                    prog.answered[q.id] = origChoice;
+                    if (u !== q.ans) {
+                        if (!prog.wrongIds.includes(q.id)) prog.wrongIds.push(q.id);
+                    } else {
+                        prog.wrongIds = prog.wrongIds.filter(id => id !== q.id);
+                    }
                 }
             });
             saveProgress();
