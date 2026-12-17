@@ -384,8 +384,8 @@
                         </svg>
                     </span>
                     <div class="min-w-0">
-                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Hỗ trợ & Báo cáo sự cố</h3>
-                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tin nhắn được gửi trực tiếp tới Quản trị viên</p>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate" data-ui-vi="Hỗ trợ &amp; Báo cáo sự cố" data-ui-en="Support &amp; Report an Issue">Hỗ trợ & Báo cáo sự cố</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-ui-vi="Tin nhắn được gửi trực tiếp tới Quản trị viên" data-ui-en="Messages are sent directly to the administrator">Tin nhắn được gửi trực tiếp tới Quản trị viên</p>
                     </div>
                 </div>
                 <button type="button" onclick="window.closeSupportModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 shrink-0">
@@ -396,19 +396,19 @@
             <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
                 <!-- Lối tắt cho Admin nếu đang mở bằng tài khoản Admin -->
                 <div id="support-admin-shortcut" class="hidden p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 flex items-center justify-between gap-2 text-xs">
-                    <span class="text-amber-800 dark:text-amber-200 font-semibold">Bạn đang dùng tài khoản Admin.</span>
+                    <span class="text-amber-800 dark:text-amber-200 font-semibold" data-ui-vi="Bạn đang dùng tài khoản Admin." data-ui-en="You are using an admin account.">Bạn đang dùng tài khoản Admin.</span>
                     <button type="button" onclick="window.openAdminSupportInbox()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 transition-colors">
-                        Mở hộp thư hỗ trợ →
+                        <span data-ui-vi="Mở hộp thư hỗ trợ →" data-ui-en="Open support inbox →">Mở hộp thư hỗ trợ →</span>
                     </button>
                 </div>
 
                 <!-- Chuyển giữa Gửi yêu cầu mới & Lịch sử phản hồi -->
                 <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
                     <button type="button" id="support-tab-send" onclick="window.switchSupportModalTab('send')" class="py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all">
-                        ✉️ Gửi báo cáo / Hỗ trợ
+                        <span data-ui-vi="✉️ Gửi báo cáo / Hỗ trợ" data-ui-en="✉️ Send a report / Get support">✉️ Gửi báo cáo / Hỗ trợ</span>
                     </button>
                     <button type="button" id="support-tab-history" onclick="window.switchSupportModalTab('history')" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all inline-flex items-center justify-center gap-1.5">
-                        <span>💬 Phản hồi từ Admin</span>
+                        <span data-ui-vi="💬 Phản hồi từ Admin" data-ui-en="💬 Replies from Admin">💬 Phản hồi từ Admin</span>
                         <span id="support-history-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] leading-none">0</span>
                     </button>
                 </div>
@@ -416,35 +416,35 @@
                 <!-- Panel 1: Form gửi tin nhắn hỗ trợ -->
                 <div id="support-panel-send" class="space-y-3.5">
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Loại sự cố / Yêu cầu hỗ trợ</label>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5" data-ui-vi="Loại sự cố / Yêu cầu hỗ trợ" data-ui-en="Issue type / Support request">Loại sự cố / Yêu cầu hỗ trợ</label>
                         <select id="support-category-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500">
-                            <option value="Báo lỗi câu hỏi / đáp án">🐞 Báo lỗi câu hỏi / đáp án</option>
-                            <option value="Hỗ trợ tài khoản / Key">🔑 Hỗ trợ tài khoản / Mã Key / Mở khóa</option>
-                            <option value="Sự cố tải tài liệu">📚 Sự cố tải lên / tải xuống tài liệu</option>
-                            <option value="Lỗi hiển thị / Chức năng web">⚙️ Lỗi hiển thị / Chức năng trên web</option>
-                            <option value="Góp ý / Hỗ trợ khác">💬 Góp ý / Hỗ trợ trực tiếp khác</option>
+                            <option value="Báo lỗi câu hỏi / đáp án" data-ui-vi="🐞 Báo lỗi câu hỏi / đáp án" data-ui-en="🐞 Report a question / answer error">🐞 Báo lỗi câu hỏi / đáp án</option>
+                            <option value="Hỗ trợ tài khoản / Key" data-ui-vi="🔑 Hỗ trợ tài khoản / Mã Key / Mở khóa" data-ui-en="🔑 Account / key / unlock help">🔑 Hỗ trợ tài khoản / Mã Key / Mở khóa</option>
+                            <option value="Sự cố tải tài liệu" data-ui-vi="📚 Sự cố tải lên / tải xuống tài liệu" data-ui-en="📚 Document upload / download issue">📚 Sự cố tải lên / tải xuống tài liệu</option>
+                            <option value="Lỗi hiển thị / Chức năng web" data-ui-vi="⚙️ Lỗi hiển thị / Chức năng trên web" data-ui-en="⚙️ Website display / feature issue">⚙️ Lỗi hiển thị / Chức năng trên web</option>
+                            <option value="Góp ý / Hỗ trợ khác" data-ui-vi="💬 Góp ý / Hỗ trợ trực tiếp khác" data-ui-en="💬 Other feedback / support">💬 Góp ý / Hỗ trợ trực tiếp khác</option>
                         </select>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Tiêu đề ngắn</label>
-                        <input type="text" id="support-subject-input" maxlength="120" placeholder="VD: Câu 45 môn KTCT bị nhầm đáp án..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5" data-ui-vi="Tiêu đề ngắn" data-ui-en="Short title">Tiêu đề ngắn</label>
+                        <input type="text" id="support-subject-input" maxlength="120" placeholder="VD: Câu 45 môn KTCT bị nhầm đáp án..." data-ui-placeholder-vi="VD: Câu 45 môn KTCT bị nhầm đáp án..." data-ui-placeholder-en="Example: Question 45 has an incorrect answer..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Nội dung chi tiết <span class="text-rose-500">*</span></label>
-                        <textarea id="support-message-input" rows="4" maxlength="1500" placeholder="Mô tả rõ sự cố bạn gặp phải hoặc câu hỏi cần Admin hỗ trợ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"></textarea>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5"><span data-ui-vi="Nội dung chi tiết" data-ui-en="Details">Nội dung chi tiết</span> <span class="text-rose-500">*</span></label>
+                        <textarea id="support-message-input" rows="4" maxlength="1500" placeholder="Mô tả rõ sự cố bạn gặp phải hoặc câu hỏi cần Admin hỗ trợ..." data-ui-placeholder-vi="Mô tả rõ sự cố bạn gặp phải hoặc câu hỏi cần Admin hỗ trợ..." data-ui-placeholder-en="Describe the issue or question you need help with..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"></textarea>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">SĐT / Zalo liên hệ lại (tùy chọn)</label>
-                        <input type="text" id="support-contact-input" maxlength="60" placeholder="VD: 09xx.xxx.xxx (để Admin liên hệ nhanh nếu cần)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5" data-ui-vi="SĐT / Zalo liên hệ lại (tùy chọn)" data-ui-en="Phone / Zalo for follow-up (optional)">SĐT / Zalo liên hệ lại (tùy chọn)</label>
+                        <input type="text" id="support-contact-input" maxlength="60" placeholder="VD: 09xx.xxx.xxx (để Admin liên hệ nhanh nếu cần)" data-ui-placeholder-vi="VD: 09xx.xxx.xxx (để Admin liên hệ nhanh nếu cần)" data-ui-placeholder-en="Example: phone number for the admin to contact you" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                     </div>
 
                     <div id="support-context-note" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400"></div>
 
                     <button type="button" id="btn-submit-support" onclick="window.submitSupportTicket()" class="w-full py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-lg shadow-primary-600/25 transition-all">
-                        📨 Gửi yêu cầu tới Admin
+                        <span data-ui-vi="📨 Gửi yêu cầu tới Admin" data-ui-en="📨 Send request to Admin">📨 Gửi yêu cầu tới Admin</span>
                     </button>
                 </div>
 
@@ -462,7 +462,7 @@
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">🔑</span>
-                    <h3 class="text-lg font-bold text-slate-900 dark:text-white">Quản trị Key, Thanh toán & Mã giới thiệu</h3>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white" data-ui-vi="Quản trị Key, Thanh toán &amp; Mã giới thiệu" data-ui-en="Key, Payments &amp; Referrals Admin">Quản trị Key, Thanh toán & Mã giới thiệu</h3>
                 </div>
                 <button onclick="window.closeAdminModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -483,35 +483,35 @@
                 <!-- Thanh tab con trong Admin -->
                 <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                     <button onclick="window.switchAdminSubTab('orders')" id="admin-subtab-orders" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-primary-600 text-white transition-colors">
-                        🛒 Đơn mua Key <span id="admin-pending-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
+                        <span data-ui-vi="🛒 Đơn mua Key" data-ui-en="🛒 Key orders">🛒 Đơn mua Key</span> <span id="admin-pending-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
                     </button>
                     <button onclick="window.switchAdminSubTab('support')" id="admin-subtab-support" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
-                        💬 Hỗ trợ & Sự cố <span id="admin-support-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
+                        <span data-ui-vi="💬 Hỗ trợ &amp; Sự cố" data-ui-en="💬 Support &amp; Issues">💬 Hỗ trợ & Sự cố</span> <span id="admin-support-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
                     </button>
                     <button onclick="window.switchAdminSubTab('referrals')" id="admin-subtab-referrals" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
-                        🎁 Mã giới thiệu & Hoa hồng
+                        <span data-ui-vi="🎁 Mã giới thiệu &amp; Hoa hồng" data-ui-en="🎁 Referrals &amp; Commissions">🎁 Mã giới thiệu & Hoa hồng</span>
                     </button>
                     <button onclick="window.switchAdminSubTab('keys')" id="admin-subtab-keys" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
-                        🔑 Cấp & Quản lý Key
+                        <span data-ui-vi="🔑 Cấp &amp; Quản lý Key" data-ui-en="🔑 Issue &amp; Manage Keys">🔑 Cấp & Quản lý Key</span>
                     </button>
                     <button onclick="window.switchAdminSubTab('settings')" id="admin-subtab-settings" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
-                        🏦 Cài đặt Bank & Admin
+                        <span data-ui-vi="🏦 Cài đặt Bank &amp; Admin" data-ui-en="🏦 Bank &amp; Admin Settings">🏦 Cài đặt Bank & Admin</span>
                     </button>
                 </div>
 
                 <!-- TAB ADMIN 1: ĐƠN MUA KEY & DUYỆT CẤP KEY -->
                 <div id="admin-panel-orders" class="space-y-4">
                     <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 text-xs text-slate-600 dark:text-slate-300">
-                        Khi khách chọn <strong>Mua Key</strong> trên web và chuyển khoản, đơn sẽ hiện ở đây. Bạn đối chiếu biến động số dư ngân hàng rồi bấm <strong>"Duyệt & Cấp Key"</strong> — hệ thống tự sinh Key cho Gmail đó và <strong>tự động cộng hoa hồng</strong> cho người thụ hưởng mã giới thiệu!
+                        <span data-ui-vi="Khi khách chọn " data-ui-en="When a customer selects "></span><strong data-ui-vi="Mua Key" data-ui-en="Buy Key">Mua Key</strong><span data-ui-vi=" trên web và chuyển khoản, đơn sẽ hiện ở đây. Bạn đối chiếu biến động số dư ngân hàng rồi bấm " data-ui-en=" on the website and makes a bank transfer, the order appears here. Check the bank balance, then click "></span><strong data-ui-vi="&quot;Duyệt &amp; Cấp Key&quot;" data-ui-en="&quot;Approve &amp; Issue Key&quot;">"Duyệt & Cấp Key"</strong><span data-ui-vi=" — hệ thống tự sinh Key cho Gmail đó và " data-ui-en=" — the system generates a key for that Gmail and "></span><strong data-ui-vi="tự động cộng hoa hồng" data-ui-en="automatically adds the commission">tự động cộng hoa hồng</strong><span data-ui-vi=" cho người thụ hưởng mã giới thiệu!" data-ui-en=" to the referral code owner!"> cho người thụ hưởng mã giới thiệu!</span>
                     </div>
                     <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
                         <table class="w-full text-left text-xs sm:text-sm">
                             <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-[11px]">
                                 <tr>
-                                    <th class="py-3 px-4">Khách hàng (Gmail)</th>
-                                    <th class="py-3 px-4">Số tiền & Mã GT</th>
-                                    <th class="py-3 px-4">Trạng thái</th>
-                                    <th class="py-3 px-4 text-right">Thao tác</th>
+                                    <th class="py-3 px-4" data-ui-vi="Khách hàng (Gmail)" data-ui-en="Customer (Gmail)">Khách hàng (Gmail)</th>
+                                    <th class="py-3 px-4" data-ui-vi="Số tiền &amp; Mã GT" data-ui-en="Amount &amp; Referral Code">Số tiền & Mã GT</th>
+                                    <th class="py-3 px-4" data-ui-vi="Trạng thái" data-ui-en="Status">Trạng thái</th>
+                                    <th class="py-3 px-4 text-right" data-ui-vi="Thao tác" data-ui-en="Actions">Thao tác</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -602,12 +602,12 @@
                     <!-- Cấu hình Tài khoản Ngân hàng nhận tiền VietQR -->
                     <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-3">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400">Cài đặt Tài khoản Ngân hàng nhận tiền (Tự tạo mã VietQR)</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Khi khách bấm "Mua Key", web sẽ tự tạo mã QR chuyển khoản đúng 60.000đ (hoặc 50.000đ nếu có mã GT) vào tài khoản này.</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400" data-ui-vi="Cài đặt Tài khoản Ngân hàng nhận tiền (Tự tạo mã VietQR)" data-ui-en="Payout bank account (automatic VietQR)">Cài đặt Tài khoản Ngân hàng nhận tiền (Tự tạo mã VietQR)</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-ui-vi="Khi khách bấm Mua Key, web sẽ tự tạo mã QR chuyển khoản đúng 60.000đ (hoặc 50.000đ nếu có mã GT) vào tài khoản này." data-ui-en="When a customer buys a key, the website creates a QR payment for VND 60,000 (or VND 50,000 with a referral code) to this account.">Khi khách bấm &quot;Mua Key&quot;, web sẽ tự tạo mã QR chuyển khoản đúng 60.000đ (hoặc 50.000đ nếu có mã GT) vào tài khoản này.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <select id="bank-bin-select" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <option value="MB">MB Bank (Quân Đội)</option>
+                                <option value="MB" data-ui-vi="MB Bank (Quân Đội)" data-ui-en="MB Bank (Military Bank)">MB Bank (Quân Đội)</option>
                                 <option value="VCB">Vietcombank</option>
                                 <option value="TCB">Techcombank</option>
                                 <option value="BIDV">BIDV</option>
@@ -622,12 +622,12 @@
                                 <option value="SHB">SHB</option>
                                 <option value="VBA">Agribank</option>
                             </select>
-                            <input type="text" id="bank-account-no" placeholder="Số tài khoản nhận tiền..." class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <input type="text" id="bank-account-name" placeholder="Tên chủ TK (IN HOA KHÔNG DẤU)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="bank-account-no" placeholder="Số tài khoản nhận tiền..." data-ui-placeholder-vi="Số tài khoản nhận tiền..." data-ui-placeholder-en="Receiving account number..." class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="text" id="bank-account-name" placeholder="Tên chủ TK (IN HOA KHÔNG DẤU)" data-ui-placeholder-vi="Tên chủ TK (IN HOA KHÔNG DẤU)" data-ui-placeholder-en="Account holder name (UPPERCASE, NO ACCENTS)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="flex justify-end">
                             <button onclick="window.saveBankConfig()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm transition-colors">
-                                Lưu thông tin ngân hàng
+                                <span data-ui-vi="Lưu thông tin ngân hàng" data-ui-en="Save bank details">Lưu thông tin ngân hàng</span>
                             </button>
                         </div>
                     </div>
@@ -635,20 +635,20 @@
                     <!-- Cấu hình Tự động Check Ngân hàng (SePay / Casso) -->
                     <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-3">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Tự động Check Ngân hàng & Hiện Key lên màn hình</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Dán <strong>Link Google Apps Script</strong> (khuyên dùng để không bị chặn CORS) hoặc API Token SePay.</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400" data-ui-vi="Tự động Check Ngân hàng &amp; Hiện Key lên màn hình" data-ui-en="Automatic bank verification &amp; key display">Tự động Check Ngân hàng & Hiện Key lên màn hình</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5"><span data-ui-vi="Dán " data-ui-en="Paste a ">Dán </span><strong data-ui-vi="Link Google Apps Script" data-ui-en="Google Apps Script link">Link Google Apps Script</strong><span data-ui-vi=" (khuyên dùng để không bị chặn CORS) hoặc API Token SePay." data-ui-en=" (recommended to avoid CORS issues) or a SePay API token."> (khuyên dùng để không bị chặn CORS) hoặc API Token SePay.</span></p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <select id="auto-bank-provider" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                <option value="gas">Link Google Apps Script (Không bao giờ lỗi CORS)</option>
-                                <option value="sepay">Gọi trực tiếp SePay.vn</option>
-                                <option value="casso">Gọi trực tiếp Casso.vn</option>
+                                <option value="gas" data-ui-vi="Link Google Apps Script (Không bao giờ lỗi CORS)" data-ui-en="Google Apps Script link (avoids CORS errors)">Link Google Apps Script (Không bao giờ lỗi CORS)</option>
+                                <option value="sepay" data-ui-vi="Gọi trực tiếp SePay.vn" data-ui-en="Connect directly to SePay.vn">Gọi trực tiếp SePay.vn</option>
+                                <option value="casso" data-ui-vi="Gọi trực tiếp Casso.vn" data-ui-en="Connect directly to Casso.vn">Gọi trực tiếp Casso.vn</option>
                             </select>
-                            <input type="text" id="auto-bank-token" placeholder="Dán link https://script.google.com/macros/s/.../exec" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <input type="text" id="auto-bank-token" placeholder="Dán link https://script.google.com/macros/s/.../exec" data-ui-placeholder-vi="Dán link https://script.google.com/macros/s/.../exec" data-ui-placeholder-en="Paste your https://script.google.com/macros/s/.../exec link" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
                         </div>
                         <div class="flex justify-end">
                             <button onclick="window.saveAutoPaymentConfig()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors">
-                                Lưu cấu hình Check Ngân hàng
+                                <span data-ui-vi="Lưu cấu hình Check Ngân hàng" data-ui-en="Save bank verification settings">Lưu cấu hình Check Ngân hàng</span>
                             </button>
                         </div>
                     </div>
@@ -657,17 +657,17 @@
                     <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-3">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Tài khoản Gmail Admin (Tự động mở khóa & Toàn quyền)</p>
-                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Đăng nhập bằng Gmail Admin sẽ vào thẳng web không cần Key và tự mở sẵn nút Quản trị Key.</p>
+                                <p class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400" data-ui-vi="Tài khoản Gmail Admin (Tự động mở khóa &amp; Toàn quyền)" data-ui-en="Admin Gmail accounts (automatic access &amp; full privileges)">Tài khoản Gmail Admin (Tự động mở khóa & Toàn quyền)</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-ui-vi="Đăng nhập bằng Gmail Admin sẽ vào thẳng web không cần Key và tự mở sẵn nút Quản trị Key." data-ui-en="Admin Gmail accounts can access the website without a key and open the admin panel.">Đăng nhập bằng Gmail Admin sẽ vào thẳng web không cần Key và tự mở sẵn nút Quản trị Key.</p>
                             </div>
                             <button id="btn-bind-current-admin" onclick="window.setCurrentUserAsAdmin()" class="hidden px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors shrink-0">
-                                + Gán Gmail đang đăng nhập làm Admin
+                                <span data-ui-vi="+ Gán Gmail đang đăng nhập làm Admin" data-ui-en="+ Make current Gmail an Admin">+ Gán Gmail đang đăng nhập làm Admin</span>
                             </button>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="email" id="admin-new-email-input" onkeydown="if(event.key==='Enter') window.addAdminEmail()" placeholder="Nhập Gmail muốn đặt làm Admin..." class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <input type="email" id="admin-new-email-input" onkeydown="if(event.key==='Enter') window.addAdminEmail()" placeholder="Nhập Gmail muốn đặt làm Admin..." data-ui-placeholder-vi="Nhập Gmail muốn đặt làm Admin..." data-ui-placeholder-en="Enter the Gmail address to add as an admin..." class="flex-1 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
                             <button onclick="window.addAdminEmail()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition-colors shrink-0">
-                                Lưu Gmail Admin
+                                <span data-ui-vi="Lưu Gmail Admin" data-ui-en="Save admin Gmail">Lưu Gmail Admin</span>
                             </button>
                         </div>
                         <div id="admin-emails-list" class="flex flex-wrap gap-2 pt-1"></div>
@@ -675,39 +675,39 @@
 
                     <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-3">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Mật khẩu chung cho tất cả Admin</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Mật khẩu mới được lưu đồng bộ qua Firebase và áp dụng cho các tài khoản Admin hiện có cũng như được thêm sau này.</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300" data-ui-vi="Mật khẩu chung cho tất cả Admin" data-ui-en="Shared password for all admins">Mật khẩu chung cho tất cả Admin</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1" data-ui-vi="Mật khẩu mới được lưu đồng bộ qua Firebase và áp dụng cho các tài khoản Admin hiện có cũng như được thêm sau này." data-ui-en="The new password syncs through Firebase and applies to current and future admin accounts.">Mật khẩu mới được lưu đồng bộ qua Firebase và áp dụng cho các tài khoản Admin hiện có cũng như được thêm sau này.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                            <input type="password" id="admin-current-password" autocomplete="current-password" placeholder="Mật khẩu hiện tại" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <input type="password" id="admin-new-password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <input type="password" id="admin-confirm-password" autocomplete="new-password" onkeydown="if(event.key==='Enter') window.changeSharedAdminPassword()" placeholder="Nhập lại mật khẩu mới" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="password" id="admin-current-password" autocomplete="current-password" placeholder="Mật khẩu hiện tại" data-ui-placeholder-vi="Mật khẩu hiện tại" data-ui-placeholder-en="Current password" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="password" id="admin-new-password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" data-ui-placeholder-vi="Mật khẩu mới (ít nhất 8 ký tự)" data-ui-placeholder-en="New password (at least 8 characters)" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="password" id="admin-confirm-password" autocomplete="new-password" onkeydown="if(event.key==='Enter') window.changeSharedAdminPassword()" placeholder="Nhập lại mật khẩu mới" data-ui-placeholder-vi="Nhập lại mật khẩu mới" data-ui-placeholder-en="Confirm new password" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         </div>
                         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                            <span id="admin-password-sync-status" class="text-[11px] text-slate-500 dark:text-slate-400">Đổi mật khẩu cần kết nối Firebase để đồng bộ cho các Admin.</span>
-                            <button type="button" onclick="window.changeSharedAdminPassword()" class="w-full sm:w-auto min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors">Lưu mật khẩu chung</button>
+                            <span id="admin-password-sync-status" class="text-[11px] text-slate-500 dark:text-slate-400" data-ui-vi="Đổi mật khẩu cần kết nối Firebase để đồng bộ cho các Admin." data-ui-en="Firebase connection is required to sync the password for all admins.">Đổi mật khẩu cần kết nối Firebase để đồng bộ cho các Admin.</span>
+                            <button type="button" onclick="window.changeSharedAdminPassword()" class="w-full sm:w-auto min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors" data-ui-vi="Lưu mật khẩu chung" data-ui-en="Save shared password">Lưu mật khẩu chung</button>
                         </div>
                     </div>
 
                     <!-- Cấu hình Firebase Firestore Đồng bộ Đám mây & Sao lưu JSON -->
                     <div class="p-4 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 space-y-3">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">Đồng bộ Dữ liệu Admin Đám mây (Firebase) & Sao lưu</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Dán đoạn <code>firebaseConfig = { ... }</code> từ Firebase Console để đồng bộ toàn bộ Key, Đơn hàng & Mã giới thiệu trên mọi tên miền (GitHub, Netlify, Cloudflare) và mọi thiết bị.</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400" data-ui-vi="Đồng bộ Dữ liệu Admin Đám mây (Firebase) &amp; Sao lưu" data-ui-en="Cloud admin data sync (Firebase) &amp; backup">Đồng bộ Dữ liệu Admin Đám mây (Firebase) & Sao lưu</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5"><span data-ui-vi="Dán đoạn " data-ui-en="Paste ">Dán đoạn </span><code>firebaseConfig = { ... }</code><span data-ui-vi=" từ Firebase Console để đồng bộ toàn bộ Key, Đơn hàng &amp; Mã giới thiệu trên mọi tên miền (GitHub, Netlify, Cloudflare) và mọi thiết bị." data-ui-en=" from Firebase Console to sync all keys, orders, and referral codes across all domains (GitHub, Netlify, Cloudflare) and devices."> từ Firebase Console để đồng bộ toàn bộ Key, Đơn hàng &amp; Mã giới thiệu trên mọi tên miền (GitHub, Netlify, Cloudflare) và mọi thiết bị.</span></p>
                         </div>
-                        <textarea id="firebase-config-textarea" rows="3" placeholder='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                        <textarea id="firebase-config-textarea" rows="3" placeholder='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-vi='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-en='Paste your Firebase config here, for example: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap gap-2">
                                 <button onclick="window.exportAdminBackupJson()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
-                                    ⬇️ Tải file sao lưu (.json)
+                                    <span data-ui-vi="⬇️ Tải file sao lưu (.json)" data-ui-en="⬇️ Download backup (.json)">⬇️ Tải file sao lưu (.json)</span>
                                 </button>
                                 <label class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition-colors cursor-pointer">
-                                    ⬆️ Khôi phục từ file (.json)
+                                    <span data-ui-vi="⬆️ Khôi phục từ file (.json)" data-ui-en="⬆️ Restore from file (.json)">⬆️ Khôi phục từ file (.json)</span>
                                     <input type="file" accept=".json" onchange="window.importAdminBackupJson(event)" class="hidden">
                                 </label>
                             </div>
                             <button onclick="window.saveFirebaseConfigFromAdmin()" class="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm transition-colors">
-                                Lưu & Đồng bộ Firebase
+                                <span data-ui-vi="Lưu &amp; Đồng bộ Firebase" data-ui-en="Save &amp; sync Firebase">Lưu & Đồng bộ Firebase</span>
                             </button>
                         </div>
                     </div>
@@ -742,7 +742,7 @@
                         <svg id="subject-menu-icon-close" class="w-4 h-4 shrink-0 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
-                        <span>MÔN HỌC</span>
+                        <span data-ui-vi="MÔN HỌC" data-ui-en="SUBJECTS">MÔN HỌC</span>
                     </button>
 
                     <!-- Bảng menu danh sách môn học thả xuống -->
@@ -758,38 +758,60 @@
 
                 <!-- Nút Kho Tài liệu gọn gàng trên Header -->
                 <button onclick="switchTab('docs')" data-tab="docs" class="nav-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap transition-all shrink-0">
-                    <span>📚 Tài liệu</span>
+                    <span>📚 <span data-ui-vi="Tài liệu" data-ui-en="Documents">Tài liệu</span></span>
                 </button>
 
-                <!-- Cụm Tài khoản, Admin & Đổi giao diện Sáng/Tối -->
+                <!-- Tài khoản, cài đặt và quản trị -->
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <!-- Thông tin tài khoản đã kích hoạt -->
-                    <div id="header-user-pill" class="hidden items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 sm:pr-3 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-                        <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center shrink-0">G</span>
-                        <span id="header-user-email" class="hidden sm:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[110px] lg:max-w-[130px] truncate"></span>
-                        <span id="header-admin-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase">Admin</span>
-                        <button onclick="window.logoutGoogleGate()" class="text-[11px] font-semibold text-rose-500 hover:underline whitespace-nowrap" title="Đăng xuất">Thoát</button>
+                    <div class="relative shrink-0">
+                        <button type="button" id="header-user-pill" onclick="window.toggleAccountSettings()" aria-expanded="false" aria-controls="account-settings-menu" aria-label="Mở cài đặt tài khoản" title="Cài đặt tài khoản" class="hidden items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 py-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-primary-400 dark:hover:border-primary-500 transition-colors">
+                            <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center shrink-0">G</span>
+                            <span id="header-user-email" class="hidden sm:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[110px] lg:max-w-[130px] truncate"></span>
+                            <span id="header-admin-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase">Admin</span>
+                            <span class="text-sm leading-none text-slate-500 shrink-0" aria-hidden="true">⚙</span>
+                        </button>
+
+                        <div id="account-settings-menu" class="hidden absolute right-0 top-full mt-2 z-50 w-72 max-w-[92vw] max-h-[80dvh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-2.5">
+                            <div class="px-3 py-2.5 border-b border-slate-100 dark:border-slate-800">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" data-ui-vi="Tài khoản" data-ui-en="Account">Tài khoản</p>
+                                <p id="account-settings-email" class="mt-1 text-sm font-semibold text-slate-800 dark:text-slate-100 truncate"></p>
+                            </div>
+
+                            <div class="px-2 py-3 border-b border-slate-100 dark:border-slate-800">
+                                <p class="px-1 mb-2 text-xs font-bold text-slate-600 dark:text-slate-300" data-ui-vi="Ngôn ngữ giao diện" data-ui-en="Interface language">Ngôn ngữ giao diện</p>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button type="button" id="ui-language-vi" onclick="window.setInterfaceLanguage('vi')" aria-pressed="true" class="min-h-11 rounded-xl border border-primary-300 bg-primary-50 dark:bg-primary-950/50 dark:border-primary-700 text-xs font-bold text-primary-700 dark:text-primary-300 transition-colors">🇻🇳 Tiếng Việt</button>
+                                    <button type="button" id="ui-language-en" onclick="window.setInterfaceLanguage('en')" aria-pressed="false" class="min-h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300 transition-colors">🇺🇸 English</button>
+                                </div>
+                                <p class="px-1 mt-2 text-[10px] leading-relaxed text-slate-400 dark:text-slate-500" data-ui-vi="Chỉ đổi nhãn giao diện; câu hỏi và đáp án vẫn giữ nguyên tiếng Việt." data-ui-en="Only interface labels change; quiz questions and answers stay in Vietnamese.">Chỉ đổi nhãn giao diện; câu hỏi và đáp án vẫn giữ nguyên tiếng Việt.</p>
+                            </div>
+
+                            <div class="py-2 border-b border-slate-100 dark:border-slate-800">
+                                <button type="button" onclick="toggleTheme()" class="w-full min-h-11 px-3 rounded-xl flex items-center gap-3 text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                    <span class="text-base" aria-hidden="true">🌗</span><span data-ui-vi="Đổi giao diện sáng / tối" data-ui-en="Switch light / dark theme">Đổi giao diện sáng / tối</span>
+                                </button>
+                                <button type="button" onclick="window.refreshAppPage()" class="w-full min-h-11 px-3 rounded-xl flex items-center gap-3 text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                    <span class="text-base" aria-hidden="true">🔄</span><span data-ui-vi="Làm mới trang" data-ui-en="Refresh page">Làm mới trang</span>
+                                </button>
+                                <button type="button" onclick="window.closeAccountSettings(); window.openSupportModal()" class="w-full min-h-11 px-3 rounded-xl flex items-center gap-3 text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                    <span class="text-base" aria-hidden="true">🛟</span><span data-ui-vi="Hỗ trợ & báo cáo sự cố" data-ui-en="Support & report an issue">Hỗ trợ & báo cáo sự cố</span>
+                                </button>
+                                <button type="button" onclick="window.closeAccountSettings(); window.openWelcomeScreen()" class="w-full min-h-11 px-3 rounded-xl flex items-center gap-3 text-left text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                                    <span class="text-base" aria-hidden="true">👋</span><span data-ui-vi="Mở màn hình chào mừng" data-ui-en="Open welcome screen">Mở màn hình chào mừng</span>
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="window.closeAccountSettings(); window.logoutGoogleGate()" class="w-full min-h-11 mt-2 px-3 rounded-xl flex items-center gap-3 text-left text-sm font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors">
+                                <span class="text-base" aria-hidden="true">↪</span><span data-ui-vi="Đăng xuất" data-ui-en="Sign out">Đăng xuất</span>
+                            </button>
+                        </div>
                     </div>
+
                     <!-- Nút Quản trị Key chỉ hiển thị cho tài khoản Admin -->
                     <button id="btn-header-admin" onclick="window.openAdminModal()" class="hidden relative items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-xs font-bold whitespace-nowrap transition-colors" title="Quản trị Mã Key & Hỗ trợ (Admin)">
                         <span>🔑</span>
                         <span class="hidden sm:inline">Admin</span>
                         <span id="header-admin-unread-badge" class="hidden -top-1 -right-1 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-[18px] text-center shadow">0</span>
-                    </button>
-                    <!-- Nút mở lại Trang chào mừng -->
-                    <button type="button" onclick="window.openWelcomeScreen()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap transition-colors" title="Xem màn hình chào mừng">
-                        <span>👋</span>
-                        <span class="hidden md:inline">Chào mừng</span>
-                    </button>
-                    <button onclick="toggleTheme()" id="theme-toggle" class="p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0" title="Chuyển chế độ Sáng/Tối">
-                        <!-- Icon Mặt trời (hiện ở dark mode) -->
-                        <svg id="icon-sun" class="w-4 h-4 sm:w-5 sm:h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
-                        </svg>
-                        <!-- Icon Mặt trăng (hiện ở light mode) -->
-                        <svg id="icon-moon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-                        </svg>
                     </button>
                 </div>
             </div>
@@ -801,28 +823,28 @@
         <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
             <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-                <span>Tổng quan</span>
+                <span data-ui-vi="Tổng quan" data-ui-en="Overview">Tổng quan</span>
             </button>
             <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                <span>Ôn luyện</span>
+                <span data-ui-vi="Ôn luyện" data-ui-en="Practice">Ôn luyện</span>
             </button>
             <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Thi thử</span>
+                <span data-ui-vi="Thi thử" data-ui-en="Mock exam">Thi thử</span>
             </button>
             <button onclick="switchTab('review')" data-tab="review" class="nav-btn-mobile relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <span id="nav-wrong-badge-mobile" class="hidden absolute top-1 right-1.5 min-w-[16px] h-4 px-1 text-[10px] font-extrabold leading-4 text-center rounded-full bg-rose-500 text-white">0</span>
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-                <span>Câu sai</span>
+                <span data-ui-vi="Câu sai" data-ui-en="Mistakes">Câu sai</span>
             </button>
             <button onclick="switchTab('search')" data-tab="search" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <span>Tra cứu</span>
+                <span data-ui-vi="Tra cứu" data-ui-en="Search">Tra cứu</span>
             </button>
             <button onclick="switchTab('docs')" data-tab="docs" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                <span>Tài liệu</span>
+                <span data-ui-vi="Tài liệu" data-ui-en="Documents">Tài liệu</span>
             </button>
         </div>
     </nav>
@@ -831,14 +853,14 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3.5 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4">
         <!-- Thanh điều hướng của môn học (hiện ngay phía trên ô màu tím khi đã chọn môn) -->
         <div id="subject-subnav-bar" class="flex items-center gap-1.5 p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm overflow-x-auto no-scrollbar">
-            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">Tổng quan</button>
-            <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">Ôn luyện</button>
-            <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">Thi thử</button>
+            <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all"><span data-ui-vi="Tổng quan" data-ui-en="Overview">Tổng quan</span></button>
+            <button onclick="switchTab('practice')" data-tab="practice" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all"><span data-ui-vi="Ôn luyện" data-ui-en="Practice">Ôn luyện</span></button>
+            <button onclick="switchTab('exam')" data-tab="exam" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all"><span data-ui-vi="Thi thử" data-ui-en="Mock exam">Thi thử</span></button>
             <button onclick="switchTab('review')" data-tab="review" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5">
-                <span>Ôn câu sai</span>
+                <span data-ui-vi="Ôn câu sai" data-ui-en="Review mistakes">Ôn câu sai</span>
                 <span id="nav-wrong-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold leading-none rounded-full bg-rose-500 text-white">0</span>
             </button>
-            <button onclick="switchTab('search')" data-tab="search" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all">Tra cứu</button>
+            <button onclick="switchTab('search')" data-tab="search" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all"><span data-ui-vi="Tra cứu" data-ui-en="Search">Tra cứu</span></button>
         </div>
 
         <div id="app-content">
@@ -848,7 +870,7 @@
 
     <!-- Chân trang -->
     <footer class="border-t border-slate-200 dark:border-slate-800 py-5 text-center text-xs text-slate-500 dark:text-slate-400">
-        <p id="footer-subject-text">Hệ thống ôn luyện trắc nghiệm đa môn • Tự động lưu tiến độ từng môn trên trình duyệt</p>
+        <p id="footer-subject-text" data-ui-vi="Hệ thống ôn luyện trắc nghiệm đa môn • Tự động lưu tiến độ từng môn trên trình duyệt" data-ui-en="Multi-subject quiz practice • Automatically saves each subject’s progress in your browser">Hệ thống ôn luyện trắc nghiệm đa môn • Tự động lưu tiến độ từng môn trên trình duyệt</p>
     </footer>
 
     <!-- Modal xác nhận tùy chỉnh (thay thế alert/confirm) -->
@@ -881,7 +903,7 @@
         <!-- Bong bóng chữ nổi nhỏ xinh (có nút x đóng gọn) -->
         <div id="floating-support-bubble" class="relative flex items-center">
             <button type="button" onclick="window.openSupportModal()" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white text-xs font-extrabold shadow-lg shadow-rose-500/30 whitespace-nowrap active:scale-95 transition-all">
-                Báo cáo sự cố?
+                <span data-ui-vi="Báo cáo sự cố?" data-ui-en="Report an issue?">Báo cáo sự cố?</span>
             </button>
             <button type="button" onclick="window.dismissFloatingSupportBubble(event)" class="absolute -top-2 -right-1.5 w-5 h-5 rounded-full bg-slate-600/90 hover:bg-slate-800 text-white flex items-center justify-center shadow-md transition-colors" title="Ẩn bong bóng chữ">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
@@ -2410,6 +2432,75 @@
             localStorage.setItem('mln_theme', isDark ? 'dark' : 'light');
         };
 
+        function applyInterfaceTranslations(language) {
+            const lang = language === 'en' ? 'en' : 'vi';
+            document.querySelectorAll('[data-ui-vi][data-ui-en]').forEach(el => {
+                el.textContent = el.getAttribute(lang === 'en' ? 'data-ui-en' : 'data-ui-vi');
+            });
+            document.querySelectorAll('[data-ui-placeholder-vi][data-ui-placeholder-en]').forEach(el => {
+                el.placeholder = el.getAttribute(lang === 'en' ? 'data-ui-placeholder-en' : 'data-ui-placeholder-vi');
+            });
+        }
+
+        window.setInterfaceLanguage = function (language, announce = true) {
+            const lang = language === 'en' ? 'en' : 'vi';
+            localStorage.setItem('mln_ui_language', lang);
+            document.documentElement.lang = lang;
+            applyInterfaceTranslations(lang);
+            const viBtn = document.getElementById('ui-language-vi');
+            const enBtn = document.getElementById('ui-language-en');
+            [[viBtn, lang === 'vi'], [enBtn, lang === 'en']].forEach(([btn, selected]) => {
+                if (!btn) return;
+                btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+                btn.classList.toggle('border-primary-300', selected);
+                btn.classList.toggle('bg-primary-50', selected);
+                btn.classList.toggle('dark:bg-primary-950/50', selected);
+                btn.classList.toggle('dark:border-primary-700', selected);
+                btn.classList.toggle('text-primary-700', selected);
+                btn.classList.toggle('dark:text-primary-300', selected);
+                btn.classList.toggle('border-slate-200', !selected);
+                btn.classList.toggle('dark:border-slate-700', !selected);
+                btn.classList.toggle('bg-slate-50', !selected);
+                btn.classList.toggle('dark:bg-slate-800', !selected);
+                btn.classList.toggle('text-slate-600', !selected);
+                btn.classList.toggle('dark:text-slate-300', !selected);
+            });
+            if (announce && typeof showToast === 'function') {
+                showToast(lang === 'en' ? 'Interface language: English. Quiz content remains in Vietnamese.' : 'Đã chuyển ngôn ngữ giao diện sang Tiếng Việt.', 'info');
+            }
+        };
+
+        window.toggleAccountSettings = function (forceOpen) {
+            const menu = document.getElementById('account-settings-menu');
+            const button = document.getElementById('header-user-pill');
+            if (!menu || !button) return;
+            const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !shouldOpen);
+            button.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+        };
+
+        window.closeAccountSettings = function () {
+            window.toggleAccountSettings(false);
+        };
+
+        window.refreshAppPage = function () {
+            window.location.reload();
+        };
+
+        function initInterfaceLanguage() {
+            const saved = localStorage.getItem('mln_ui_language') || 'vi';
+            window.setInterfaceLanguage(saved, false);
+        }
+
+        document.addEventListener('click', event => {
+            const menu = document.getElementById('account-settings-menu');
+            const pill = document.getElementById('header-user-pill');
+            if (menu && pill && !menu.contains(event.target) && !pill.contains(event.target)) window.closeAccountSettings();
+        });
+        document.addEventListener('keydown', event => {
+            if (event.key === 'Escape') window.closeAccountSettings();
+        });
+
         window.openWelcomeScreen = function () {
             const el = document.getElementById('welcome-screen');
             if (el) el.classList.remove('hidden');
@@ -2563,6 +2654,7 @@
             else if (currentTab === 'review') renderReview(container);
             else if (currentTab === 'search') renderSearch(container);
             else if (currentTab === 'docs') renderDocsHub(container);
+            applyInterfaceTranslations(localStorage.getItem('mln_ui_language') || 'vi');
         }
 
         function renderDashboard(container) {
@@ -2610,18 +2702,18 @@
                     <div class="p-6 sm:p-8 rounded-3xl bg-gradient-to-br from-primary-600 via-indigo-600 to-violet-700 text-white shadow-xl">
                         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                             <div class="space-y-2 max-w-2xl">
-                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-sm">
+                                <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-white/15 backdrop-blur-sm" data-ui-vi="Tổng kho: ${total} câu (${mainTotal} đề cương + ${supTotal} bổ sung)" data-ui-en="Question bank: ${total} questions (${mainTotal} syllabus + ${supTotal} supplemental)">
                                     Tổng kho: ${total} câu (${mainTotal} đề cương + ${supTotal} bổ sung)
                                 </span>
                                 <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">${escapeHtml(subj.fullName)}</h2>
-                                <p class="text-xs sm:text-sm text-indigo-100">Hệ thống tự động lưu tiến độ học tập, thống kê câu sai và tạo đề thi thử ngẫu nhiên sát đề thi thật.</p>
+                                <p class="text-xs sm:text-sm text-indigo-100" data-ui-vi="Hệ thống tự động lưu tiến độ học tập, thống kê câu sai và tạo đề thi thử ngẫu nhiên sát đề thi thật." data-ui-en="Automatically saves your study progress, tracks incorrect answers, and creates randomized mock exams similar to the real exam.">Hệ thống tự động lưu tiến độ học tập, thống kê câu sai và tạo đề thi thử ngẫu nhiên sát đề thi thật.</p>
                             </div>
                             <div class="flex flex-wrap gap-2.5 shrink-0">
                                 <button onclick="switchTab('practice')" class="px-5 py-3 rounded-2xl bg-white text-primary-700 hover:bg-indigo-50 font-extrabold text-xs sm:text-sm shadow-lg transition-all">
-                                    📖 Bắt đầu ôn luyện
+                                    📖 <span data-ui-vi="Bắt đầu ôn luyện" data-ui-en="Start practicing">Bắt đầu ôn luyện</span>
                                 </button>
                                 <button onclick="switchTab('exam')" class="px-5 py-3 rounded-2xl bg-indigo-900/50 hover:bg-indigo-900/70 text-white border border-white/25 font-bold text-xs sm:text-sm transition-all">
-                                    ⏱️ Thi thử tính giờ
+                                    ⏱️ <span data-ui-vi="Thi thử tính giờ" data-ui-en="Timed mock exam">Thi thử tính giờ</span>
                                 </button>
                             </div>
                         </div>
@@ -3195,6 +3287,7 @@
 
         // Khởi tạo dữ liệu ngay khi load script
         initTheme();
+        initInterfaceLanguage();
         loadProgress();
         updateHeaderInfo();
         renderSubjectDropdownItems();
@@ -3555,10 +3648,12 @@
             const pill = document.getElementById('header-user-pill');
             const avatar = document.getElementById('header-user-avatar');
             const emailEl = document.getElementById('header-user-email');
+            const settingsEmailEl = document.getElementById('account-settings-email');
             const adminBadge = document.getElementById('header-admin-badge');
             const adminBtn = document.getElementById('btn-header-admin');
 
             if (!currentUserEmail) {
+                window.closeAccountSettings();
                 if (pill) { pill.classList.add('hidden'); pill.classList.remove('flex'); }
                 if (adminBtn) { adminBtn.classList.add('hidden'); adminBtn.classList.remove('inline-flex'); }
                 return;
@@ -3566,6 +3661,7 @@
             if (pill) { pill.classList.remove('hidden'); pill.classList.add('flex'); }
             if (avatar) avatar.textContent = currentUserEmail.charAt(0).toUpperCase();
             if (emailEl) emailEl.textContent = currentUserEmail;
+            if (settingsEmailEl) settingsEmailEl.textContent = currentUserEmail;
 
             const adminFlag = isAdminEmail(currentUserEmail) || isAdminAuthenticated;
             if (adminBadge) adminBadge.classList.toggle('hidden', !adminFlag);
@@ -3901,6 +3997,7 @@
                 clearInterval(paymentPollTimer);
                 paymentPollTimer = null;
             }
+            window.closeAccountSettings();
             stopSessionGuards();
             if (supportTicketsUnsubscribe) {
                 try { supportTicketsUnsubscribe(); } catch (e) {}
@@ -4647,14 +4744,14 @@
             }
             if (ordersTbody) {
                 ordersTbody.innerHTML = ordersArr.length === 0
-                    ? '<tr><td colspan="4" class="py-8 text-center text-slate-400">Chưa có đơn hàng nào.</td></tr>'
+                    ? '<tr><td colspan="4" class="py-8 text-center text-slate-400"><span data-ui-vi="Chưa có đơn hàng nào." data-ui-en="No orders yet.">Chưa có đơn hàng nào.</span></td></tr>'
                     : ordersArr.map(o => `
                         <tr>
                             <td class="py-3 px-4 font-semibold">${escapeHtml(o.email)}</td>
                             <td class="py-3 px-4">${Number(o.amount || 0).toLocaleString('vi-VN')}đ ${o.referralCode ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-[10px] font-bold">${escapeHtml(o.referralCode)}</span>` : ''}</td>
-                            <td class="py-3 px-4">${o.status === 'approved' ? '<span class="text-emerald-600 font-bold">Đã duyệt</span>' : '<span class="text-amber-600 font-bold">Chờ duyệt</span>'}</td>
+                            <td class="py-3 px-4">${o.status === 'approved' ? '<span class="text-emerald-600 font-bold" data-ui-vi="Đã duyệt" data-ui-en="Approved">Đã duyệt</span>' : '<span class="text-amber-600 font-bold" data-ui-vi="Chờ duyệt" data-ui-en="Pending approval">Chờ duyệt</span>'}</td>
                             <td class="py-3 px-4 text-right">
-                                ${o.status === 'pending' ? `<button onclick="window.approvePurchaseOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">Duyệt & Cấp Key</button>` : '—'}
+                                ${o.status === 'pending' ? `<button onclick="window.approvePurchaseOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold" data-ui-vi="Duyệt &amp; Cấp Key" data-ui-en="Approve &amp; Issue Key">Duyệt & Cấp Key</button>` : '—'}
                             </td>
                         </tr>
                     `).join('');
@@ -4694,6 +4791,7 @@
             if (bindBtn && currentUserEmail && !isAdminEmail(currentUserEmail)) {
                 bindBtn.classList.remove('hidden');
             }
+            window.setInterfaceLanguage(localStorage.getItem('mln_ui_language') || 'vi', false);
         }
 
         // ==========================================
@@ -5236,10 +5334,11 @@
 
             if (myTickets.length === 0) {
                 listEl.innerHTML = `
-                    <div class="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+                    <div class="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-500" data-ui-vi="Bạn chưa gửi yêu cầu hỗ trợ hoặc báo cáo sự cố nào." data-ui-en="You have not sent any support requests or issue reports yet.">
                         Bạn chưa gửi yêu cầu hỗ trợ hoặc báo cáo sự cố nào.
                     </div>
                 `;
+                window.setInterfaceLanguage(localStorage.getItem('mln_ui_language') || 'vi', false);
                 return;
             }
 
@@ -5265,6 +5364,7 @@
                     </div>
                 `;
             }).join('');
+            window.setInterfaceLanguage(localStorage.getItem('mln_ui_language') || 'vi', false);
         }
 
         function renderAdminSupportPanel(ticketsMap) {
@@ -5280,10 +5380,11 @@
 
             if (arr.length === 0) {
                 listEl.innerHTML = `
-                    <div class="p-8 text-center rounded-2xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-400">
+                    <div class="p-8 text-center rounded-2xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-400" data-ui-vi="Hiện chưa có tin nhắn hỗ trợ hoặc báo cáo sự cố nào từ học viên." data-ui-en="There are no support messages or issue reports from students yet.">
                         Hiện chưa có tin nhắn hỗ trợ hoặc báo cáo sự cố nào từ học viên.
                     </div>
                 `;
+                window.setInterfaceLanguage(localStorage.getItem('mln_ui_language') || 'vi', false);
                 return;
             }
 
@@ -5340,6 +5441,7 @@
                     </div>
                 `;
             }).join('');
+            window.setInterfaceLanguage(localStorage.getItem('mln_ui_language') || 'vi', false);
         }
 
         window.refreshAdminSupportTickets = async function () {
