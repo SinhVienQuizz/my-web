@@ -59,6 +59,14 @@
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
+        /* Hiệu ứng nhún nhẹ dễ thương cho nút nổi Báo cáo sự cố */
+        @keyframes floatCute {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float-cute {
+            animation: floatCute 3s ease-in-out infinite;
+        }
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -845,8 +853,55 @@
         </div>
     </div>
 
+    <!-- Nút nổi Báo cáo sự cố & Hỗ trợ (Nhỏ gọn, dễ thương ở góc dưới bên phải) -->
+    <div id="floating-support-widget" class="fixed bottom-20 right-3 lg:bottom-5 lg:right-5 z-30 flex items-center gap-2 select-none">
+        <!-- Bong bóng chữ nổi nhỏ xinh (có nút x đóng gọn) -->
+        <div id="floating-support-bubble" class="relative flex items-center">
+            <button type="button" onclick="window.openSupportModal()" class="px-3.5 py-2 rounded-full bg-gradient-to-r from-rose-500 to-red-600 hover:from-rose-600 hover:to-red-700 text-white text-xs font-extrabold shadow-lg shadow-rose-500/30 whitespace-nowrap active:scale-95 transition-all">
+                Báo cáo sự cố?
+            </button>
+            <button type="button" onclick="window.dismissFloatingSupportBubble(event)" class="absolute -top-2 -right-1.5 w-5 h-5 rounded-full bg-slate-600/90 hover:bg-slate-800 text-white flex items-center justify-center shadow-md transition-colors" title="Ẩn bong bóng chữ">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        <!-- Logo Robot mini dễ thương nổi tròn -->
+        <button type="button" onclick="window.openSupportModal()" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-rose-100 dark:bg-rose-950/90 border-2 border-white dark:border-slate-700 shadow-xl shadow-rose-500/25 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform animate-float-cute" title="Báo cáo sự cố & Liên hệ hỗ trợ Admin">
+            <svg class="w-10 h-10 sm:w-12 sm:h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Bong bóng chat mini phía trên đầu -->
+                <rect x="20" y="5" width="24" height="12" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
+                <path d="M36 17L40 21L39 16" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="27" cy="11" r="1.6" fill="#334155"/>
+                <circle cx="32" cy="11" r="1.6" fill="#334155"/>
+                <circle cx="37" cy="11" r="1.6" fill="#334155"/>
+                <!-- Ăng-ten nhỏ xinh -->
+                <line x1="15" y1="36" x2="12" y2="25" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="12" cy="24" r="2.3" fill="#EF4444" stroke="#1E293B" stroke-width="1.2"/>
+                <!-- Tai nghe 2 bên -->
+                <rect x="13" y="34" width="5" height="10" rx="2.5" fill="#1E293B"/>
+                <rect x="46" y="34" width="5" height="10" rx="2.5" fill="#1E293B"/>
+                <!-- Đầu robot màu đỏ dễ thương -->
+                <rect x="17" y="25" width="30" height="25" rx="11" fill="#E11D48" stroke="#1E293B" stroke-width="2"/>
+                <!-- Mũ đỉnh đầu -->
+                <path d="M25 25C25 21.8 27.5 20 32 20C36.5 20 39 21.8 39 25H25Z" fill="#FB7185" stroke="#1E293B" stroke-width="1.8"/>
+                <!-- Mặt kính tối -->
+                <rect x="21" y="30" width="22" height="15" rx="7" fill="#1E293B"/>
+                <!-- Đôi mắt cười cong dễ thương -->
+                <path d="M25 38.5C26 35.8 29 35.8 30 38.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+                <path d="M34 38.5C35 35.8 38 35.8 39 38.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+                <!-- Má hồng nhỏ -->
+                <circle cx="24.5" cy="41.5" r="1.6" fill="#FDA4AF" opacity="0.9"/>
+                <circle cx="39.5" cy="41.5" r="1.6" fill="#FDA4AF" opacity="0.9"/>
+                <!-- Cổ áo / vai nhỏ phía dưới -->
+                <path d="M23 50C23 49 27 48.5 32 48.5C37 48.5 41 49 41 50V55C41 56.5 37 58 32 58C27 58 23 56.5 23 55V50Z" fill="#BE123C" stroke="#1E293B" stroke-width="1.8"/>
+            </svg>
+            <!-- Chấm đỏ thông báo khi có phản hồi mới từ Admin -->
+            <span id="floating-support-dot" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>
+        </button>
+    </div>
+
     <!-- Toast thông báo -->
-    <div id="toast-container" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed bottom-36 right-4 lg:bottom-24 lg:right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
 
     <script>
         // ==========================================
@@ -4369,6 +4424,14 @@
             }
             renderAdminSupportPanel(supportMap);
             updateSupportNotificationBadges(supportMap);
+
+            // Render bảng Quản lý Key
+            const keysTbody = document.getElementById('admin-keys-tbody');
+            const keysArr = Object.values(keysMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const statsEl = document.getElementById('admin-key-stats');
+            if (statsEl) {
+                statsEl.innerHTML = `<span>Tổng số mã Key đã cấp: <strong class="text-slate-900 dark:text-white">${keysArr.length}</strong></span>`;
+            }
             if (keysTbody) {
                 keysTbody.innerHTML = keysArr.length === 0
                     ? '<tr><td colspan="4" class="py-8 text-center text-slate-400">Chưa có mã Key nào được tạo.</td></tr>'
@@ -4507,12 +4570,31 @@
             if (headerDot) {
                 headerDot.classList.toggle('hidden', unreadReplies === 0);
             }
+            const floatingDot = document.getElementById('floating-support-dot');
+            if (floatingDot) {
+                floatingDot.classList.toggle('hidden', unreadReplies === 0);
+            }
             const histBadge = document.getElementById('support-history-badge');
             if (histBadge) {
                 histBadge.textContent = unreadReplies;
                 histBadge.classList.toggle('hidden', unreadReplies === 0);
             }
         }
+
+        window.dismissFloatingSupportBubble = function (e) {
+            if (e) e.stopPropagation();
+            const bubble = document.getElementById('floating-support-bubble');
+            if (bubble) bubble.classList.add('hidden');
+            try { sessionStorage.setItem('mln_support_bubble_hidden', '1'); } catch (err) {}
+        };
+
+        // Khôi phục trạng thái ẩn bong bóng chữ nếu người dùng đã bấm nút X trong phiên này
+        try {
+            if (sessionStorage.getItem('mln_support_bubble_hidden') === '1') {
+                const bubble = document.getElementById('floating-support-bubble');
+                if (bubble) bubble.classList.add('hidden');
+            }
+        } catch (err) {}
 
         function startRealtimeSupportListener() {
             if (supportTicketsUnsubscribe) {
