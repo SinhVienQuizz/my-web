@@ -299,7 +299,31 @@
                 <button onclick="window.openAffiliateLookupModal()" class="text-primary-600 dark:text-primary-400 font-semibold hover:underline">
                     🎁 Bạn là Cộng tác viên? Tra cứu điểm hoa hồng mã giới thiệu
                 </button>
-                <span>Hệ thống bảo mật 1 Key / 1 Tài khoản Google</span>
+                <span>Hệ thống bảo mật 1 Tab • 1 Thiết bị • 1 IP mạng / Tài khoản</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Màn hình khóa khi phát hiện mở nhiều Tab / Thiết bị khác / IP mạng khác -->
+    <div id="session-conflict-overlay" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border-2 border-rose-500/60 fade-in text-center space-y-5 my-auto">
+            <div class="w-16 h-16 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-3xl shadow-inner">
+                🛡️
+            </div>
+            <div class="space-y-2">
+                <h3 id="session-conflict-title" class="text-xl font-extrabold text-slate-900 dark:text-white">Phiên đăng nhập đã bị ngắt kết nối</h3>
+                <p id="session-conflict-reason" class="text-sm text-rose-600 dark:text-rose-400 font-semibold leading-relaxed"></p>
+                <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+                    Mỗi tài khoản chỉ được phép sử dụng trên <strong>1 tab trình duyệt, 1 thiết bị và 1 IP mạng</strong> tại một thời điểm để tránh chia sẻ tài khoản trái phép.
+                </p>
+            </div>
+            <div class="flex flex-col gap-2.5 pt-1">
+                <button id="btn-reclaim-session" onclick="window.reclaimCurrentSession()" class="w-full py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-lg shadow-primary-600/25 transition-all">
+                    🔄 Tiếp tục học trên tab / thiết bị này
+                </button>
+                <button onclick="window.logoutGoogleGate()" class="w-full py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs sm:text-sm transition-colors">
+                    Đăng xuất / Đổi tài khoản khác
+                </button>
             </div>
         </div>
     </div>
@@ -2978,6 +3002,14 @@
             if (wrap) wrap.innerHTML = buildSearchResultsHtml();
         };
 
+        // Dừng bộ đếm giờ thi thử an toàn khi phiên bị ngắt kết nối
+        window.stopActiveExamTimer = function () {
+            if (examState && examState.timerId) {
+                clearInterval(examState.timerId);
+                examState.timerId = null;
+            }
+        };
+
         // Khởi tạo dữ liệu ngay khi load script
         initTheme();
         loadProgress();
@@ -3038,6 +3070,19 @@
         let activeAccountUnsubscribe = null;
 
         // ==========================================
+        // CẤU HÌNH CHỐNG CHIA SẺ: 1 TAB • 1 THIẾT BỊ • 1 IP MẠNG
+        // ==========================================
+        const TAB_SESSION_ID = 'TAB-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+        const MAX_DAILY_DEVICES = 3;          // Tối đa 3 thiết bị khác nhau/ngày (tránh khóa nhầm máy tính + điện thoại cá nhân)
+        const MAX_DAILY_DEVICE_SWITCHES = 4;  // Tối đa 4 lần chuyển qua lại giữa các thiết bị khác nhau/ngày
+        let currentClientIp = '';
+        let sessionClaimedAt = 0;
+        let isSessionConflictLocked = false;
+        let sessionHeartbeatTimer = null;
+        let tabBroadcastChannel = null;
+        let singleTabListenersReady = false;
+
+        // ==========================================
         // KHỞI TẠO FIREBASE & LƯU TRỮ CỤC BỘ
         // ==========================================
         function getLocalStore(key, fallback) {
@@ -3063,6 +3108,162 @@
             }
             return id;
         }
+
+        // Lấy địa chỉ IP mạng công cộng (có timeout ngắn để không bao giờ treo đăng nhập)
+        async function fetchClientIp(forceRefresh = false) {
+            if (currentClientIp && !forceRefresh) return currentClientIp;
+            const endpoints = [
+                'https://api.ipify.org?format=json',
+                'https://api64.ipify.org?format=json'
+            ];
+            for (const url of endpoints) {
+                try {
+                    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+                    const timer = ctrl ? setTimeout(() => ctrl.abort(), 3000) : null;
+                    const resp = await fetch(url, { cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+                    if (timer) clearTimeout(timer);
+                    if (resp.ok) {
+                        const data = await resp.json();
+                        if (data && data.ip) {
+                            currentClientIp = String(data.ip).trim();
+                            return currentClientIp;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return currentClientIp || '';
+        }
+
+        function maskIp(ip) {
+            const s = String(ip || '').trim();
+            if (!s) return 'không xác định';
+            if (s.includes('.')) {
+                const parts = s.split('.');
+                if (parts.length === 4) return `${parts[0]}.${parts[1]}.***.***`;
+            }
+            return s.length > 10 ? s.slice(0, 8) + '***' : s;
+        }
+
+        // Khẳng định quyền giữ phiên duy nhất cho Tab hiện tại trên cùng trình duyệt
+        function claimSingleTabLocal(email) {
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            if (!cleanEmail || isAdminEmail(cleanEmail)) return;
+            const payload = {
+                type: 'CLAIM_TAB',
+                email: cleanEmail,
+                tabId: TAB_SESSION_ID,
+                ts: Date.now()
+            };
+            try {
+                localStorage.setItem('mln_active_tab_claim', JSON.stringify(payload));
+            } catch (e) {}
+            try {
+                if (tabBroadcastChannel) tabBroadcastChannel.postMessage(payload);
+            } catch (e) {}
+        }
+
+        function stopSessionGuards() {
+            if (activeAccountUnsubscribe) {
+                try { activeAccountUnsubscribe(); } catch (e) {}
+                activeAccountUnsubscribe = null;
+            }
+            if (sessionHeartbeatTimer) {
+                clearInterval(sessionHeartbeatTimer);
+                sessionHeartbeatTimer = null;
+            }
+        }
+
+        function hideSessionConflictOverlay() {
+            isSessionConflictLocked = false;
+            const overlay = document.getElementById('session-conflict-overlay');
+            if (overlay) {
+                overlay.classList.add('hidden');
+                overlay.classList.remove('flex');
+            }
+        }
+
+        // Khóa phiên hiện tại khi phát hiện mở tab thứ 2 / thiết bị khác / IP khác (KHÔNG xóa key cục bộ của tab mới)
+        function forceLockSessionConflict(reason, lockedForSharing = false) {
+            if (isAdminEmail(currentUserEmail) || isAdminAuthenticated) return;
+            isSessionConflictLocked = true;
+            stopSessionGuards();
+            if (typeof window.stopActiveExamTimer === 'function') window.stopActiveExamTimer();
+
+            const welcome = document.getElementById('welcome-screen');
+            if (welcome) welcome.classList.add('hidden');
+
+            const overlay = document.getElementById('session-conflict-overlay');
+            const titleEl = document.getElementById('session-conflict-title');
+            const reasonEl = document.getElementById('session-conflict-reason');
+            const reclaimBtn = document.getElementById('btn-reclaim-session');
+
+            if (titleEl) {
+                titleEl.textContent = lockedForSharing
+                    ? 'Tài khoản tạm khóa chống chia sẻ'
+                    : 'Phiên đăng nhập đã bị ngắt kết nối';
+            }
+            if (reasonEl) {
+                reasonEl.textContent = reason || 'Tài khoản này đang được sử dụng ở một tab, thiết bị hoặc IP mạng khác.';
+            }
+            if (reclaimBtn) {
+                reclaimBtn.classList.toggle('hidden', Boolean(lockedForSharing));
+            }
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('flex');
+            }
+            showToast(reason || 'Phiên làm việc đã bị ngắt do đăng nhập nơi khác!', 'error');
+        }
+
+        // Lắng nghe đa tab trên cùng trình duyệt (BroadcastChannel + localStorage event + visibilitychange)
+        function initSingleTabListeners() {
+            if (singleTabListenersReady) return;
+            singleTabListenersReady = true;
+
+            const handleIncomingTabClaim = (payload) => {
+                if (!payload || !payload.email || !payload.tabId) return;
+                if (!currentUserEmail || isAdminEmail(currentUserEmail) || isAdminAuthenticated || isSessionConflictLocked) return;
+                if (String(payload.email).toLowerCase() === currentUserEmail && payload.tabId !== TAB_SESSION_ID) {
+                    forceLockSessionConflict('Tài khoản đang được mở ở một tab trình duyệt khác! Mỗi tài khoản chỉ được phép sử dụng trên 1 tab duy nhất.');
+                }
+            };
+
+            if (typeof BroadcastChannel !== 'undefined') {
+                try {
+                    tabBroadcastChannel = new BroadcastChannel('mln_single_tab_channel');
+                    tabBroadcastChannel.onmessage = (ev) => handleIncomingTabClaim(ev?.data);
+                } catch (e) {}
+            }
+
+            window.addEventListener('storage', (ev) => {
+                if (ev.key === 'mln_active_tab_claim' && ev.newValue) {
+                    try {
+                        handleIncomingTabClaim(JSON.parse(ev.newValue));
+                    } catch (e) {}
+                }
+            });
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden && currentUserEmail && !isAdminEmail(currentUserEmail) && !isAdminAuthenticated && !isSessionConflictLocked) {
+                    try {
+                        const raw = localStorage.getItem('mln_active_tab_claim');
+                        if (raw) handleIncomingTabClaim(JSON.parse(raw));
+                    } catch (e) {}
+                }
+            });
+        }
+
+        window.reclaimCurrentSession = async function () {
+            if (!currentUserEmail) {
+                hideSessionConflictOverlay();
+                showGateStep('login');
+                return;
+            }
+            hideSessionConflictOverlay();
+            const gate = document.getElementById('auth-gate');
+            if (gate) gate.classList.remove('hidden');
+            await checkUserActivationStatus(currentUserEmail);
+        };
 
         function getFirebaseConfig() {
             const saved = getLocalStore('mln_custom_firebase_config', null);
@@ -3154,6 +3355,7 @@
         }
 
         function unlockAppForUser() {
+            hideSessionConflictOverlay();
             const gate = document.getElementById('auth-gate');
             if (gate) gate.classList.add('hidden');
             if (paymentPollTimer) {
@@ -3161,12 +3363,17 @@
                 paymentPollTimer = null;
             }
             updateHeaderUserUI();
-            startRealtimeAccountGuard(currentUserEmail);
+            if (!isAdminEmail(currentUserEmail) && !isAdminAuthenticated) {
+                initSingleTabListeners();
+                claimSingleTabLocal(currentUserEmail);
+                startRealtimeAccountGuard(currentUserEmail);
+            }
             maybeShowWelcomeScreen();
             renderCurrentTab();
         }
 
         function forceLockRevokedUser(email, customReason) {
+            hideSessionConflictOverlay();
             const cleanEmail = String(email || currentUserEmail || '').trim().toLowerCase();
             if (cleanEmail) {
                 localStorage.removeItem('mln_unlocked_' + cleanEmail);
@@ -3176,10 +3383,8 @@
                 });
                 setLocalStore('mln_license_keys', localKeys);
             }
-            if (activeAccountUnsubscribe) {
-                try { activeAccountUnsubscribe(); } catch (e) {}
-                activeAccountUnsubscribe = null;
-            }
+            stopSessionGuards();
+            if (typeof window.stopActiveExamTimer === 'function') window.stopActiveExamTimer();
             const gate = document.getElementById('auth-gate');
             if (gate) gate.classList.remove('hidden');
             const avatarEl = document.getElementById('gate-user-avatar');
@@ -3199,25 +3404,120 @@
 
         function startRealtimeAccountGuard(email) {
             const cleanEmail = String(email || '').trim().toLowerCase();
-            if (activeAccountUnsubscribe) {
-                try { activeAccountUnsubscribe(); } catch (e) {}
-                activeAccountUnsubscribe = null;
-            }
-            if (!cleanEmail || isAdminEmail(cleanEmail) || !isFirebaseReady || !db) return;
+            stopSessionGuards();
+            if (!cleanEmail || isAdminEmail(cleanEmail) || isAdminAuthenticated || !isFirebaseReady || !db) return;
 
             const myDeviceId = getDeviceId();
             try {
                 activeAccountUnsubscribe = onSnapshot(doc(db, 'activated_accounts', cleanEmail), (snap) => {
+                    if (isSessionConflictLocked) return;
                     if (!snap.exists()) {
                         forceLockRevokedUser(cleanEmail, 'Tài khoản này đã bị Quản trị viên thu hồi quyền truy cập!');
                         return;
                     }
-                    const data = snap.data();
-                    if (data.activeDeviceId && data.activeDeviceId !== myDeviceId) {
-                        forceLockRevokedUser(cleanEmail, 'Tài khoản đang được đăng nhập ở thiết bị khác (Giới hạn 1 thiết bị/Key)!');
+                    const data = snap.data() || {};
+                    if (data.lockedForSharing === true) {
+                        forceLockSessionConflict('Tài khoản tạm khóa do phát hiện đăng nhập quá nhiều thiết bị/IP khác nhau trong ngày. Vui lòng liên hệ Quản trị viên để mở khóa!', true);
+                        return;
+                    }
+
+                    // Bỏ qua cache cũ từ trước thời điểm tab này vừa nhận phiên
+                    const isStaleCache = Boolean(snap.metadata?.fromCache) && Number(data.activeSessionUpdatedAt || 0) < sessionClaimedAt;
+                    if (isStaleCache) return;
+
+                    const sessionMismatch = Boolean(data.activeSessionId && data.activeSessionId !== TAB_SESSION_ID);
+                    const deviceMismatch = Boolean(data.activeDeviceId && data.activeDeviceId !== myDeviceId);
+                    const ipMismatch = Boolean(currentClientIp && data.activeIp && data.activeIp !== currentClientIp);
+
+                    if (sessionMismatch || deviceMismatch || ipMismatch) {
+                        let reason = 'Tài khoản đang được sử dụng ở nơi khác!';
+                        if (deviceMismatch && ipMismatch) {
+                            reason = `Tài khoản vừa đăng nhập trên một thiết bị khác và IP mạng khác (${maskIp(data.activeIp)})!`;
+                        } else if (deviceMismatch) {
+                            reason = 'Tài khoản vừa được đăng nhập trên một thiết bị / trình duyệt khác (Giới hạn 1 thiết bị)!';
+                        } else if (ipMismatch) {
+                            reason = `Phát hiện tài khoản đang hoạt động tại địa chỉ IP mạng khác (${maskIp(data.activeIp)})!`;
+                        } else {
+                            reason = 'Tài khoản đang được mở ở một tab trình duyệt khác (Giới hạn 1 tab duy nhất)!';
+                        }
+                        forceLockSessionConflict(reason, false);
                     }
                 });
             } catch (e) {}
+
+            // Heartbeat định kỳ 30 giây: kiểm tra tab claim cục bộ + cập nhật thời gian hoạt động
+            sessionHeartbeatTimer = setInterval(async () => {
+                if (isSessionConflictLocked || !currentUserEmail || isAdminEmail(currentUserEmail)) return;
+                try {
+                    const raw = localStorage.getItem('mln_active_tab_claim');
+                    if (raw) {
+                        const claim = JSON.parse(raw);
+                        if (claim.email === cleanEmail && claim.tabId !== TAB_SESSION_ID) {
+                            forceLockSessionConflict('Tài khoản đang được mở ở một tab trình duyệt khác (Giới hạn 1 tab duy nhất)!', false);
+                            return;
+                        }
+                    }
+                } catch (e) {}
+
+                if (isFirebaseReady && db) {
+                    try {
+                        await setDoc(doc(db, 'activated_accounts', cleanEmail), {
+                            lastActiveAt: Date.now()
+                        }, { merge: true });
+                    } catch (e) {}
+                }
+            }, 30000);
+        }
+
+        // Xây dựng dữ liệu phiên chống chia sẻ và kiểm tra giới hạn đổi thiết bị/IP trong ngày
+        function evaluateAndBuildSessionPayload(existingData, myDeviceId, clientIp) {
+            const today = getTodayKey();
+            const prev = existingData || {};
+            if (prev.lockedForSharing === true) {
+                return { blocked: true, reason: 'Tài khoản đang bị tạm khóa do phát hiện đăng nhập quá nhiều thiết bị/IP khác nhau trong ngày. Vui lòng liên hệ Quản trị viên để mở khóa!' };
+            }
+
+            const sameDay = prev.switchDate === today;
+            let dailyDevices = sameDay && Array.isArray(prev.dailyDevices) ? [...prev.dailyDevices] : [];
+            let dailyIps = sameDay && Array.isArray(prev.dailyIps) ? [...prev.dailyIps] : [];
+            let deviceSwitchesToday = sameDay ? Number(prev.deviceSwitchesToday || 0) : 0;
+
+            const isNewDevice = Boolean(prev.activeDeviceId && prev.activeDeviceId !== myDeviceId);
+            if (isNewDevice) {
+                deviceSwitchesToday += 1;
+            }
+            if (myDeviceId && !dailyDevices.includes(myDeviceId)) {
+                dailyDevices.push(myDeviceId);
+            }
+            if (clientIp && !dailyIps.includes(clientIp)) {
+                dailyIps.push(clientIp);
+            }
+
+            if (dailyDevices.length > MAX_DAILY_DEVICES || deviceSwitchesToday > MAX_DAILY_DEVICE_SWITCHES) {
+                return {
+                    blocked: true,
+                    shouldMarkLocked: true,
+                    reason: `Tài khoản đã chuyển đổi quá giới hạn (${MAX_DAILY_DEVICES} thiết bị / ${MAX_DAILY_DEVICE_SWITCHES} lượt đổi máy trong ngày). Hệ thống tạm khóa chống chia sẻ — vui lòng liên hệ Admin!`
+                };
+            }
+
+            const now = Date.now();
+            sessionClaimedAt = now;
+            return {
+                blocked: false,
+                payload: {
+                    activeSessionId: TAB_SESSION_ID,
+                    activeDeviceId: myDeviceId,
+                    activeIp: clientIp || prev.activeIp || '',
+                    activeSessionUpdatedAt: now,
+                    lastActiveAt: now,
+                    switchDate: today,
+                    dailyDevices,
+                    dailyIps,
+                    deviceSwitchesToday,
+                    lockedForSharing: false
+                }
+            };
         }
 
         async function checkUserActivationStatus(email) {
@@ -3227,7 +3527,7 @@
             localStorage.setItem('mln_last_user_email', cleanEmail);
             showGateStep('loading');
 
-            // 1. Tài khoản Admin mở khóa tức thì
+            // 1. Tài khoản Admin mở khóa tức thì (không giới hạn tab/thiết bị/IP)
             if (isAdminEmail(cleanEmail)) {
                 isAdminAuthenticated = true;
                 localStorage.setItem('mln_unlocked_' + cleanEmail, '1');
@@ -3238,6 +3538,7 @@
             const expectedKey = generateDeterministicEmailKey(cleanEmail);
             const localKeys = getLocalStore('mln_license_keys', {});
             const myDeviceId = getDeviceId();
+            const clientIp = await fetchClientIp(true);
             let isActivated = false;
 
             // 2. Bắt buộc đối chiếu trực tiếp từ Firebase Firestore (nguồn chuẩn duy nhất)
@@ -3245,22 +3546,36 @@
                 try {
                     const accSnap = await getDoc(doc(db, 'activated_accounts', cleanEmail));
                     if (accSnap.exists()) {
+                        const data = accSnap.data() || {};
+                        const check = evaluateAndBuildSessionPayload(data, myDeviceId, clientIp);
+                        if (check.blocked) {
+                            if (check.shouldMarkLocked) {
+                                await setDoc(doc(db, 'activated_accounts', cleanEmail), {
+                                    lockedForSharing: true,
+                                    lockedAt: Date.now()
+                                }, { merge: true });
+                            }
+                            const gate = document.getElementById('auth-gate');
+                            if (gate) gate.classList.add('hidden');
+                            forceLockSessionConflict(check.reason, true);
+                            return;
+                        }
                         isActivated = true;
-                        const data = accSnap.data();
                         const validKey = data.key || expectedKey;
                         localKeys[validKey] = { key: validKey, email: cleanEmail, note: data.note || 'Đã kích hoạt', createdAt: data.activatedAt || Date.now() };
                         setLocalStore('mln_license_keys', localKeys);
-                        await setDoc(doc(db, 'activated_accounts', cleanEmail), { activeDeviceId: myDeviceId }, { merge: true });
+                        await setDoc(doc(db, 'activated_accounts', cleanEmail), check.payload, { merge: true });
                     } else {
                         const keySnap = await getDoc(doc(db, 'license_keys', expectedKey));
                         if (keySnap.exists() && String(keySnap.data().email || '').toLowerCase() === cleanEmail) {
                             isActivated = true;
+                            const check = evaluateAndBuildSessionPayload(null, myDeviceId, clientIp);
                             await setDoc(doc(db, 'activated_accounts', cleanEmail), {
                                 email: cleanEmail,
                                 key: expectedKey,
                                 note: keySnap.data().note || 'Đã kích hoạt',
-                                activeDeviceId: myDeviceId,
-                                activatedAt: Date.now()
+                                activatedAt: Date.now(),
+                                ...check.payload
                             }, { merge: true });
                         } else {
                             isActivated = false;
@@ -3358,10 +3673,9 @@
                 clearInterval(paymentPollTimer);
                 paymentPollTimer = null;
             }
-            if (activeAccountUnsubscribe) {
-                try { activeAccountUnsubscribe(); } catch (e) {}
-                activeAccountUnsubscribe = null;
-            }
+            stopSessionGuards();
+            hideSessionConflictOverlay();
+            if (typeof window.stopActiveExamTimer === 'function') window.stopActiveExamTimer();
             currentUserEmail = '';
             isAdminAuthenticated = false;
             localStorage.removeItem('mln_last_user_email');
@@ -3451,6 +3765,10 @@
             setLocalStore('mln_license_keys', localKeys);
             localStorage.setItem('mln_unlocked_' + currentUserEmail, '1');
 
+            const myDeviceId = getDeviceId();
+            const clientIp = await fetchClientIp(true);
+            const sessionCheck = evaluateAndBuildSessionPayload(null, myDeviceId, clientIp);
+
             if (isFirebaseReady && db) {
                 try {
                     await setDoc(doc(db, 'license_keys', rawKey), localKeys[rawKey], { merge: true });
@@ -3458,8 +3776,8 @@
                         email: currentUserEmail,
                         key: rawKey,
                         note: keyRecord?.note || 'Đã kích hoạt',
-                        activeDeviceId: getDeviceId(),
-                        activatedAt: Date.now()
+                        activatedAt: Date.now(),
+                        ...sessionCheck.payload
                     }, { merge: true });
                 } catch (e) {}
             }
@@ -3679,14 +3997,17 @@
 
                     if (isFirebaseReady && db) {
                         try {
+                            const myDeviceId = getDeviceId();
+                            const clientIp = await fetchClientIp(true);
+                            const sessionCheck = evaluateAndBuildSessionPayload(null, myDeviceId, clientIp);
                             await setDoc(doc(db, 'used_bank_txs', matchedTx.txId), { txId: matchedTx.txId, email: currentUserEmail, sessionCode: buySessionCode, usedAt: Date.now() });
                             await setDoc(doc(db, 'license_keys', issuedKey), record, { merge: true });
                             await setDoc(doc(db, 'activated_accounts', currentUserEmail), {
                                 email: currentUserEmail,
                                 key: issuedKey,
                                 note: record.note,
-                                activeDeviceId: getDeviceId(),
-                                activatedAt: Date.now()
+                                activatedAt: Date.now(),
+                                ...sessionCheck.payload
                             }, { merge: true });
                         } catch (e) {}
                     }
@@ -3911,6 +4232,27 @@
             renderAdminDashboard();
         };
 
+        // Nút Admin mở khóa chống share & reset thiết bị/IP cho học viên
+        window.resetAccountDeviceLock = async function (email) {
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            if (!cleanEmail) return;
+            if (isFirebaseReady && db) {
+                try {
+                    await setDoc(doc(db, 'activated_accounts', cleanEmail), {
+                        activeSessionId: '',
+                        activeDeviceId: '',
+                        activeIp: '',
+                        dailyDevices: [],
+                        dailyIps: [],
+                        deviceSwitchesToday: 0,
+                        lockedForSharing: false
+                    }, { merge: true });
+                } catch (e) {}
+            }
+            showToast(`Đã mở khóa & reset thiết bị/IP cho ${cleanEmail}!`, 'success');
+            renderAdminDashboard();
+        };
+
         window.approvePurchaseOrder = async function (orderId) {
             const orders = getLocalStore('mln_purchase_orders', {});
             const ord = orders[orderId];
@@ -4083,6 +4425,7 @@
             const keysMap = getLocalStore('mln_license_keys', {});
             const ordersMap = getLocalStore('mln_purchase_orders', {});
             const refsMap = getReferralsMap();
+            const activatedInfoMap = {};
 
             if (isFirebaseReady && db) {
                 try {
@@ -4096,6 +4439,7 @@
                     aSnap.forEach(d => {
                         const acc = d.data();
                         const em = String(acc.email || d.id || '').toLowerCase();
+                        if (em) activatedInfoMap[em] = acc;
                         const k = acc.key || generateDeterministicEmailKey(em);
                         if (em && !keysMap[k]) {
                             keysMap[k] = { key: k, email: em, note: acc.note || 'Đã kích hoạt', createdAt: acc.activatedAt || Date.now() };
@@ -4120,17 +4464,33 @@
             if (keysTbody) {
                 keysTbody.innerHTML = keysArr.length === 0
                     ? '<tr><td colspan="4" class="py-8 text-center text-slate-400">Chưa có mã Key nào được tạo.</td></tr>'
-                    : keysArr.map(item => `
+                    : keysArr.map(item => {
+                        const em = String(item.email || '').toLowerCase();
+                        const acc = activatedInfoMap[em] || null;
+                        const ipLabel = acc?.activeIp ? `IP: ${escapeHtml(acc.activeIp)}` : '';
+                        const devCount = (acc && acc.switchDate === getTodayKey() && Array.isArray(acc.dailyDevices)) ? acc.dailyDevices.length : 0;
+                        const lockBadge = acc?.lockedForSharing
+                            ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 text-[10px] font-extrabold">⚠️ Khóa nghi share</span>`
+                            : '';
+                        const subMeta = (ipLabel || devCount > 0)
+                            ? `<div class="text-[11px] text-slate-400 mt-0.5">${ipLabel}${ipLabel && devCount > 0 ? ' • ' : ''}${devCount > 0 ? `TB hôm nay: ${devCount}/${MAX_DAILY_DEVICES}` : ''}</div>`
+                            : '';
+                        return `
                         <tr>
                             <td class="py-3 px-4 font-mono font-bold text-primary-600 dark:text-primary-400">${escapeHtml(item.key)}</td>
-                            <td class="py-3 px-4 font-semibold">${escapeHtml(item.email)}</td>
+                            <td class="py-3 px-4">
+                                <div class="font-semibold">${escapeHtml(item.email)}${lockBadge}</div>
+                                ${subMeta}
+                            </td>
                             <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(item.note || '')}</td>
-                            <td class="py-3 px-4 text-right space-x-2">
+                            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1.5">
                                 <button onclick="navigator.clipboard?.writeText('${escapeHtml(item.key)}'); showToast('Đã copy Key!', 'success')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">Copy</button>
+                                <button onclick="window.resetAccountDeviceLock('${escapeHtml(item.email)}')" class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold" title="Mở khóa chống share & Reset thiết bị/IP">Reset TB</button>
                                 <button onclick="window.revokeEmailKey('${escapeHtml(item.key)}', '${escapeHtml(item.email)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-bold">Thu hồi</button>
                             </td>
                         </tr>
-                    `).join('');
+                    `;
+                    }).join('');
             }
 
             // Render bảng Đơn hàng
