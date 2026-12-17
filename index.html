@@ -351,6 +351,89 @@
         </div>
     </div>
 
+    <!-- Modal Liên hệ Hỗ trợ & Báo cáo sự cố trực tiếp gửi tới Admin -->
+    <div id="support-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 fade-in overflow-hidden">
+            <div class="px-5 sm:px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-9 h-9 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                    </span>
+                    <div class="min-w-0">
+                        <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">Hỗ trợ & Báo cáo sự cố</h3>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Tin nhắn được gửi trực tiếp tới Quản trị viên</p>
+                    </div>
+                </div>
+                <button type="button" onclick="window.closeSupportModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+                <!-- Lối tắt cho Admin nếu đang mở bằng tài khoản Admin -->
+                <div id="support-admin-shortcut" class="hidden p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 flex items-center justify-between gap-2 text-xs">
+                    <span class="text-amber-800 dark:text-amber-200 font-semibold">Bạn đang dùng tài khoản Admin.</span>
+                    <button type="button" onclick="window.openAdminSupportInbox()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shrink-0 transition-colors">
+                        Mở hộp thư hỗ trợ →
+                    </button>
+                </div>
+
+                <!-- Chuyển giữa Gửi yêu cầu mới & Lịch sử phản hồi -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 dark:bg-slate-800">
+                    <button type="button" id="support-tab-send" onclick="window.switchSupportModalTab('send')" class="py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all">
+                        ✉️ Gửi báo cáo / Hỗ trợ
+                    </button>
+                    <button type="button" id="support-tab-history" onclick="window.switchSupportModalTab('history')" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all inline-flex items-center justify-center gap-1.5">
+                        <span>💬 Phản hồi từ Admin</span>
+                        <span id="support-history-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] leading-none">0</span>
+                    </button>
+                </div>
+
+                <!-- Panel 1: Form gửi tin nhắn hỗ trợ -->
+                <div id="support-panel-send" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Loại sự cố / Yêu cầu hỗ trợ</label>
+                        <select id="support-category-select" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500">
+                            <option value="Báo lỗi câu hỏi / đáp án">🐞 Báo lỗi câu hỏi / đáp án</option>
+                            <option value="Hỗ trợ tài khoản / Key">🔑 Hỗ trợ tài khoản / Mã Key / Mở khóa</option>
+                            <option value="Sự cố tải tài liệu">📚 Sự cố tải lên / tải xuống tài liệu</option>
+                            <option value="Lỗi hiển thị / Chức năng web">⚙️ Lỗi hiển thị / Chức năng trên web</option>
+                            <option value="Góp ý / Hỗ trợ khác">💬 Góp ý / Hỗ trợ trực tiếp khác</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Tiêu đề ngắn</label>
+                        <input type="text" id="support-subject-input" maxlength="120" placeholder="VD: Câu 45 môn KTCT bị nhầm đáp án..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Nội dung chi tiết <span class="text-rose-500">*</span></label>
+                        <textarea id="support-message-input" rows="4" maxlength="1500" placeholder="Mô tả rõ sự cố bạn gặp phải hoặc câu hỏi cần Admin hỗ trợ..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">SĐT / Zalo liên hệ lại (tùy chọn)</label>
+                        <input type="text" id="support-contact-input" maxlength="60" placeholder="VD: 09xx.xxx.xxx (để Admin liên hệ nhanh nếu cần)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    </div>
+
+                    <div id="support-context-note" class="px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 text-[11px] text-slate-500 dark:text-slate-400"></div>
+
+                    <button type="button" id="btn-submit-support" onclick="window.submitSupportTicket()" class="w-full py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm shadow-lg shadow-primary-600/25 transition-all">
+                        📨 Gửi yêu cầu tới Admin
+                    </button>
+                </div>
+
+                <!-- Panel 2: Lịch sử yêu cầu & Phản hồi từ Admin -->
+                <div id="support-panel-history" class="hidden space-y-3">
+                    <div id="support-user-history-list" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Modal Quản trị Key, Đơn hàng & Mã giới thiệu (Admin Panel) -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
         <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 fade-in overflow-hidden">
@@ -379,6 +462,9 @@
                 <div class="flex flex-wrap gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
                     <button onclick="window.switchAdminSubTab('orders')" id="admin-subtab-orders" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-primary-600 text-white transition-colors">
                         🛒 Đơn mua Key <span id="admin-pending-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
+                    </button>
+                    <button onclick="window.switchAdminSubTab('support')" id="admin-subtab-support" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
+                        💬 Hỗ trợ & Sự cố <span id="admin-support-badge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[10px]">0</span>
                     </button>
                     <button onclick="window.switchAdminSubTab('referrals')" id="admin-subtab-referrals" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
                         🎁 Mã giới thiệu & Hoa hồng
@@ -409,6 +495,17 @@
                             <tbody id="admin-orders-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
+                </div>
+
+                <!-- TAB ADMIN: HỘP THƯ HỖ TRỢ & BÁO CÁO SỰ CỐ TỪ HỌC VIÊN -->
+                <div id="admin-panel-support" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/70 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-300">
+                        <span>Tất cả tin nhắn hỗ trợ và báo cáo sự cố do học viên gửi trên web sẽ hiển thị trực tiếp tại đây. Bạn có thể <strong>phản hồi trực tiếp</strong> để học viên nhận ngay trên web.</span>
+                        <button type="button" onclick="window.refreshAdminSupportTickets()" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold text-primary-600 dark:text-primary-400 shrink-0">
+                            🔄 Làm mới
+                        </button>
+                    </div>
+                    <div id="admin-support-list" class="space-y-3"></div>
                 </div>
 
                 <!-- TAB ADMIN 2: MÃ GIỚI THIỆU & TÍCH ĐIỂM HOA HỒNG -->
@@ -636,9 +733,10 @@
                         <button onclick="window.logoutGoogleGate()" class="text-[11px] font-semibold text-rose-500 hover:underline whitespace-nowrap" title="Đăng xuất">Thoát</button>
                     </div>
                     <!-- Nút Quản trị Key chỉ hiển thị cho tài khoản Admin -->
-                    <button id="btn-header-admin" onclick="window.openAdminModal()" class="hidden items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-xs font-bold whitespace-nowrap transition-colors" title="Quản trị Mã Key (Admin)">
+                    <button id="btn-header-admin" onclick="window.openAdminModal()" class="hidden relative items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 hover:bg-amber-200 dark:hover:bg-amber-900/60 text-xs font-bold whitespace-nowrap transition-colors" title="Quản trị Mã Key & Hỗ trợ (Admin)">
                         <span>🔑</span>
                         <span class="hidden sm:inline">Admin</span>
+                        <span id="header-admin-unread-badge" class="hidden -top-1 -right-1 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-[18px] text-center shadow">0</span>
                     </button>
                     <!-- Nút mở lại Trang chào mừng -->
                     <button type="button" onclick="window.openWelcomeScreen()" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300 whitespace-nowrap transition-colors" title="Xem màn hình chào mừng">
@@ -654,6 +752,13 @@
                         <svg id="icon-moon" class="w-4 h-4 sm:w-5 sm:h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
                         </svg>
+                    </button>
+                    <!-- Icon Báo cáo sự cố & Liên hệ hỗ trợ trực tiếp (nằm kế bên nút chỉnh Sáng/Tối) -->
+                    <button type="button" onclick="window.openSupportModal()" id="btn-header-support" class="relative p-2 sm:p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400 transition-colors shrink-0" title="Liên hệ hỗ trợ & Báo cáo sự cố">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 5.636l-3.536 3.536m0 5.656l3.536 3.536M9.172 9.172L5.636 5.636m3.536 9.192l-3.536 3.536M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-5 0a4 4 0 11-8 0 4 4 0 018 0z"/>
+                        </svg>
+                        <span id="header-support-dot" class="hidden absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900"></span>
                     </button>
                 </div>
             </div>
@@ -3068,6 +3173,9 @@
         let secretTapCount = 0;
         let secretTapTimer = null;
         let activeAccountUnsubscribe = null;
+        let supportTicketsUnsubscribe = null;
+        let supportListenerReady = false;
+        let knownOpenTicketIds = new Set();
 
         // ==========================================
         // CẤU HÌNH CHỐNG CHIA SẺ: 1 TAB • 1 THIẾT BỊ • 1 IP MẠNG
@@ -3368,6 +3476,7 @@
                 claimSingleTabLocal(currentUserEmail);
                 startRealtimeAccountGuard(currentUserEmail);
             }
+            startRealtimeSupportListener();
             maybeShowWelcomeScreen();
             renderCurrentTab();
         }
@@ -3674,6 +3783,12 @@
                 paymentPollTimer = null;
             }
             stopSessionGuards();
+            if (supportTicketsUnsubscribe) {
+                try { supportTicketsUnsubscribe(); } catch (e) {}
+                supportTicketsUnsubscribe = null;
+            }
+            supportListenerReady = false;
+            knownOpenTicketIds = new Set();
             hideSessionConflictOverlay();
             if (typeof window.stopActiveExamTimer === 'function') window.stopActiveExamTimer();
             currentUserEmail = '';
@@ -4158,7 +4273,7 @@
         };
 
         window.switchAdminSubTab = function (sub) {
-            ['orders', 'referrals', 'keys', 'settings'].forEach(t => {
+            ['orders', 'support', 'referrals', 'keys', 'settings'].forEach(t => {
                 const btn = document.getElementById('admin-subtab-' + t);
                 const pan = document.getElementById('admin-panel-' + t);
                 if (btn) {
@@ -4168,215 +4283,8 @@
                 }
                 if (pan) pan.classList.toggle('hidden', t !== sub);
             });
-        };
-
-        window.generateEmailKey = async function () {
-            const emailInput = document.getElementById('admin-target-email');
-            const noteInput = document.getElementById('admin-key-note');
-            const email = String(emailInput?.value || '').trim().toLowerCase();
-            const note = String(noteInput?.value || '').trim() || 'Cấp thủ công';
-
-            if (!email || !email.includes('@')) {
-                showToast('Vui lòng nhập đúng địa chỉ Gmail cần cấp Key!', 'error');
-                return;
-            }
-
-            const key = generateDeterministicEmailKey(email);
-            const record = { key, email, note, createdAt: Date.now() };
-            const keysMap = getLocalStore('mln_license_keys', {});
-            keysMap[key] = record;
-            setLocalStore('mln_license_keys', keysMap);
-
-            if (isFirebaseReady && db) {
-                try {
-                    await setDoc(doc(db, 'license_keys', key), record, { merge: true });
-                    await setDoc(doc(db, 'activated_accounts', email), {
-                        email,
-                        key,
-                        note,
-                        activatedAt: Date.now()
-                    }, { merge: true });
-                } catch (e) {}
-            }
-
-            if (emailInput) emailInput.value = '';
-            if (noteInput) noteInput.value = '';
-            navigator.clipboard?.writeText(key);
-            showToast(`Đã cấp Key ${key} cho ${email} (Đã copy)!`, 'success');
-            renderAdminDashboard();
-        };
-
-        window.revokeEmailKey = async function (key, email) {
-            const cleanEmail = String(email || '').trim().toLowerCase();
-            const keysMap = getLocalStore('mln_license_keys', {});
-            delete keysMap[key];
-            if (cleanEmail) {
-                Object.keys(keysMap).forEach(k => {
-                    if (String(keysMap[k]?.email || '').toLowerCase() === cleanEmail) delete keysMap[k];
-                });
-                localStorage.removeItem('mln_unlocked_' + cleanEmail);
-            }
-            setLocalStore('mln_license_keys', keysMap);
-
-            if (isFirebaseReady && db) {
-                try {
-                    await deleteDoc(doc(db, 'license_keys', key));
-                    if (cleanEmail) {
-                        const expectedKey = generateDeterministicEmailKey(cleanEmail);
-                        if (expectedKey !== key) await deleteDoc(doc(db, 'license_keys', expectedKey));
-                        await deleteDoc(doc(db, 'activated_accounts', cleanEmail));
-                    }
-                } catch (e) {}
-            }
-            showToast(`Đã thu hồi hoàn toàn quyền truy cập của ${cleanEmail || key}!`, 'info');
-            renderAdminDashboard();
-        };
-
-        // Nút Admin mở khóa chống share & reset thiết bị/IP cho học viên
-        window.resetAccountDeviceLock = async function (email) {
-            const cleanEmail = String(email || '').trim().toLowerCase();
-            if (!cleanEmail) return;
-            if (isFirebaseReady && db) {
-                try {
-                    await setDoc(doc(db, 'activated_accounts', cleanEmail), {
-                        activeSessionId: '',
-                        activeDeviceId: '',
-                        activeIp: '',
-                        dailyDevices: [],
-                        dailyIps: [],
-                        deviceSwitchesToday: 0,
-                        lockedForSharing: false
-                    }, { merge: true });
-                } catch (e) {}
-            }
-            showToast(`Đã mở khóa & reset thiết bị/IP cho ${cleanEmail}!`, 'success');
-            renderAdminDashboard();
-        };
-
-        window.approvePurchaseOrder = async function (orderId) {
-            const orders = getLocalStore('mln_purchase_orders', {});
-            const ord = orders[orderId];
-            if (!ord) return;
-
-            ord.status = 'approved';
-            setLocalStore('mln_purchase_orders', orders);
-
-            const key = generateDeterministicEmailKey(ord.email);
-            const record = { key, email: ord.email, note: `Duyệt đơn ${orderId}`, createdAt: Date.now() };
-            const keysMap = getLocalStore('mln_license_keys', {});
-            keysMap[key] = record;
-            setLocalStore('mln_license_keys', keysMap);
-
-            if (ord.referralCode) {
-                const refs = getReferralsMap();
-                if (refs[ord.referralCode]) {
-                    const comm = Number(refs[ord.referralCode].commission || 10000);
-                    refs[ord.referralCode].usedCount = (refs[ord.referralCode].usedCount || 0) + 1;
-                    refs[ord.referralCode].totalEarned = (refs[ord.referralCode].totalEarned || 0) + comm;
-                    setReferralsMap(refs);
-                    if (isFirebaseReady && db) {
-                        try { await setDoc(doc(db, 'referral_codes', ord.referralCode), refs[ord.referralCode], { merge: true }); } catch (e) {}
-                    }
-                }
-            }
-
-            if (isFirebaseReady && db) {
-                try {
-                    await setDoc(doc(db, 'purchase_orders', orderId), ord, { merge: true });
-                    await setDoc(doc(db, 'license_keys', key), record, { merge: true });
-                    await setDoc(doc(db, 'activated_accounts', ord.email), { email: ord.email, key, note: record.note, activatedAt: Date.now() }, { merge: true });
-                } catch (e) {}
-            }
-
-            showToast(`Đã duyệt đơn & cấp Key ${key} cho ${ord.email}!`, 'success');
-            renderAdminDashboard();
-        };
-
-        window.createReferralCode = async function () {
-            const code = String(document.getElementById('ref-new-code')?.value || '').trim().toUpperCase();
-            const owner = String(document.getElementById('ref-new-owner')?.value || '').trim() || 'CTV';
-            const commission = parseInt(document.getElementById('ref-new-commission')?.value || '10000', 10);
-            if (!code) {
-                showToast('Vui lòng nhập mã giới thiệu!', 'error');
-                return;
-            }
-            const refs = getReferralsMap();
-            refs[code] = { code, owner, commission, usedCount: 0, totalEarned: 0 };
-            setReferralsMap(refs);
-            if (isFirebaseReady && db) {
-                try { await setDoc(doc(db, 'referral_codes', code), refs[code], { merge: true }); } catch (e) {}
-            }
-            document.getElementById('ref-new-code').value = '';
-            document.getElementById('ref-new-owner').value = '';
-            showToast(`Đã tạo mã giới thiệu ${code}!`, 'success');
-            renderAdminDashboard();
-        };
-
-        window.deleteReferralCode = async function (code) {
-            const refs = getReferralsMap();
-            delete refs[code];
-            setReferralsMap(refs);
-            if (isFirebaseReady && db) {
-                try { await deleteDoc(doc(db, 'referral_codes', code)); } catch (e) {}
-            }
-            showToast(`Đã xóa mã giới thiệu ${code}`, 'info');
-            renderAdminDashboard();
-        };
-
-        window.saveBankConfig = function () {
-            const bankBin = document.getElementById('bank-bin-select')?.value || 'MB';
-            const accountNo = String(document.getElementById('bank-account-no')?.value || '').trim();
-            const accountName = String(document.getElementById('bank-account-name')?.value || '').trim().toUpperCase();
-            if (!accountNo) {
-                showToast('Vui lòng nhập số tài khoản ngân hàng!', 'error');
-                return;
-            }
-            setLocalStore('mln_bank_config', { bankBin, accountNo, accountName });
-            showToast('Đã lưu cấu hình ngân hàng VietQR!', 'success');
-        };
-
-        window.saveAutoPaymentConfig = function () {
-            const bankProvider = document.getElementById('auto-bank-provider')?.value || 'gas';
-            const bankApiToken = String(document.getElementById('auto-bank-token')?.value || '').trim();
-            setLocalStore('mln_auto_config', { bankProvider, bankApiToken });
-            showToast('Đã lưu cấu hình kiểm tra ngân hàng tự động!', 'success');
-        };
-
-        window.addAdminEmail = function () {
-            const input = document.getElementById('admin-new-email-input');
-            const em = String(input?.value || '').trim().toLowerCase();
-            if (!em || !em.includes('@')) return;
-            const list = getAdminEmailsList();
-            if (!list.includes(em)) list.push(em);
-            setLocalStore('mln_admin_emails', list);
-            if (input) input.value = '';
-            showToast(`Đã thêm ${em} vào danh sách Admin!`, 'success');
-            renderAdminDashboard();
-        };
-
-        window.setCurrentUserAsAdmin = function () {
-            if (!currentUserEmail) return;
-            const list = getAdminEmailsList();
-            if (!list.includes(currentUserEmail)) list.push(currentUserEmail);
-            setLocalStore('mln_admin_emails', list);
-            updateHeaderUserUI();
-            showToast(`Đã gán ${currentUserEmail} làm Admin!`, 'success');
-            renderAdminDashboard();
-        };
-
-        window.saveFirebaseConfigFromAdmin = function () {
-            const raw = String(document.getElementById('firebase-config-textarea')?.value || '').trim();
-            if (!raw) return;
-            try {
-                const jsonStr = raw.replace(/^[^{]*({[\s\S]*})[^}]*$/, '$1')
-                    .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
-                    .replace(/'/g, '"');
-                const parsed = JSON.parse(jsonStr);
-                if (!parsed.apiKey || !parsed.projectId) throw new Error('Invalid config');
-                setLocalStore('mln_custom_firebase_config', parsed);
-                showToast('Đã lưu cấu hình Firebase! Vui lòng tải lại trang (F5) để áp dụng.', 'success');
-            } catch (e) {
-                showToast('Đoạn cấu hình Firebase chưa đúng định dạng JSON!', 'error');
+            if (sub === 'support') {
+                renderAdminSupportPanel();
             }
         };
 
@@ -4425,15 +4333,17 @@
             const keysMap = getLocalStore('mln_license_keys', {});
             const ordersMap = getLocalStore('mln_purchase_orders', {});
             const refsMap = getReferralsMap();
+            const supportMap = getLocalStore('mln_support_tickets', {});
             const activatedInfoMap = {};
 
             if (isFirebaseReady && db) {
                 try {
-                    const [kSnap, aSnap, oSnap, rSnap] = await Promise.all([
+                    const [kSnap, aSnap, oSnap, rSnap, sSnap] = await Promise.all([
                         getDocs(collection(db, 'license_keys')),
                         getDocs(collection(db, 'activated_accounts')),
                         getDocs(collection(db, 'purchase_orders')),
-                        getDocs(collection(db, 'referral_codes'))
+                        getDocs(collection(db, 'referral_codes')),
+                        getDocs(collection(db, 'support_tickets'))
                     ]);
                     kSnap.forEach(d => { keysMap[d.id] = d.data(); });
                     aSnap.forEach(d => {
@@ -4447,20 +4357,18 @@
                     });
                     oSnap.forEach(d => { ordersMap[d.id] = d.data(); });
                     rSnap.forEach(d => { refsMap[d.id] = d.data(); });
+                    sSnap.forEach(d => { supportMap[d.id] = { id: d.id, ...d.data() }; });
 
                     setLocalStore('mln_license_keys', keysMap);
                     setLocalStore('mln_purchase_orders', ordersMap);
                     setReferralsMap(refsMap);
+                    setLocalStore('mln_support_tickets', supportMap);
                 } catch (e) {
                     console.warn('Admin sync warning:', e);
                 }
             }
-
-            // Render bảng Keys
-            const keysTbody = document.getElementById('admin-keys-tbody');
-            const keyStats = document.getElementById('admin-key-stats');
-            const keysArr = Object.values(keysMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            if (keyStats) keyStats.innerHTML = `<span>Tổng số tài khoản đã cấp quyền: <strong class="text-slate-900 dark:text-white">${keysArr.length}</strong></span>`;
+            renderAdminSupportPanel(supportMap);
+            updateSupportNotificationBadges(supportMap);
             if (keysTbody) {
                 keysTbody.innerHTML = keysArr.length === 0
                     ? '<tr><td colspan="4" class="py-8 text-center text-slate-400">Chưa có mã Key nào được tạo.</td></tr>'
@@ -4552,6 +4460,465 @@
                 bindBtn.classList.remove('hidden');
             }
         }
+
+        // ==========================================
+        // HỆ THỐNG LIÊN HỆ HỖ TRỢ & BÁO CÁO SỰ CỐ TRỰC TIẾP TỚI ADMIN
+        // ==========================================
+        function formatSupportTime(ts) {
+            if (!ts) return '';
+            try {
+                const d = new Date(Number(ts));
+                return d.toLocaleString('vi-VN', {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    day: '2-digit',
+                    month: '2-digit',
+                    year: 'numeric'
+                });
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function updateSupportNotificationBadges(ticketsMap) {
+            const map = ticketsMap || getLocalStore('mln_support_tickets', {});
+            const allList = Object.values(map);
+            const openCount = allList.filter(t => t && t.status !== 'resolved').length;
+
+            // Cập nhật badge cho Admin (trên tab con & nút Admin trên Header)
+            const adminSubBadge = document.getElementById('admin-support-badge');
+            if (adminSubBadge) {
+                adminSubBadge.textContent = openCount;
+                adminSubBadge.classList.toggle('hidden', openCount === 0);
+            }
+            const headerAdminBadge = document.getElementById('header-admin-unread-badge');
+            if (headerAdminBadge) {
+                const isAdm = isAdminAuthenticated || isAdminEmail(currentUserEmail);
+                headerAdminBadge.textContent = openCount;
+                headerAdminBadge.classList.toggle('hidden', !isAdm || openCount === 0);
+            }
+
+            // Cập nhật chấm đỏ cho học viên nếu Admin đã phản hồi mà học viên chưa xem
+            const myEmail = String(currentUserEmail || '').trim().toLowerCase();
+            const unreadReplies = myEmail
+                ? allList.filter(t => t && String(t.email || '').toLowerCase() === myEmail && Boolean(t.adminReply) && !t.userReadReply).length
+                : 0;
+            const headerDot = document.getElementById('header-support-dot');
+            if (headerDot) {
+                headerDot.classList.toggle('hidden', unreadReplies === 0);
+            }
+            const histBadge = document.getElementById('support-history-badge');
+            if (histBadge) {
+                histBadge.textContent = unreadReplies;
+                histBadge.classList.toggle('hidden', unreadReplies === 0);
+            }
+        }
+
+        function startRealtimeSupportListener() {
+            if (supportTicketsUnsubscribe) {
+                try { supportTicketsUnsubscribe(); } catch (e) {}
+                supportTicketsUnsubscribe = null;
+            }
+            const localTickets = getLocalStore('mln_support_tickets', {});
+            updateSupportNotificationBadges(localTickets);
+
+            if (!isFirebaseReady || !db) return;
+            supportListenerReady = false;
+            knownOpenTicketIds = new Set();
+
+            try {
+                supportTicketsUnsubscribe = onSnapshot(collection(db, 'support_tickets'), (snap) => {
+                    const freshMap = {};
+                    const isAdm = isAdminAuthenticated || isAdminEmail(currentUserEmail);
+                    let newlyArrivedForAdmin = 0;
+
+                    snap.forEach(d => {
+                        const item = { id: d.id, ...d.data() };
+                        freshMap[d.id] = item;
+                        if (item.status !== 'resolved') {
+                            if (supportListenerReady && isAdm && !knownOpenTicketIds.has(d.id)) {
+                                newlyArrivedForAdmin++;
+                            }
+                            knownOpenTicketIds.add(d.id);
+                        }
+                    });
+
+                    supportListenerReady = true;
+                    setLocalStore('mln_support_tickets', freshMap);
+                    updateSupportNotificationBadges(freshMap);
+
+                    if (newlyArrivedForAdmin > 0 && isAdm) {
+                        showToast(`🔔 Có ${newlyArrivedForAdmin} tin nhắn hỗ trợ mới từ học viên!`, 'warning');
+                    }
+
+                    // Tự cập nhật giao diện nếu Modal Admin hoặc Modal Hỗ trợ đang mở
+                    const adminModal = document.getElementById('admin-modal');
+                    if (adminModal && !adminModal.classList.contains('hidden') && isAdm) {
+                        renderAdminSupportPanel(freshMap);
+                    }
+                    const supModal = document.getElementById('support-modal');
+                    if (supModal && !supModal.classList.contains('hidden')) {
+                        renderUserSupportHistory(freshMap);
+                    }
+                }, (err) => {
+                    console.warn('Support listener warning:', err);
+                });
+            } catch (e) {
+                console.warn('Support realtime init error:', e);
+            }
+        }
+
+        window.openSupportModal = async function () {
+            const modal = document.getElementById('support-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const isAdm = isAdminAuthenticated || isAdminEmail(currentUserEmail);
+            const shortcut = document.getElementById('support-admin-shortcut');
+            if (shortcut) shortcut.classList.toggle('hidden', !isAdm);
+
+            const ctxEl = document.getElementById('support-context-note');
+            if (ctxEl) {
+                const subjName = typeof getSubject === 'function' ? getSubject().shortName : '';
+                const tabLabels = { dashboard: 'Tổng quan', practice: 'Ôn luyện', exam: 'Thi thử', review: 'Ôn câu sai', search: 'Tra cứu', docs: 'Tài liệu' };
+                const tabLabel = (typeof currentTab !== 'undefined' && tabLabels[currentTab]) ? tabLabels[currentTab] : 'Trang chính';
+                ctxEl.innerHTML = `Tài khoản gửi: <strong class="text-slate-700 dark:text-slate-200">${escapeHtml(currentUserEmail || 'Khách')}</strong> • Ngữ cảnh: <strong>${escapeHtml(subjName)} (${escapeHtml(tabLabel)})</strong>`;
+            }
+
+            window.switchSupportModalTab('send');
+            if (isFirebaseReady && db) {
+                try {
+                    const snap = await getDocs(collection(db, 'support_tickets'));
+                    const map = {};
+                    snap.forEach(d => { map[d.id] = { id: d.id, ...d.data() }; });
+                    setLocalStore('mln_support_tickets', map);
+                    updateSupportNotificationBadges(map);
+                    renderUserSupportHistory(map);
+                } catch (e) {}
+            } else {
+                renderUserSupportHistory();
+            }
+        };
+
+        window.closeSupportModal = function () {
+            const modal = document.getElementById('support-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.openAdminSupportInbox = function () {
+            window.closeSupportModal();
+            window.openAdminModal();
+            window.switchAdminSubTab('support');
+        };
+
+        window.switchSupportModalTab = async function (sub) {
+            const tabSend = document.getElementById('support-tab-send');
+            const tabHist = document.getElementById('support-tab-history');
+            const panSend = document.getElementById('support-panel-send');
+            const panHist = document.getElementById('support-panel-history');
+
+            if (tabSend) {
+                tabSend.className = sub === 'send'
+                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all'
+                    : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+            }
+            if (tabHist) {
+                tabHist.className = sub === 'history'
+                    ? 'py-2 px-3 rounded-xl text-xs font-bold bg-white dark:bg-slate-900 text-primary-600 dark:text-primary-400 shadow-sm transition-all inline-flex items-center justify-center gap-1.5'
+                    : 'py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all inline-flex items-center justify-center gap-1.5';
+            }
+            if (panSend) panSend.classList.toggle('hidden', sub !== 'send');
+            if (panHist) panHist.classList.toggle('hidden', sub !== 'history');
+
+            if (sub === 'history') {
+                const map = getLocalStore('mln_support_tickets', {});
+                const myEmail = String(currentUserEmail || '').trim().toLowerCase();
+                let changed = false;
+                for (const t of Object.values(map)) {
+                    if (t && String(t.email || '').toLowerCase() === myEmail && t.adminReply && !t.userReadReply) {
+                        t.userReadReply = true;
+                        changed = true;
+                        if (isFirebaseReady && db && t.id) {
+                            try { await setDoc(doc(db, 'support_tickets', t.id), { userReadReply: true }, { merge: true }); } catch (e) {}
+                        }
+                    }
+                }
+                if (changed) {
+                    setLocalStore('mln_support_tickets', map);
+                    updateSupportNotificationBadges(map);
+                }
+                renderUserSupportHistory(map);
+            }
+        };
+
+        window.submitSupportTicket = async function () {
+            const catEl = document.getElementById('support-category-select');
+            const subjEl = document.getElementById('support-subject-input');
+            const msgEl = document.getElementById('support-message-input');
+            const contactEl = document.getElementById('support-contact-input');
+            const btn = document.getElementById('btn-submit-support');
+
+            const category = String(catEl?.value || 'Hỗ trợ khác').trim();
+            const title = String(subjEl?.value || '').trim();
+            const message = String(msgEl?.value || '').trim();
+            const contact = String(contactEl?.value || '').trim();
+
+            if (!message || message.length < 5) {
+                showToast('Vui lòng nhập nội dung sự cố hoặc câu hỏi cần hỗ trợ (tối thiểu 5 ký tự)!', 'error');
+                if (msgEl) msgEl.focus();
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Đang gửi tới Admin...';
+            }
+
+            try {
+                const ticketId = 'SUP_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6).toUpperCase();
+                const subjName = typeof getSubject === 'function' ? getSubject().shortName : '';
+                const tabVal = typeof currentTab !== 'undefined' ? currentTab : 'dashboard';
+                const ticketObj = {
+                    id: ticketId,
+                    email: currentUserEmail || 'guest@unknown',
+                    userName: currentUserName || '',
+                    category,
+                    title: title || category,
+                    message,
+                    contact,
+                    contextSubject: subjName,
+                    contextTab: tabVal,
+                    status: 'open',
+                    adminReply: '',
+                    repliedAt: 0,
+                    repliedBy: '',
+                    userReadReply: true,
+                    createdAt: Date.now()
+                };
+
+                const map = getLocalStore('mln_support_tickets', {});
+                map[ticketId] = ticketObj;
+                setLocalStore('mln_support_tickets', map);
+
+                if (isFirebaseReady && db) {
+                    await setDoc(doc(db, 'support_tickets', ticketId), ticketObj, { merge: true });
+                }
+
+                if (subjEl) subjEl.value = '';
+                if (msgEl) msgEl.value = '';
+                if (contactEl) contactEl.value = '';
+
+                updateSupportNotificationBadges(map);
+                showToast('Đã gửi yêu cầu hỗ trợ thành công! Admin sẽ phản hồi sớm nhất.', 'success');
+                window.switchSupportModalTab('history');
+            } catch (err) {
+                console.warn('Submit support ticket error:', err);
+                showToast('Không thể gửi tin nhắn lúc này: ' + (err?.message || err), 'error');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '📨 Gửi yêu cầu tới Admin';
+                }
+            }
+        };
+
+        function renderUserSupportHistory(ticketsMap) {
+            const listEl = document.getElementById('support-user-history-list');
+            if (!listEl) return;
+            const map = ticketsMap || getLocalStore('mln_support_tickets', {});
+            const myEmail = String(currentUserEmail || '').trim().toLowerCase();
+            const myTickets = Object.values(map)
+                .filter(t => t && String(t.email || '').toLowerCase() === myEmail)
+                .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            if (myTickets.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-6 text-center rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+                        Bạn chưa gửi yêu cầu hỗ trợ hoặc báo cáo sự cố nào.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = myTickets.map(t => {
+                const resolved = t.status === 'resolved';
+                return `
+                    <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-lg bg-primary-100 dark:bg-primary-950 text-primary-700 dark:text-primary-300 font-bold text-[11px]">${escapeHtml(t.category || 'Hỗ trợ')}</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${resolved ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'}">
+                                ${resolved ? '✓ Đã xử lý' : '⏳ Chờ Admin'}
+                            </span>
+                        </div>
+                        <p class="font-bold text-slate-900 dark:text-white text-sm">${escapeHtml(t.title || '')}</p>
+                        <p class="text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(t.message || '')}</p>
+                        <p class="text-[10px] text-slate-400">Gửi lúc: ${formatSupportTime(t.createdAt)}</p>
+                        ${t.adminReply ? `
+                            <div class="mt-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 space-y-1">
+                                <p class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">💬 Phản hồi từ Admin (${formatSupportTime(t.repliedAt)}):</p>
+                                <p class="text-slate-800 dark:text-slate-100 whitespace-pre-line leading-relaxed">${escapeHtml(t.adminReply)}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderAdminSupportPanel(ticketsMap) {
+            const listEl = document.getElementById('admin-support-list');
+            if (!listEl) return;
+            const map = ticketsMap || getLocalStore('mln_support_tickets', {});
+            const arr = Object.values(map).sort((a, b) => {
+                const aOpen = a.status !== 'resolved' ? 1 : 0;
+                const bOpen = b.status !== 'resolved' ? 1 : 0;
+                if (aOpen !== bOpen) return bOpen - aOpen;
+                return (b.createdAt || 0) - (a.createdAt || 0);
+            });
+
+            if (arr.length === 0) {
+                listEl.innerHTML = `
+                    <div class="p-8 text-center rounded-2xl border border-slate-200 dark:border-slate-800 text-xs sm:text-sm text-slate-400">
+                        Hiện chưa có tin nhắn hỗ trợ hoặc báo cáo sự cố nào từ học viên.
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = arr.map(t => {
+                const resolved = t.status === 'resolved';
+                const safeId = escapeHtml(t.id);
+                return `
+                    <div class="p-4 rounded-2xl border ${resolved ? 'border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60' : 'border-rose-200 dark:border-rose-900/70 bg-white dark:bg-slate-900 shadow-sm'} space-y-3 text-xs sm:text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex flex-wrap items-center gap-2 min-w-0">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${resolved ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950/70 dark:text-rose-300'}">
+                                    ${resolved ? '✓ Đã xử lý' : '🔴 Mới / Chờ xử lý'}
+                                </span>
+                                <span class="px-2 py-0.5 rounded-lg bg-primary-50 dark:bg-primary-950 text-primary-700 dark:text-primary-300 text-[11px] font-bold">${escapeHtml(t.category || 'Hỗ trợ')}</span>
+                                <strong class="text-slate-900 dark:text-white truncate">${escapeHtml(t.email || 'Ẩn danh')}</strong>
+                            </div>
+                            <span class="text-[11px] text-slate-400">${formatSupportTime(t.createdAt)}</span>
+                        </div>
+
+                        <div class="space-y-1">
+                            <p class="font-bold text-slate-900 dark:text-white">${escapeHtml(t.title || '')}</p>
+                            <p class="text-slate-600 dark:text-slate-300 whitespace-pre-line leading-relaxed text-xs sm:text-sm">${escapeHtml(t.message || '')}</p>
+                            <p class="text-[11px] text-slate-400">
+                                ${t.contact ? `📞 Liên hệ: <strong class="text-slate-600 dark:text-slate-300">${escapeHtml(t.contact)}</strong> • ` : ''}
+                                ${t.contextSubject ? `📘 Môn: ${escapeHtml(t.contextSubject)} (${escapeHtml(t.contextTab || '')})` : ''}
+                            </p>
+                        </div>
+
+                        ${t.adminReply ? `
+                            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs space-y-1">
+                                <p class="font-bold text-emerald-700 dark:text-emerald-300">Phản hồi đã gửi (${formatSupportTime(t.repliedAt)}):</p>
+                                <p class="text-slate-700 dark:text-slate-200 whitespace-pre-line">${escapeHtml(t.adminReply)}</p>
+                            </div>
+                        ` : ''}
+
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <input type="text" id="admin-reply-input-${safeId}" value="${escapeHtml(t.adminReply || '')}" placeholder="Nhập câu trả lời trực tiếp cho học viên..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500">
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="window.adminReplySupportTicket('${safeId}')" class="px-3 py-2 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-colors">
+                                        Gửi trả lời
+                                    </button>
+                                    ${!resolved ? `
+                                        <button type="button" onclick="window.adminMarkSupportResolved('${safeId}')" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+                                            Xong
+                                        </button>
+                                    ` : ''}
+                                    <button type="button" onclick="window.adminDeleteSupportTicket('${safeId}')" class="px-2.5 py-2 rounded-xl bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-600 text-rose-600 dark:text-rose-400 hover:text-white text-xs font-bold transition-colors">
+                                        Xóa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.refreshAdminSupportTickets = async function () {
+            if (isFirebaseReady && db) {
+                try {
+                    const snap = await getDocs(collection(db, 'support_tickets'));
+                    const map = {};
+                    snap.forEach(d => { map[d.id] = { id: d.id, ...d.data() }; });
+                    setLocalStore('mln_support_tickets', map);
+                    renderAdminSupportPanel(map);
+                    updateSupportNotificationBadges(map);
+                    showToast('Đã làm mới danh sách hỗ trợ!', 'info');
+                    return;
+                } catch (e) {}
+            }
+            renderAdminSupportPanel();
+        };
+
+        window.adminReplySupportTicket = async function (ticketId) {
+            const input = document.getElementById('admin-reply-input-' + ticketId);
+            const replyText = String(input?.value || '').trim();
+            if (!replyText) {
+                showToast('Vui lòng nhập nội dung trả lời trước khi gửi!', 'warning');
+                return;
+            }
+            const map = getLocalStore('mln_support_tickets', {});
+            const target = map[ticketId];
+            if (!target) return;
+
+            const updates = {
+                adminReply: replyText,
+                repliedAt: Date.now(),
+                repliedBy: currentUserEmail || 'Admin',
+                status: 'resolved',
+                userReadReply: false
+            };
+            map[ticketId] = { ...target, ...updates };
+            setLocalStore('mln_support_tickets', map);
+
+            if (isFirebaseReady && db) {
+                try {
+                    await setDoc(doc(db, 'support_tickets', ticketId), updates, { merge: true });
+                } catch (e) {}
+            }
+            renderAdminSupportPanel(map);
+            updateSupportNotificationBadges(map);
+            showToast('Đã gửi phản hồi trực tiếp tới học viên!', 'success');
+        };
+
+        window.adminMarkSupportResolved = async function (ticketId) {
+            const map = getLocalStore('mln_support_tickets', {});
+            const target = map[ticketId];
+            if (!target) return;
+            map[ticketId] = { ...target, status: 'resolved' };
+            setLocalStore('mln_support_tickets', map);
+            if (isFirebaseReady && db) {
+                try {
+                    await setDoc(doc(db, 'support_tickets', ticketId), { status: 'resolved' }, { merge: true });
+                } catch (e) {}
+            }
+            renderAdminSupportPanel(map);
+            updateSupportNotificationBadges(map);
+            showToast('Đã đánh dấu xử lý xong!', 'success');
+        };
+
+        window.adminDeleteSupportTicket = function (ticketId) {
+            showConfirmModal('Xóa tin nhắn hỗ trợ?', 'Bạn có chắc chắn muốn xóa tin nhắn hỗ trợ này khỏi hệ thống không?', async () => {
+                const map = getLocalStore('mln_support_tickets', {});
+                delete map[ticketId];
+                setLocalStore('mln_support_tickets', map);
+                if (isFirebaseReady && db) {
+                    try { await deleteDoc(doc(db, 'support_tickets', ticketId)); } catch (e) {}
+                }
+                renderAdminSupportPanel(map);
+                updateSupportNotificationBadges(map);
+                showToast('Đã xóa tin nhắn hỗ trợ!', 'info');
+            });
+        };
 
         // Khởi chạy hệ thống xác thực khi trang sẵn sàng
         initFirebaseServices();
