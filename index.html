@@ -2323,6 +2323,13 @@
                                 </select>
                             </div>
                         </div>
+                        <label class="flex items-center gap-3 p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 cursor-pointer select-none border border-transparent hover:border-primary-400/50 transition-colors">
+                            <input type="checkbox" id="exam-shuffle-opts" class="w-4 h-4 rounded text-primary-600 focus:ring-primary-500 accent-primary-600">
+                            <div>
+                                <span class="block text-sm font-bold text-slate-900 dark:text-white">Đảo thứ tự đáp án (A, B, C, D)</span>
+                                <span class="block text-[11px] text-slate-500 dark:text-slate-400">Trộn ngẫu nhiên vị trí các đáp án trong mỗi câu hỏi</span>
+                            </div>
+                        </label>
                         <button onclick="window.startNewExam()" class="w-full py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-primary-600/25 transition-all">
                             Bắt đầu tính giờ làm bài →
                         </button>
@@ -2427,7 +2434,23 @@
             const subj = getSubject();
             const count = parseInt(document.getElementById('exam-count-select')?.value || '40', 10);
             const mins = parseInt(document.getElementById('exam-time-select')?.value || '45', 10);
-            const pool = [...subj.questions].sort(() => Math.random() - 0.5).slice(0, Math.min(count, subj.questions.length));
+            const shuffleOpts = Boolean(document.getElementById('exam-shuffle-opts')?.checked);
+            const pool = [...subj.questions]
+                .sort(() => Math.random() - 0.5)
+                .slice(0, Math.min(count, subj.questions.length))
+                .map(q => {
+                    if (!shuffleOpts) return q;
+                    const indexed = q.opts.map((text, idx) => ({ text, isCorrect: idx === q.ans }));
+                    for (let i = indexed.length - 1; i > 0; i--) {
+                        const j = Math.floor(Math.random() * (i + 1));
+                        [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+                    }
+                    return {
+                        ...q,
+                        opts: indexed.map(item => item.text),
+                        ans: indexed.findIndex(item => item.isCorrect)
+                    };
+                });
             examState = {
                 status: 'running',
                 count: pool.length,
