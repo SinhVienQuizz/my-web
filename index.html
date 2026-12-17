@@ -82,7 +82,16 @@
         /* Khoảng đệm đáy cho thanh điều hướng mobile cố định dưới cùng */
         @media (max-width: 1023px) {
             body {
-                padding-bottom: 4.5rem;
+                padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+            }
+            #mobile-bottom-navigation {
+                padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+            }
+            #floating-support-widget {
+                bottom: calc(5rem + env(safe-area-inset-bottom));
+            }
+            #toast-container {
+                bottom: calc(9rem + env(safe-area-inset-bottom));
             }
         }
     </style>
@@ -132,8 +141,8 @@
     </section>
 
     <!-- Cổng xác thực tài khoản Google & Mã Key kích hoạt -->
-    <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 fade-in my-auto">
+    <div id="auth-gate" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/80 backdrop-blur-md overflow-y-auto">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-h-[95dvh] overflow-y-auto max-w-md w-full p-5 sm:p-8 shadow-2xl border border-slate-200 dark:border-slate-800 fade-in my-auto">
             <!-- Biểu tượng ổ khóa (Chạm 5 lần liên tiếp để mở bảng Quản trị Key) -->
             <div class="flex flex-col items-center text-center mb-6">
                 <div onclick="window.handleSecretAdminTap()" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-primary-600 to-indigo-500 flex items-center justify-center text-white shadow-lg shadow-primary-500/30 mb-4 cursor-pointer select-none active:scale-95 transition-transform" title="Hệ thống ôn luyện bảo mật">
@@ -166,11 +175,16 @@
                     <span>Đăng nhập bằng tài khoản Google</span>
                 </button>
 
+                <button type="button" onclick="window.openAdminModal()" class="w-full min-h-12 py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 shadow-sm flex items-center justify-center gap-2.5 transition-all active:scale-[0.99]">
+                    <svg class="w-5 h-5 text-primary-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-7a2 2 0 00-2-2H6a2 2 0 00-2 2v7a2 2 0 002 2zm10-11V7a4 4 0 00-8 0v3h8z"/></svg>
+                    <span>Đăng nhập cho Admin</span>
+                </button>
+
                 <!-- Nhập trực tiếp địa chỉ Gmail (luôn hiển thị sẵn để dùng được trên mọi trình duyệt/Safari) -->
                 <div id="gate-fallback-box" class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
                     <p class="text-xs text-slate-500 dark:text-slate-400 font-medium text-center">Hoặc nhập trực tiếp địa chỉ Gmail của bạn:</p>
-                    <div class="flex gap-2">
-                        <input type="email" id="fallback-gmail-input" onkeydown="if(event.key==='Enter') window.submitFallbackGmail()" placeholder="tenban@gmail.com" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="email" id="fallback-gmail-input" autocomplete="email" inputmode="email" onkeydown="if(event.key==='Enter') window.submitFallbackGmail()" placeholder="tenban@gmail.com" class="flex-1 min-w-0 px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500">
                         <button onclick="window.submitFallbackGmail()" class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold transition-colors">Tiếp tục</button>
                     </div>
                 </div>
@@ -444,7 +458,7 @@
 
     <!-- Modal Quản trị Key, Đơn hàng & Mã giới thiệu (Admin Panel) -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/70 backdrop-blur-sm">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 fade-in overflow-hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-4xl w-full max-h-[96dvh] flex flex-col shadow-2xl border border-slate-200 dark:border-slate-800 fade-in overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <span class="w-8 h-8 rounded-xl bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">🔑</span>
@@ -458,7 +472,7 @@
             <!-- Form đăng nhập Admin -->
             <div id="admin-login-view" class="p-6 sm:p-8 max-w-sm mx-auto w-full text-center space-y-4">
                 <p class="text-sm text-slate-600 dark:text-slate-300">Khu vực dành riêng cho Quản trị viên. Vui lòng nhập mật khẩu xác thực.</p>
-                <input type="password" id="admin-password-input" placeholder="Nhập mật khẩu Quản trị viên..." onkeydown="if(event.key==='Enter') window.verifyAdminPassword()" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary-500">
+                <input type="password" id="admin-password-input" autocomplete="current-password" placeholder="Nhập mật khẩu Quản trị viên..." onkeydown="if(event.key==='Enter') window.verifyAdminPassword()" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <button onclick="window.verifyAdminPassword()" class="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm transition-colors">
                     Đăng nhập Quản trị
                 </button>
@@ -659,6 +673,22 @@
                         <div id="admin-emails-list" class="flex flex-wrap gap-2 pt-1"></div>
                     </div>
 
+                    <div class="p-4 rounded-2xl bg-indigo-50/80 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-3">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Mật khẩu chung cho tất cả Admin</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Mật khẩu mới được lưu đồng bộ qua Firebase và áp dụng cho các tài khoản Admin hiện có cũng như được thêm sau này.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                            <input type="password" id="admin-current-password" autocomplete="current-password" placeholder="Mật khẩu hiện tại" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="password" id="admin-new-password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <input type="password" id="admin-confirm-password" autocomplete="new-password" onkeydown="if(event.key==='Enter') window.changeSharedAdminPassword()" placeholder="Nhập lại mật khẩu mới" class="min-w-0 px-3.5 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <span id="admin-password-sync-status" class="text-[11px] text-slate-500 dark:text-slate-400">Đổi mật khẩu cần kết nối Firebase để đồng bộ cho các Admin.</span>
+                            <button type="button" onclick="window.changeSharedAdminPassword()" class="w-full sm:w-auto min-h-11 px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition-colors">Lưu mật khẩu chung</button>
+                        </div>
+                    </div>
+
                     <!-- Cấu hình Firebase Firestore Đồng bộ Đám mây & Sao lưu JSON -->
                     <div class="p-4 rounded-2xl bg-sky-50/80 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 space-y-3">
                         <div>
@@ -767,7 +797,7 @@
     </header>
 
     <!-- Thanh điều hướng cố định dưới đáy màn hình dành riêng cho Điện thoại & Tablet (< 1024px) -->
-    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+    <nav id="mobile-bottom-navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
         <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
             <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
@@ -3205,8 +3235,13 @@
 
         // URL Google Apps Script upload tài liệu lên Drive 5 TB
         const DEFAULT_DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbwdEBHDO4rsUnPcQNzHYy8cgUWFzjHebRWIta1d07YkQDEG6-mE4zyj55zJVEpLak7F/exec';
-        const ADMIN_PASSWORD = 'admin';
+        const LEGACY_ADMIN_PASSWORD = 'admin';
+        const ADMIN_ACCESS_COLLECTION = 'app_settings';
+        const ADMIN_ACCESS_DOCUMENT = 'admin_access';
         const DEFAULT_ADMIN_EMAILS = ['nnad5706@gmail.com'];
+        let sharedAdminEmails = [];
+        let cachedAdminAccessSettings = null;
+        let adminAccessReadFailed = false;
 
         let app = null, auth = null, db = null, isFirebaseReady = false;
         let currentUserEmail = '';
@@ -3441,9 +3476,39 @@
         }
 
         function getAdminEmailsList() {
-            const saved = getLocalStore('mln_admin_emails', null);
-            const list = Array.isArray(saved) && saved.length > 0 ? saved : DEFAULT_ADMIN_EMAILS;
-            return Array.from(new Set([...DEFAULT_ADMIN_EMAILS, ...list].map(e => String(e).trim().toLowerCase()).filter(Boolean)));
+            const saved = getLocalStore('mln_admin_emails', []);
+            const localList = Array.isArray(saved) ? saved : [];
+            return Array.from(new Set([...DEFAULT_ADMIN_EMAILS, ...localList, ...sharedAdminEmails].map(e => String(e).trim().toLowerCase()).filter(Boolean)));
+        }
+
+        async function refreshAdminAccessSettings() {
+            const localCache = getLocalStore('mln_admin_access_cache', null);
+            if (!isFirebaseReady || !db) {
+                adminAccessReadFailed = false;
+                cachedAdminAccessSettings = localCache;
+                sharedAdminEmails = Array.isArray(localCache?.adminEmails) ? localCache.adminEmails : [];
+                return cachedAdminAccessSettings;
+            }
+            try {
+                const snap = await getDoc(doc(db, ADMIN_ACCESS_COLLECTION, ADMIN_ACCESS_DOCUMENT));
+                if (!snap.exists()) {
+                    adminAccessReadFailed = false;
+                    cachedAdminAccessSettings = null;
+                    return null;
+                }
+                const settings = snap.data() || {};
+                adminAccessReadFailed = false;
+                cachedAdminAccessSettings = settings;
+                sharedAdminEmails = Array.isArray(settings.adminEmails) ? settings.adminEmails : [];
+                setLocalStore('mln_admin_access_cache', settings);
+                return settings;
+            } catch (err) {
+                console.warn('Admin settings sync warning:', err);
+                adminAccessReadFailed = true;
+                cachedAdminAccessSettings = localCache;
+                sharedAdminEmails = Array.isArray(localCache?.adminEmails) ? localCache.adminEmails : [];
+                return cachedAdminAccessSettings;
+            }
         }
 
         function isAdminEmail(email) {
@@ -3680,6 +3745,7 @@
         async function checkUserActivationStatus(email) {
             const cleanEmail = String(email || '').trim().toLowerCase();
             if (!cleanEmail) return;
+            await refreshAdminAccessSettings();
             currentUserEmail = cleanEmail;
             localStorage.setItem('mln_last_user_email', cleanEmail);
             showGateStep('loading');
@@ -3783,6 +3849,11 @@
 
             try {
                 showGateStep('loading');
+                const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+                if (isMobileBrowser) {
+                    await signInWithRedirect(auth, provider);
+                    return;
+                }
                 const res = await signInWithPopup(auth, provider);
                 if (res && res.user && res.user.email) {
                     currentUserName = res.user.displayName || '';
@@ -4306,17 +4377,125 @@
             if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
         };
 
-        window.verifyAdminPassword = function () {
-            const val = String(document.getElementById('admin-password-input')?.value || '');
-            if (val === ADMIN_PASSWORD) {
+        function bytesToBase64(bytes) {
+            let binary = '';
+            for (const byte of bytes) binary += String.fromCharCode(byte);
+            return btoa(binary);
+        }
+
+        async function deriveAdminPasswordHash(password, saltBase64) {
+            if (!window.crypto?.subtle) throw new Error('Trình duyệt cần HTTPS để bảo vệ mật khẩu Admin.');
+            const salt = Uint8Array.from(atob(saltBase64), char => char.charCodeAt(0));
+            const material = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: 180000, hash: 'SHA-256' }, material, 256);
+            return bytesToBase64(new Uint8Array(bits));
+        }
+
+        async function createAdminPasswordRecord(password) {
+            const salt = crypto.getRandomValues(new Uint8Array(16));
+            const saltBase64 = bytesToBase64(salt);
+            return { passwordSalt: saltBase64, passwordHash: await deriveAdminPasswordHash(password, saltBase64) };
+        }
+
+        async function matchesAdminPassword(password, settings) {
+            if (!settings?.passwordHash || !settings?.passwordSalt) return password === LEGACY_ADMIN_PASSWORD;
+            const actual = await deriveAdminPasswordHash(password, settings.passwordSalt);
+            return actual === settings.passwordHash;
+        }
+
+        window.verifyAdminPassword = async function () {
+            const input = document.getElementById('admin-password-input');
+            const button = document.querySelector('#admin-login-view button[onclick*="verifyAdminPassword"]');
+            const val = String(input?.value || '');
+            if (!val) {
+                showToast('Vui lòng nhập mật khẩu Admin.', 'warning');
+                input?.focus();
+                return;
+            }
+            if (button) { button.disabled = true; button.textContent = 'Đang xác thực...'; }
+            try {
+                const settings = await refreshAdminAccessSettings();
+                if (adminAccessReadFailed && !settings) throw new Error('Không thể đọc cài đặt Admin từ Firebase. Hãy kiểm tra kết nối và quyền Firestore.');
+                if (!(await matchesAdminPassword(val, settings))) {
+                    showToast('Sai mật khẩu Quản trị viên!', 'error');
+                    input?.select();
+                    return;
+                }
                 isAdminAuthenticated = true;
                 document.getElementById('admin-login-view')?.classList.add('hidden');
                 document.getElementById('admin-dashboard-view')?.classList.remove('hidden');
                 updateHeaderUserUI();
                 renderAdminDashboard();
                 showToast('Đăng nhập Quản trị viên thành công!', 'success');
-            } else {
-                showToast('Sai mật khẩu Quản trị viên!', 'error');
+                if (!settings?.passwordHash && isFirebaseReady && db) {
+                    try {
+                        const legacyRecord = await createAdminPasswordRecord(LEGACY_ADMIN_PASSWORD);
+                        const migrated = { ...legacyRecord, adminEmails: getAdminEmailsList(), updatedAt: Date.now() };
+                        await setDoc(doc(db, ADMIN_ACCESS_COLLECTION, ADMIN_ACCESS_DOCUMENT), migrated, { merge: true });
+                        cachedAdminAccessSettings = { ...settings, ...migrated };
+                        setLocalStore('mln_admin_access_cache', cachedAdminAccessSettings);
+                    } catch (err) {
+                        console.warn('Legacy admin password sync warning:', err);
+                        showToast('Đăng nhập được nhưng chưa đồng bộ cấu hình Admin lên Firebase.', 'warning');
+                    }
+                }
+            } catch (err) {
+                console.warn('Admin login error:', err);
+                showToast(err?.message || 'Không thể xác thực Admin lúc này.', 'error');
+            } finally {
+                if (button) { button.disabled = false; button.textContent = 'Đăng nhập Quản trị'; }
+            }
+        };
+
+        window.changeSharedAdminPassword = async function () {
+            if (!isAdminAuthenticated && !isAdminEmail(currentUserEmail)) {
+                showToast('Bạn cần đăng nhập Admin trước khi đổi mật khẩu.', 'error');
+                return;
+            }
+            const current = String(document.getElementById('admin-current-password')?.value || '');
+            const next = String(document.getElementById('admin-new-password')?.value || '');
+            const confirm = String(document.getElementById('admin-confirm-password')?.value || '');
+            if (!isFirebaseReady || !db) {
+                showToast('Cần kết nối Firebase để đồng bộ mật khẩu chung cho tất cả Admin.', 'error');
+                return;
+            }
+            if (next.length < 8) {
+                showToast('Mật khẩu mới cần có ít nhất 8 ký tự.', 'warning');
+                return;
+            }
+            if (next !== confirm) {
+                showToast('Hai mật khẩu mới chưa trùng khớp.', 'error');
+                return;
+            }
+            const button = document.querySelector('#admin-panel-settings button[onclick*="changeSharedAdminPassword"]');
+            if (button) { button.disabled = true; button.textContent = 'Đang đồng bộ...'; }
+            try {
+                const settings = await refreshAdminAccessSettings();
+                if (adminAccessReadFailed && !settings) throw new Error('Không thể đọc cài đặt Admin từ Firebase. Hãy kiểm tra kết nối và quyền Firestore.');
+                if (!(await matchesAdminPassword(current, settings))) {
+                    showToast('Mật khẩu hiện tại không chính xác.', 'error');
+                    return;
+                }
+                const credential = await createAdminPasswordRecord(next);
+                const updated = {
+                    ...credential,
+                    adminEmails: getAdminEmailsList(),
+                    updatedAt: Date.now(),
+                    updatedBy: currentUserEmail || 'Admin'
+                };
+                await setDoc(doc(db, ADMIN_ACCESS_COLLECTION, ADMIN_ACCESS_DOCUMENT), updated, { merge: true });
+                cachedAdminAccessSettings = { ...settings, ...updated };
+                setLocalStore('mln_admin_access_cache', cachedAdminAccessSettings);
+                ['admin-current-password', 'admin-new-password', 'admin-confirm-password'].forEach(id => {
+                    const field = document.getElementById(id);
+                    if (field) field.value = '';
+                });
+                showToast('Đã đổi và đồng bộ mật khẩu chung cho tất cả Admin.', 'success');
+            } catch (err) {
+                console.warn('Shared admin password update error:', err);
+                showToast('Không thể lưu mật khẩu chung lên Firebase: ' + (err?.message || err), 'error');
+            } finally {
+                if (button) { button.disabled = false; button.textContent = 'Lưu mật khẩu chung'; }
             }
         };
 
@@ -4698,29 +4877,55 @@
             showToast('Đã lưu cấu hình tự động kiểm tra ngân hàng!', 'success');
         };
 
-        window.addAdminEmail = function () {
+        window.addAdminEmail = async function () {
+            if (!isAdminAuthenticated && !isAdminEmail(currentUserEmail)) {
+                showToast('Bạn cần đăng nhập Admin trước khi thêm tài khoản.', 'error');
+                return;
+            }
             const input = document.getElementById('admin-new-email-input');
             const em = String(input?.value || '').trim().toLowerCase();
-            if (!em || !em.includes('@')) {
+            if (!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) {
                 showToast('Vui lòng nhập địa chỉ Gmail hợp lệ!', 'error');
                 return;
             }
-            const list = getAdminEmailsList();
-            if (!list.includes(em)) list.push(em);
-            setLocalStore('mln_admin_emails', list);
-            if (input) input.value = '';
-            showToast(`Đã thêm ${em} vào danh sách Admin!`, 'success');
-            renderAdminDashboard();
+            const list = Array.from(new Set([...getAdminEmailsList(), em]));
+            try {
+                if (isFirebaseReady && db) {
+                    await setDoc(doc(db, ADMIN_ACCESS_COLLECTION, ADMIN_ACCESS_DOCUMENT), {
+                        adminEmails: list,
+                        updatedAt: Date.now(),
+                        updatedBy: currentUserEmail || 'Admin'
+                    }, { merge: true });
+                }
+                sharedAdminEmails = list;
+                setLocalStore('mln_admin_emails', list);
+                if (input) input.value = '';
+                showToast(isFirebaseReady && db ? `Đã thêm và đồng bộ ${em} vào danh sách Admin.` : `Đã thêm ${em} trên thiết bị này; hãy kết nối Firebase để đồng bộ.`, 'success');
+                renderAdminDashboard();
+            } catch (err) {
+                showToast('Không thể đồng bộ tài khoản Admin: ' + (err?.message || err), 'error');
+            }
         };
 
-        window.setCurrentUserAsAdmin = function () {
-            if (!currentUserEmail) return;
-            const list = getAdminEmailsList();
-            if (!list.includes(currentUserEmail)) list.push(currentUserEmail);
-            setLocalStore('mln_admin_emails', list);
-            updateHeaderUserUI();
-            showToast(`Đã gán ${currentUserEmail} làm Admin!`, 'success');
-            renderAdminDashboard();
+        window.setCurrentUserAsAdmin = async function () {
+            if (!currentUserEmail || (!isAdminAuthenticated && !isAdminEmail(currentUserEmail))) return;
+            const list = Array.from(new Set([...getAdminEmailsList(), currentUserEmail]));
+            try {
+                if (isFirebaseReady && db) {
+                    await setDoc(doc(db, ADMIN_ACCESS_COLLECTION, ADMIN_ACCESS_DOCUMENT), {
+                        adminEmails: list,
+                        updatedAt: Date.now(),
+                        updatedBy: currentUserEmail
+                    }, { merge: true });
+                }
+                sharedAdminEmails = list;
+                setLocalStore('mln_admin_emails', list);
+                updateHeaderUserUI();
+                showToast(`Đã gán ${currentUserEmail} làm Admin.`, 'success');
+                renderAdminDashboard();
+            } catch (err) {
+                showToast('Không thể đồng bộ tài khoản Admin: ' + (err?.message || err), 'error');
+            }
         };
 
         window.saveFirebaseConfigFromAdmin = function () {
@@ -5400,32 +5605,45 @@
                 'Xóa tài liệu?',
                 `Bạn có chắc chắn muốn xóa tài liệu "${target.title || target.fileName}" không? Thao tác này không thể hoàn tác.`,
                 async () => {
+                    let driveDeleted = false;
                     try {
-                        if (isFirebaseReady && db) {
-                            await deleteDoc(doc(db, 'shared_docs', docId));
-                        }
-                        docsState.files = docsState.files.filter(item => item.id !== docId);
-                        renderCurrentTab();
-                        showToast('Đã xóa tài liệu thành công!', 'success');
-
-                        // Gửi lệnh đưa file vào thùng rác trên Google Drive (nếu có fileId)
                         let driveFileId = target.fileId || '';
                         if (!driveFileId && target.viewUrl) {
                             const m = String(target.viewUrl).match(/\/d\/([^/]+)/);
                             if (m && m[1]) driveFileId = m[1];
                         }
+                        if (!driveFileId) throw new Error('Tài liệu không có mã file Google Drive nên chưa thể xóa an toàn.');
+
                         const uploadUrl = localStorage.getItem('mln_drive_upload_url') || DEFAULT_DRIVE_UPLOAD_URL;
-                        if (driveFileId && uploadUrl) {
-                            fetch(uploadUrl, {
-                                method: 'POST',
-                                mode: 'cors',
-                                redirect: 'follow',
-                                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                                body: JSON.stringify({ action: 'delete', fileId: driveFileId })
-                            }).catch(() => {});
+                        if (!uploadUrl) throw new Error('Thiếu URL Google Apps Script để xóa file trên Drive.');
+                        const response = await fetch(uploadUrl, {
+                            method: 'POST',
+                            mode: 'cors',
+                            redirect: 'follow',
+                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                            body: JSON.stringify({ action: 'delete', fileId: driveFileId })
+                        });
+                        const responseText = await response.text();
+                        let result;
+                        try { result = JSON.parse(responseText); }
+                        catch (parseErr) { throw new Error('Google Apps Script không trả về JSON xác nhận xóa.'); }
+                        if (!response.ok || !result?.ok) {
+                            throw new Error(result?.error || `Google Drive từ chối xóa file (HTTP ${response.status}).`);
                         }
+                        driveDeleted = true;
+
+                        if (isFirebaseReady && db) await deleteDoc(doc(db, 'shared_docs', docId));
+                        docsState.files = docsState.files.filter(item => item.id !== docId);
+                        renderCurrentTab();
+                        showToast('Đã xóa tài liệu khỏi Google Drive và kho chia sẻ.', 'success');
                     } catch (err) {
-                        showToast('Không thể xóa tài liệu: ' + (err?.message || err), 'error');
+                        if (driveDeleted) {
+                            docsState.files = docsState.files.filter(item => item.id !== docId);
+                            renderCurrentTab();
+                            showToast('File đã xóa khỏi Drive nhưng chưa xóa được bản ghi Firebase: ' + (err?.message || err), 'warning');
+                        } else {
+                            showToast('Chưa xóa tài liệu. Google Drive báo lỗi: ' + (err?.message || err), 'error');
+                        }
                     }
                 }
             );
