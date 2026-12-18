@@ -498,6 +498,9 @@
                     <button onclick="window.switchAdminSubTab('keys')" id="admin-subtab-keys" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
                         <span data-ui-vi="🔑 Cấp &amp; Quản lý Key" data-ui-en="🔑 Issue &amp; Manage Keys">🔑 Cấp & Quản lý Key</span>
                     </button>
+                    <button onclick="window.switchAdminSubTab('forum')" id="admin-subtab-forum" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
+                        <span data-ui-vi="💬 Diễn đàn" data-ui-en="💬 Forum">💬 Diễn đàn</span><span id="admin-forum-count" class="hidden ml-1 px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px]">0</span>
+                    </button>
                     <button onclick="window.switchAdminSubTab('settings')" id="admin-subtab-settings" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 transition-colors">
                         <span data-ui-vi="🏦 Cài đặt Bank &amp; Admin" data-ui-en="🏦 Bank &amp; Admin Settings">🏦 Cài đặt Bank & Admin</span>
                     </button>
@@ -599,6 +602,29 @@
                             <tbody id="admin-keys-tbody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
                         </table>
                     </div>
+                </div>
+
+                <div id="admin-panel-forum" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-blue-50/80 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800/70 space-y-3">
+                        <button type="button" onclick="window.connectForumGoogle()" class="min-h-10 px-3 rounded-xl bg-white dark:bg-slate-800 border border-blue-200 dark:border-blue-800 text-xs font-bold" data-ui-vi="Kết nối Gmail với diễn đàn" data-ui-en="Connect Google to the forum">Kết nối Gmail với diễn đàn</button>
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300" data-ui-vi="Cài đặt ảnh diễn đàn lên Google Drive" data-ui-en="Forum image upload to Google Drive">Cài đặt ảnh diễn đàn lên Google Drive</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1" data-ui-vi="Dán URL Apps Script riêng theo hướng dẫn. Ảnh sẽ được lưu trong thư mục PictureChat và URL được đồng bộ qua Firebase cho mọi người." data-ui-en="Paste the separate Apps Script URL from the setup guide. Images are saved in the PictureChat folder and the URL syncs to everyone through Firebase.">Dán URL Apps Script riêng theo hướng dẫn. Ảnh sẽ được lưu trong thư mục PictureChat và URL được đồng bộ qua Firebase cho mọi người.</p>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input id="admin-forum-drive-url" type="url" inputmode="url" placeholder="https://script.google.com/macros/s/.../exec" data-ui-placeholder-vi="https://script.google.com/macros/s/.../exec" data-ui-placeholder-en="https://script.google.com/macros/s/.../exec" class="min-w-0 flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <button type="button" onclick="window.saveForumDriveUploadUrl()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs sm:text-sm" data-ui-vi="Lưu URL cho mọi người" data-ui-en="Save URL for everyone">Lưu URL cho mọi người</button>
+                        </div>
+                        <a href="forum-chat-drive/HUONG_DAN_DIEN_DAN.md" target="_blank" rel="noopener" class="inline-flex text-xs font-bold text-blue-700 dark:text-blue-300 underline" data-ui-vi="Mở hướng dẫn tạo Apps Script ảnh" data-ui-en="Open the image Apps Script setup guide">Mở hướng dẫn tạo Apps Script ảnh</a>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="font-bold text-slate-900 dark:text-white" data-ui-vi="Báo cáo vi phạm diễn đàn" data-ui-en="Forum reports">Báo cáo vi phạm diễn đàn</h4>
+                            <p class="text-xs text-slate-500 dark:text-slate-400" data-ui-vi="Xem Gmail, biệt danh và nội dung gốc; có thể ẩn tin và cấm chat theo thời hạn." data-ui-en="Review the Gmail, nickname, and original content; hide posts or ban chat for a chosen period.">Xem Gmail, biệt danh và nội dung gốc; có thể ẩn tin và cấm chat theo thời hạn.</p>
+                        </div>
+                        <button type="button" onclick="window.refreshForumReports()" class="min-h-10 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold" data-ui-vi="Làm mới" data-ui-en="Refresh">Làm mới</button>
+                    </div>
+                    <div id="admin-forum-reports-list" class="space-y-3"></div>
                 </div>
 
                 <!-- TAB ADMIN 4: CÀI ĐẶT NGÂN HÀNG VIETQR & GMAIL ADMIN -->
@@ -824,7 +850,7 @@
 
     <!-- Thanh điều hướng cố định dưới đáy màn hình dành riêng cho Điện thoại & Tablet (< 1024px) -->
     <nav id="mobile-bottom-navigation" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1 py-1.5 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
-        <div class="grid grid-cols-6 gap-0.5 max-w-lg mx-auto">
+        <div class="grid grid-cols-7 gap-0.5 max-w-lg mx-auto">
             <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all">
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                 <span data-ui-vi="Tổng quan" data-ui-en="Overview">Tổng quan</span>
@@ -850,6 +876,10 @@
                 <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
                 <span data-ui-vi="Tài liệu" data-ui-en="Documents">Tài liệu</span>
             </button>
+            <button onclick="switchTab('forum')" data-tab="forum" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 px-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all" aria-label="Diễn đàn">
+                <svg class="w-5 h-5 mb-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5.5 4V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 7a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 10Zm4 0a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 12 10Zm4 0a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 16 10Z"/></svg>
+                <span data-ui-vi="Diễn đàn" data-ui-en="Forum">Diễn đàn</span>
+            </button>
         </div>
     </nav>
 
@@ -865,6 +895,7 @@
                 <span id="nav-wrong-badge" class="hidden px-1.5 py-0.5 text-[11px] font-bold leading-none rounded-full bg-rose-500 text-white">0</span>
             </button>
             <button onclick="switchTab('search')" data-tab="search" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all"><span data-ui-vi="Tra cứu" data-ui-en="Search">Tra cứu</span></button>
+            <button onclick="switchTab('forum')" data-tab="forum" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all inline-flex items-center gap-2"><svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5.5 4V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 7a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 10Zm4 0a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 12 10Zm4 0a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 16 10Z"/></svg><span data-ui-vi="Diễn đàn" data-ui-en="Forum">Diễn đàn</span></button>
         </div>
 
         <div id="app-content">
@@ -1409,6 +1440,7 @@
             localStorage.setItem('mln_ui_language', lang);
             document.documentElement.lang = lang;
             applyInterfaceTranslations(lang);
+            if (typeof window.refreshForumLanguage === 'function') window.refreshForumLanguage();
             const viBtn = document.getElementById('ui-language-vi');
             const enBtn = document.getElementById('ui-language-en');
             [[viBtn, lang === 'vi'], [enBtn, lang === 'en']].forEach(([btn, selected]) => {
@@ -1581,6 +1613,7 @@
         }
 
         window.switchTab = function (tab) {
+            if (currentTab === 'forum' && tab !== 'forum' && typeof window.stopForumMessagesListener === 'function') window.stopForumMessagesListener();
             currentTab = tab;
             const subnav = document.getElementById('subject-subnav-bar');
             if (subnav) {
@@ -1590,6 +1623,8 @@
                 const active = btn.dataset.tab === tab;
                 if (btn.dataset.tab === 'docs') {
                     btn.className = `nav-btn inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-xl border text-xs sm:text-sm font-bold whitespace-nowrap transition-all shrink-0 ${active ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'}`;
+                } else if (btn.dataset.tab === 'forum') {
+                    btn.className = `nav-btn px-3.5 py-1 rounded-xl text-[10px] font-semibold whitespace-nowrap transition-all inline-flex flex-col items-center justify-center ${active ? 'bg-primary-600 text-white font-bold shadow-sm' : 'text-blue-600 dark:text-blue-400 hover:bg-slate-100 dark:hover:bg-slate-800'}`;
                 } else {
                     btn.className = `nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all inline-flex items-center gap-1.5 ${active ? 'bg-primary-600 text-white font-bold shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'}`;
                 }
@@ -1624,6 +1659,10 @@
             else if (currentTab === 'review') renderReview(container);
             else if (currentTab === 'search') renderSearch(container);
             else if (currentTab === 'docs') renderDocsHub(container);
+            else if (currentTab === 'forum') {
+                if (typeof window.renderForumTab === 'function') window.renderForumTab(container);
+                else container.innerHTML = '<div class="p-6 text-center text-sm text-slate-500">Forum is loading…</div>';
+            }
             applyInterfaceTranslations(localStorage.getItem('mln_ui_language') || 'vi');
         }
 
@@ -2282,7 +2321,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, getDocs, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, writeBatch, collection, getDocs, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // Cấu hình Firebase mặc định (Dự án nttuhoctap-35310)
         const EMBEDDED_FIREBASE_CONFIG = {
@@ -2333,6 +2372,23 @@
         let supportTicketsUnsubscribe = null;
         let supportListenerReady = false;
         let knownOpenTicketIds = new Set();
+        let forumMessagesUnsubscribe = null;
+        let forumReportsUnsubscribe = null;
+        let forumMessages = [];
+        let forumHasRenderedMessages = false;
+        let forumReports = [];
+        let forumProfile = { mode: 'email', nickname: '' };
+        let forumCurrentSenderId = '';
+        let forumSelectedImage = null;
+        let forumImagePreviewUrl = '';
+        let forumBannedUntil = null;
+        let forumAdminListenerReady = false;
+        let knownForumReportIds = new Set();
+        const forumIdentityCache = new Map();
+        let forumAvatarHoldTimer = null;
+        let forumAvatarLongPressMessageId = '';
+        let forumAvatarSkipClick = false;
+        let forumDriveUploadUrl = getLocalStore('mln_forum_drive_upload_url', '');
 
         // ==========================================
         // CẤU HÌNH CHỐNG CHIA SẺ: 1 TAB • 1 THIẾT BỊ • 1 IP MẠNG
@@ -2681,6 +2737,7 @@
             updateHeaderUserUI();
             if (enforceSingleTab) startRealtimeAccountGuard(currentUserEmail);
             startRealtimeSupportListener();
+            if (isAdminEmail(currentUserEmail)) startForumAdminListener();
             maybeShowWelcomeScreen();
             renderCurrentTab();
         }
@@ -2995,6 +3052,20 @@
                 try { supportTicketsUnsubscribe(); } catch (e) {}
                 supportTicketsUnsubscribe = null;
             }
+            if (forumMessagesUnsubscribe) {
+                try { forumMessagesUnsubscribe(); } catch (e) {}
+                forumMessagesUnsubscribe = null;
+            }
+            if (forumReportsUnsubscribe) {
+                try { forumReportsUnsubscribe(); } catch (e) {}
+                forumReportsUnsubscribe = null;
+            }
+            forumMessages = [];
+            forumReports = [];
+            forumCurrentSenderId = '';
+            forumIdentityCache.clear();
+            knownForumReportIds.clear();
+            forumAdminListenerReady = false;
             supportListenerReady = false;
             knownOpenTicketIds = new Set();
             hideSessionConflictOverlay();
@@ -3614,7 +3685,7 @@
         };
 
         window.switchAdminSubTab = function (sub) {
-            ['orders', 'support', 'referrals', 'keys', 'settings'].forEach(t => {
+            ['orders', 'support', 'referrals', 'keys', 'forum', 'settings'].forEach(t => {
                 const btn = document.getElementById('admin-subtab-' + t);
                 const pan = document.getElementById('admin-panel-' + t);
                 if (btn) {
@@ -3626,6 +3697,9 @@
             });
             if (sub === 'support') {
                 renderAdminSupportPanel();
+            }
+            if (sub === 'forum') {
+                window.openForumAdminPanel();
             }
         };
 
@@ -4542,6 +4616,653 @@
         initFirebaseServices();
 
         // Đồng bộ Kho Tài Liệu Đại Học từ Firebase Firestore
+        const FORUM_REPORT_CATEGORIES = {
+            profanity: { vi: 'Từ ngữ thô tục / xúc phạm', en: 'Profanity / insults' },
+            spam: { vi: 'Spam / quảng cáo lặp lại', en: 'Spam / repeated advertising' },
+            harassment: { vi: 'Quấy rối / bắt nạt', en: 'Harassment / bullying' },
+            scam: { vi: 'Lừa đảo / nội dung nguy hiểm', en: 'Scam / harmful content' },
+            privacy: { vi: 'Lộ thông tin cá nhân', en: 'Personal information' },
+            other: { vi: 'Lý do khác', en: 'Other' }
+        };
+
+        function forumText(vi, en) {
+            return localStorage.getItem('mln_ui_language') === 'en' ? en : vi;
+        }
+
+        function forumProfileStorageKey(email) {
+            return 'mln_forum_profile_' + encodeURIComponent(String(email || '').trim().toLowerCase());
+        }
+
+        function forumBanDocumentId(email) {
+            return encodeURIComponent(String(email || '').trim().toLowerCase());
+        }
+
+        function isForumGoogleConnected() {
+            return Boolean(auth?.currentUser?.uid && String(auth.currentUser.email || '').toLowerCase() === currentUserEmail);
+        }
+
+        async function forumSenderId(email) {
+            if (!isForumGoogleConnected() || String(email || '').toLowerCase() !== currentUserEmail) {
+                throw new Error(forumText('Hãy kết nối Google bằng đúng Gmail đang đăng nhập để dùng diễn đàn.', 'Connect Google using your current Gmail to use the forum.'));
+            }
+            return auth.currentUser.uid;
+        }
+
+        window.connectForumGoogle = async function () {
+            if (!auth || !currentUserEmail) return;
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                if (String(result.user?.email || '').toLowerCase() !== currentUserEmail) {
+                    await signOut(auth);
+                    throw new Error(forumText('Hãy chọn đúng Gmail đang dùng trên web.', 'Choose the Gmail currently used on the website.'));
+                }
+                forumCurrentSenderId = result.user.uid;
+                showToast(forumText('Đã kết nối Google cho diễn đàn.', 'Google connected to the forum.'), 'success');
+                if (currentTab === 'forum') window.renderForumTab(document.getElementById('app-content'));
+                if (isAdminEmail(currentUserEmail)) { startForumAdminListener(); window.openForumAdminPanel(); }
+            } catch (err) {
+                if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(err?.code)) {
+                    try {
+                        const provider = new GoogleAuthProvider();
+                        provider.setCustomParameters({ prompt: 'select_account' });
+                        await signInWithRedirect(auth, provider);
+                        return;
+                    } catch (redirectErr) { err = redirectErr; }
+                }
+                showToast(err?.message || forumText('Không kết nối được Google.', 'Could not connect Google.'), 'error');
+            }
+        };
+
+        function forumImageUrl(item) {
+            if (item?.imageFileId) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(item.imageFileId)}&sz=w1200`;
+            const url = String(item?.imageUrl || '');
+            try {
+                const parsed = new URL(url);
+                return parsed.protocol === 'https:' && /(^|\.)drive\.google\.com$|(^|\.)googleusercontent\.com$/.test(parsed.hostname) ? parsed.href : '';
+            } catch (e) { return ''; }
+        }
+
+        function formatForumTime(value) {
+            const time = Number(value) || 0;
+            if (!time) return '';
+            return new Date(time).toLocaleString(localStorage.getItem('mln_ui_language') === 'en' ? 'en-US' : 'vi-VN', { dateStyle: 'short', timeStyle: 'short' });
+        }
+
+        function forumDisplayName(message) {
+            return String(message?.displayName || message?.email || forumText('Thành viên', 'Member')).trim();
+        }
+
+        function renderForumMessages() {
+            const list = document.getElementById('forum-messages-list');
+            if (!list) return;
+            const wasNearBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+            const visible = forumMessages.filter(item => !item.hidden).slice(-100);
+            if (!visible.length) {
+                list.innerHTML = `<div class="h-full min-h-56 flex items-center justify-center p-6 text-center text-sm text-slate-400" data-ui-vi="Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện nhé!" data-ui-en="No messages yet. Start the conversation!">${forumText('Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện nhé!', 'No messages yet. Start the conversation!')}</div>`;
+            } else {
+                list.innerHTML = visible.map(message => {
+                    const safeId = escapeHtml(message.id);
+                    const name = forumDisplayName(message);
+                    const avatar = escapeHtml((name || '?').trim().charAt(0).toUpperCase());
+                    const isOwn = Boolean(forumCurrentSenderId && message.senderId === forumCurrentSenderId);
+                    const image = forumImageUrl(message);
+                    const avatarControl = isOwn
+                        ? `<div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 font-bold flex items-center justify-center shrink-0" title="${escapeHtml(name)}">${avatar}</div>`
+                        : `<button type="button" class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 font-bold flex items-center justify-center shrink-0 select-none touch-none" data-message-id="${safeId}" onclick="window.handleForumAvatarClick(event)" onpointerdown="window.forumAvatarPointerDown(event)" onpointerup="window.forumAvatarPointerEnd(event)" onpointercancel="window.forumAvatarPointerEnd(event)" oncontextmenu="event.preventDefault()" aria-label="${forumText('Bấm chuột trái hoặc giữ để báo cáo', 'Click or press and hold to report')}">${avatar}</button>`;
+                    return `<article class="flex items-start gap-2.5 py-3" data-forum-message="${safeId}">
+                        ${avatarControl}
+                        <div class="min-w-0 max-w-[88%] sm:max-w-[75%]">
+                            <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-1"><strong class="text-xs text-slate-700 dark:text-slate-200 break-all">${escapeHtml(name)}</strong><time class="text-[10px] text-slate-400">${escapeHtml(formatForumTime(message.createdAt))}</time>${isOwn ? `<span class="text-[10px] text-blue-600 dark:text-blue-400" data-ui-vi="Bạn" data-ui-en="You">${forumText('Bạn', 'You')}</span>` : ''}</div>
+                            <div class="rounded-2xl rounded-tl-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 break-words whitespace-pre-wrap">${message.body ? escapeHtml(message.body) : ''}${image ? `<a href="${escapeHtml(image)}" target="_blank" rel="noopener" class="block mt-2"><img src="${escapeHtml(image)}" alt="${forumText('Ảnh trong tin nhắn', 'Chat image')}" loading="lazy" class="max-h-72 max-w-full rounded-xl object-contain bg-slate-100 dark:bg-slate-800"></a>` : ''}</div>
+                        </div>
+                    </article>`;
+                }).join('');
+            }
+            if (!forumHasRenderedMessages || wasNearBottom) list.scrollTop = list.scrollHeight;
+            forumHasRenderedMessages = true;
+        }
+
+        function setForumBanNotice() {
+            const note = document.getElementById('forum-ban-notice');
+            const composer = document.getElementById('forum-composer');
+            if (!note || !composer) return;
+            const banned = forumBannedUntil === 0 || (Number(forumBannedUntil) > Date.now());
+            note.classList.toggle('hidden', !banned);
+            composer.classList.toggle('opacity-80', banned);
+            if (banned) note.textContent = forumBannedUntil === 0
+                ? forumText('Tài khoản này đã bị cấm chat vô thời hạn. Hãy liên hệ Admin nếu bạn cần được xem xét lại.', 'This account is permanently banned from chat. Contact an admin to request a review.')
+                : forumText(`Tài khoản đang bị tạm cấm chat đến ${formatForumTime(forumBannedUntil)}.`, `Chat is suspended until ${formatForumTime(forumBannedUntil)}.`);
+        }
+
+        async function checkForumBanStatus(requireCheck = false) {
+            if (!isForumGoogleConnected() || !isFirebaseReady || !db) {
+                if (requireCheck) throw new Error(forumText('Hãy kết nối Gmail với diễn đàn trước khi gửi.', 'Connect Google to the forum before sending.'));
+                forumBannedUntil = null;
+                setForumBanNotice();
+                return;
+            }
+            try {
+                const snap = await getDoc(doc(db, 'forum_bans', auth.currentUser.uid));
+                const record = snap.exists() ? snap.data() : null;
+                forumBannedUntil = record && !record.revoked && (record.until === 0 || Number(record.until) > Date.now()) ? record.until : null;
+                setForumBanNotice();
+            } catch (err) {
+                forumBannedUntil = null;
+                setForumBanNotice();
+                console.warn('Forum ban check warning:', err);
+                if (requireCheck) throw new Error(forumText('Không kiểm tra được quyền chat. Vui lòng thử lại.', 'Could not verify chat access. Please try again.'));
+            }
+        }
+
+        function startForumMessagesListener() {
+            if (forumMessagesUnsubscribe) {
+                try { forumMessagesUnsubscribe(); } catch (e) {}
+                forumMessagesUnsubscribe = null;
+            }
+            if (!isFirebaseReady || !db || !isForumGoogleConnected()) {
+                forumMessages = [];
+                const list = document.getElementById('forum-messages-list');
+                if (list) list.innerHTML = `<div class="p-6 text-center text-sm text-slate-500" data-ui-vi="Kết nối Google để tải tin nhắn." data-ui-en="Connect Google to load messages.">${forumText('Kết nối Google để tải tin nhắn.', 'Connect Google to load messages.')}</div>`;
+                return;
+            }
+            try {
+                forumMessagesUnsubscribe = onSnapshot(query(collection(db, 'forum_messages'), orderBy('createdAt', 'desc'), limit(100)), snap => {
+                    forumMessages = [];
+                    snap.forEach(item => forumMessages.push({ id: item.id, ...item.data() }));
+                    forumMessages.reverse();
+                    renderForumMessages();
+                }, err => {
+                    console.warn('Forum listener warning:', err);
+                    const list = document.getElementById('forum-messages-list');
+                    if (list) list.innerHTML = `<div class="p-6 text-center text-sm text-rose-600 dark:text-rose-300">${forumText('Không thể tải tin nhắn. Hãy kiểm tra quyền Firestore cho bộ sưu tập forum_messages.', 'Unable to load messages. Check Firestore access for forum_messages.')}</div>`;
+                });
+            } catch (err) {
+                console.warn('Forum listener init error:', err);
+            }
+        }
+
+        window.stopForumMessagesListener = function () {
+            if (forumMessagesUnsubscribe) {
+                try { forumMessagesUnsubscribe(); } catch (e) {}
+                forumMessagesUnsubscribe = null;
+            }
+        };
+
+        async function loadForumProfile() {
+            const localProfile = getLocalStore(forumProfileStorageKey(currentUserEmail), { mode: 'email', nickname: '' });
+            forumProfile = { mode: localProfile.mode === 'nickname' ? 'nickname' : 'email', nickname: String(localProfile.nickname || '').slice(0, 24) };
+            const mode = document.getElementById('forum-display-mode');
+            const nameInput = document.getElementById('forum-nickname-input');
+            if (mode) mode.value = forumProfile.mode;
+            if (nameInput) nameInput.value = forumProfile.nickname;
+            window.toggleForumNicknameField();
+            if (isFirebaseReady && db && isForumGoogleConnected()) {
+                try {
+                    const snap = await getDoc(doc(db, 'forum_profiles', auth.currentUser.uid));
+                    if (snap.exists()) {
+                        const saved = snap.data();
+                        forumProfile = { mode: saved.mode === 'nickname' ? 'nickname' : 'email', nickname: String(saved.nickname || '').slice(0, 24) };
+                        setLocalStore(forumProfileStorageKey(currentUserEmail), forumProfile);
+                        if (mode) mode.value = forumProfile.mode;
+                        if (nameInput) nameInput.value = forumProfile.nickname;
+                        window.toggleForumNicknameField();
+                    }
+                } catch (err) { console.warn('Forum profile read warning:', err); }
+            }
+            const identity = document.getElementById('forum-current-identity');
+            if (identity) identity.textContent = forumProfile.mode === 'nickname' && forumProfile.nickname ? forumProfile.nickname : currentUserEmail;
+        }
+
+        window.toggleForumNicknameField = function () {
+            const mode = document.getElementById('forum-display-mode')?.value || forumProfile.mode;
+            const nameWrap = document.getElementById('forum-nickname-wrap');
+            const emailSave = document.getElementById('forum-email-mode-save');
+            if (nameWrap) nameWrap.classList.toggle('hidden', mode !== 'nickname');
+            if (emailSave) emailSave.classList.toggle('hidden', mode !== 'email');
+        };
+
+        window.saveForumProfile = async function () {
+            if (!currentUserEmail) return;
+            const mode = document.getElementById('forum-display-mode')?.value === 'nickname' ? 'nickname' : 'email';
+            const nickname = String(document.getElementById('forum-nickname-input')?.value || '').trim().replace(/\s+/g, ' ').slice(0, 24);
+            if (mode === 'nickname' && nickname.length < 2) {
+                showToast(forumText('Tên diễn đàn cần có ít nhất 2 ký tự.', 'Your forum name must contain at least 2 characters.'), 'warning');
+                return;
+            }
+            forumProfile = { mode, nickname };
+            setLocalStore(forumProfileStorageKey(currentUserEmail), forumProfile);
+            try {
+                if (isFirebaseReady && db && isForumGoogleConnected()) await setDoc(doc(db, 'forum_profiles', auth.currentUser.uid), { ...forumProfile, updatedAt: Date.now() }, { merge: true });
+                const identity = document.getElementById('forum-current-identity');
+                if (identity) identity.textContent = mode === 'nickname' ? nickname : currentUserEmail;
+                showToast(forumText('Đã lưu tên hiển thị diễn đàn.', 'Forum display name saved.'), 'success');
+            } catch (err) {
+                console.warn('Forum profile save warning:', err);
+                showToast(forumText('Không lưu được tên diễn đàn lên Firebase.', 'Could not sync the forum name to Firebase.'), 'error');
+            }
+        };
+
+        window.renderForumTab = function (container) {
+            forumHasRenderedMessages = false;
+            forumCurrentSenderId = '';
+            forumSenderId(currentUserEmail).then(id => {
+                forumCurrentSenderId = id;
+                renderForumMessages();
+            }).catch(err => console.warn('Forum identity error:', err));
+            const fileUploader = forumText('Chọn ảnh', 'Choose image');
+            container.innerHTML = `<section id="forum-page" class="space-y-4 pb-5">
+                <header class="rounded-3xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white p-4 sm:p-6 shadow-lg shadow-blue-500/15">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center"><svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5.5 4V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 7a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 10Zm4 0a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 12 10Zm4 0a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 16 10Z"/></svg></div>
+                        <div><h2 class="text-lg sm:text-xl font-extrabold" data-ui-vi="Diễn đàn học tập" data-ui-en="Study forum">Diễn đàn học tập</h2><p class="text-xs sm:text-sm text-blue-100" data-ui-vi="Cùng trao đổi, hỏi đáp và chia sẻ tài liệu với mọi người." data-ui-en="Chat, ask questions, and share with other learners.">Cùng trao đổi, hỏi đáp và chia sẻ tài liệu với mọi người.</p></div>
+                    </div>
+                </header>
+                ${!isForumGoogleConnected() ? `<button type="button" onclick="window.connectForumGoogle()" class="w-full min-h-11 rounded-xl bg-blue-600 text-white text-sm font-bold" data-ui-vi="Kết nối Google để nhắn tin và báo cáo" data-ui-en="Connect Google to chat and report">Kết nối Google để nhắn tin và báo cáo</button>` : ''}
+                <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-4 items-start">
+                    <section class="min-w-0 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 overflow-hidden">
+                        <div id="forum-ban-notice" class="hidden p-3 text-xs font-semibold text-rose-800 dark:text-rose-200 bg-rose-100 dark:bg-rose-950/50 border-b border-rose-200 dark:border-rose-900"></div>
+                        <div id="forum-messages-list" aria-live="polite" class="h-[52dvh] min-h-[280px] max-h-[620px] overflow-y-auto overscroll-contain px-3 sm:px-5 divide-y divide-slate-200/70 dark:divide-slate-800/70"></div>
+                        <div id="forum-composer" class="p-3 sm:p-4 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2">
+                            <div id="forum-image-preview" class="hidden items-center gap-3 p-2 rounded-xl bg-slate-100 dark:bg-slate-800"><img id="forum-image-preview-img" class="w-14 h-14 object-cover rounded-lg" alt=""><span id="forum-image-preview-name" class="min-w-0 flex-1 text-xs truncate"></span><button type="button" onclick="window.clearForumImage()" class="w-9 h-9 rounded-lg hover:bg-rose-100 text-rose-600" aria-label="Remove image">✕</button></div>
+                            <div class="flex flex-wrap items-center justify-between gap-2"><div class="flex flex-wrap gap-1" aria-label="Emoji"><button type="button" onclick="window.insertForumEmoji('😀')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">😀</button><button type="button" onclick="window.insertForumEmoji('😂')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">😂</button><button type="button" onclick="window.insertForumEmoji('❤️')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">❤️</button><button type="button" onclick="window.insertForumEmoji('👍')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">👍</button><button type="button" onclick="window.insertForumEmoji('🙏')" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">🙏</button><span class="self-center text-[10px] text-slate-400" data-ui-vi="Hoặc dùng bàn phím emoji của thiết bị" data-ui-en="Or use your device emoji keyboard">Hoặc dùng bàn phím emoji của thiết bị</span></div><span id="forum-message-count" class="text-[10px] text-slate-400">0/1200</span></div>
+                            <textarea id="forum-message-input" rows="2" maxlength="1200" oninput="window.updateForumMessageCount()" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();window.sendForumMessage()}" placeholder="Nhập tin nhắn…" data-ui-placeholder-vi="Nhập tin nhắn…" data-ui-placeholder-en="Write a message…" class="w-full min-h-14 max-h-40 resize-y px-3.5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                            <div class="flex flex-col sm:flex-row gap-2 sm:items-center sm:justify-between"><div class="flex items-center gap-2"><label for="forum-image-input" class="inline-flex min-h-10 items-center justify-center gap-1.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold cursor-pointer"><span>🖼️</span><span data-ui-vi="Chọn ảnh" data-ui-en="Choose image">${fileUploader}</span></label><input id="forum-image-input" type="file" accept="image/*" class="hidden" onchange="window.onForumImageSelected(event)"><span class="text-[10px] text-slate-400" data-ui-vi="Tối đa 8 MB/ảnh" data-ui-en="Up to 8 MB per image">Tối đa 8 MB/ảnh</span></div><button type="button" id="forum-send-button" onclick="window.sendForumMessage()" class="min-h-11 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-extrabold shadow-sm" data-ui-vi="Gửi tin nhắn" data-ui-en="Send message">Gửi tin nhắn</button></div>
+                        </div>
+                    </section>
+                    <aside class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                        <div><h3 class="font-bold text-slate-900 dark:text-white" data-ui-vi="Tên hiển thị" data-ui-en="Display name">Tên hiển thị</h3><p class="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400" data-ui-vi="Chọn dùng Gmail đăng nhập hoặc đặt biệt danh riêng. Gmail của bạn chỉ hiện công khai khi chọn dùng Gmail." data-ui-en="Use your account Gmail or choose a nickname. Your Gmail is public only when you select it.">Chọn dùng Gmail đăng nhập hoặc đặt biệt danh riêng. Gmail của bạn chỉ hiện công khai khi chọn dùng Gmail.</p></div>
+                        <select id="forum-display-mode" onchange="window.toggleForumNicknameField()" class="w-full min-h-11 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="email" data-ui-vi="Dùng Gmail đăng ký" data-ui-en="Use account Gmail">Dùng Gmail đăng ký</option><option value="nickname" data-ui-vi="Dùng tên tùy chỉnh" data-ui-en="Use a custom name">Dùng tên tùy chỉnh</option></select>
+                        <div id="forum-nickname-wrap" class="hidden space-y-2"><input id="forum-nickname-input" type="text" maxlength="24" placeholder="Biệt danh (2–24 ký tự)" data-ui-placeholder-vi="Biệt danh (2–24 ký tự)" data-ui-placeholder-en="Nickname (2–24 characters)" class="w-full min-h-11 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><button type="button" onclick="window.saveForumProfile()" class="w-full min-h-10 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold" data-ui-vi="Lưu tên hiển thị" data-ui-en="Save display name">Lưu tên hiển thị</button></div>
+                        <div id="forum-email-mode-save" class="hidden"><button type="button" onclick="window.saveForumProfile()" class="w-full min-h-10 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-bold" data-ui-vi="Lưu tên hiển thị" data-ui-en="Save display name">Lưu tên hiển thị</button></div>
+                        <div class="pt-2 border-t border-slate-100 dark:border-slate-800"><p class="text-[10px] text-slate-400" data-ui-vi="Đang hiển thị là" data-ui-en="Currently showing">Đang hiển thị là</p><p id="forum-current-identity" class="mt-1 text-sm font-semibold text-blue-700 dark:text-blue-300 break-all"></p></div>
+                        <p class="text-[10px] leading-relaxed text-slate-400" data-ui-vi="Bấm chuột trái vào avatar để báo cáo trên máy tính. Trên điện thoại, nhấn giữ avatar." data-ui-en="Click an avatar to report on desktop. On a phone, press and hold the avatar.">Bấm chuột trái vào avatar để báo cáo trên máy tính. Trên điện thoại, nhấn giữ avatar.</p>
+                    </aside>
+                </div>
+                <div id="forum-report-modal" class="hidden fixed inset-0 z-[80] items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm" onclick="if(event.target===this)window.closeForumReport()">
+                    <div class="w-full max-w-md max-h-[92dvh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-4 sm:p-5 space-y-3" onclick="event.stopPropagation()">
+                        <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900 dark:text-white" data-ui-vi="Báo cáo tin nhắn" data-ui-en="Report message">Báo cáo tin nhắn</h3><button type="button" onclick="window.closeForumReport()" class="w-10 h-10 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Close">✕</button></div>
+                        <p id="forum-report-message-preview" class="max-h-24 overflow-y-auto p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300 whitespace-pre-wrap break-words"></p>
+                        <label for="forum-report-category" class="block text-xs font-bold" data-ui-vi="Lý do báo cáo" data-ui-en="Report reason">Lý do báo cáo</label>
+                        <select id="forum-report-category" class="w-full min-h-11 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"><option value="profanity" data-ui-vi="Từ ngữ thô tục / xúc phạm" data-ui-en="Profanity / insults">Từ ngữ thô tục / xúc phạm</option><option value="spam" data-ui-vi="Spam / quảng cáo lặp lại" data-ui-en="Spam / repeated advertising">Spam / quảng cáo lặp lại</option><option value="harassment" data-ui-vi="Quấy rối / bắt nạt" data-ui-en="Harassment / bullying">Quấy rối / bắt nạt</option><option value="scam" data-ui-vi="Lừa đảo / nội dung nguy hiểm" data-ui-en="Scam / harmful content">Lừa đảo / nội dung nguy hiểm</option><option value="privacy" data-ui-vi="Lộ thông tin cá nhân" data-ui-en="Personal information">Lộ thông tin cá nhân</option><option value="other" data-ui-vi="Lý do khác" data-ui-en="Other">Lý do khác</option></select>
+                        <textarea id="forum-report-note" maxlength="500" rows="3" placeholder="Ghi chú thêm (không bắt buộc)" data-ui-placeholder-vi="Ghi chú thêm (không bắt buộc)" data-ui-placeholder-en="Additional details (optional)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm"></textarea>
+                        <div class="flex gap-2"><button type="button" onclick="window.closeForumReport()" class="min-h-11 flex-1 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold" data-ui-vi="Hủy" data-ui-en="Cancel">Hủy</button><button type="button" onclick="window.submitForumReport()" class="min-h-11 flex-1 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold" data-ui-vi="Gửi báo cáo" data-ui-en="Submit report">Gửi báo cáo</button></div>
+                    </div>
+                </div>
+            </section>`;
+            applyInterfaceTranslations(localStorage.getItem('mln_ui_language') || 'vi');
+            window.toggleForumNicknameField();
+            const emailSave = document.getElementById('forum-email-mode-save');
+            if (emailSave) emailSave.classList.toggle('hidden', (getLocalStore(forumProfileStorageKey(currentUserEmail), { mode: 'email' }).mode || 'email') !== 'email');
+            startForumMessagesListener();
+            loadForumProfile();
+            checkForumBanStatus();
+            loadForumDriveUploadConfig();
+        };
+
+        window.insertForumEmoji = function (emoji) {
+            const input = document.getElementById('forum-message-input');
+            if (!input || input.disabled) return;
+            const start = input.selectionStart || 0;
+            const end = input.selectionEnd || start;
+            input.value = input.value.slice(0, start) + emoji + input.value.slice(end);
+            input.focus();
+            input.selectionStart = input.selectionEnd = start + emoji.length;
+            window.updateForumMessageCount();
+        };
+
+        window.updateForumMessageCount = function () {
+            const input = document.getElementById('forum-message-input');
+            const count = document.getElementById('forum-message-count');
+            if (input && count) count.textContent = `${input.value.length}/1200`;
+        };
+
+        window.onForumImageSelected = function (event) {
+            const file = event?.target?.files?.[0];
+            if (!file) return;
+            if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type.toLowerCase())) {
+                showToast(forumText('Chỉ hỗ trợ ảnh JPEG, PNG, WebP hoặc GIF.', 'Only JPEG, PNG, WebP or GIF images are supported.'), 'warning');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 8 * 1024 * 1024) {
+                showToast(forumText('Ảnh phải nhỏ hơn 8 MB.', 'Images must be smaller than 8 MB.'), 'warning');
+                event.target.value = '';
+                return;
+            }
+            forumSelectedImage = file;
+            if (forumImagePreviewUrl) URL.revokeObjectURL(forumImagePreviewUrl);
+            forumImagePreviewUrl = URL.createObjectURL(file);
+            const preview = document.getElementById('forum-image-preview');
+            const image = document.getElementById('forum-image-preview-img');
+            const name = document.getElementById('forum-image-preview-name');
+            if (preview) { preview.classList.remove('hidden'); preview.classList.add('flex'); }
+            if (image) image.src = forumImagePreviewUrl;
+            if (name) name.textContent = file.name;
+        };
+
+        window.clearForumImage = function () {
+            if (forumImagePreviewUrl) URL.revokeObjectURL(forumImagePreviewUrl);
+            forumImagePreviewUrl = '';
+            forumSelectedImage = null;
+            const input = document.getElementById('forum-image-input');
+            const preview = document.getElementById('forum-image-preview');
+            if (input) input.value = '';
+            if (preview) { preview.classList.add('hidden'); preview.classList.remove('flex'); }
+        };
+
+        async function uploadForumImage(file) {
+            if (!isForumGoogleConnected()) throw new Error(forumText('Hãy kết nối Google trước khi tải ảnh.', 'Connect Google before uploading an image.'));
+            const url = forumDriveUploadUrl || getLocalStore('mln_forum_drive_upload_url', '');
+            if (!url) throw new Error(forumText('Admin chưa cài URL Apps Script ảnh diễn đàn. Hãy xem hướng dẫn trong tab Admin > Diễn đàn.', 'The admin has not configured the forum image Apps Script URL. See Admin > Forum setup guide.'));
+            const base64Data = await new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+                reader.onerror = () => reject(new Error(forumText('Không đọc được ảnh từ thiết bị.', 'Could not read the image from this device.')));
+                reader.readAsDataURL(file);
+            });
+            const idToken = await auth.currentUser.getIdToken();
+            const response = await fetch(url, { method: 'POST', mode: 'cors', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'uploadChatImage', folderName: 'PictureChat', fileName: file.name, mimeType: file.type || 'image/jpeg', base64Data, idToken }) });
+            const raw = await response.text();
+            let result;
+            try { result = JSON.parse(raw); } catch (e) { throw new Error(forumText('Apps Script chưa trả về JSON hợp lệ. Hãy kiểm tra hướng dẫn triển khai.', 'Apps Script returned invalid JSON. Check the deployment guide.')); }
+            if (!response.ok || !result?.ok || !result.fileId) throw new Error(result?.error || forumText('Tải ảnh lên Google Drive thất bại.', 'Image upload to Google Drive failed.'));
+            return { imageFileId: String(result.fileId), imageUrl: String(result.viewUrl || result.thumbnailUrl || '') };
+        }
+
+        window.sendForumMessage = async function () {
+            if (!currentUserEmail || !isFirebaseReady || !db) {
+                showToast(forumText('Diễn đàn cần đăng nhập và kết nối Firebase.', 'Sign in and connect to Firebase to use the forum.'), 'error');
+                return;
+            }
+            const input = document.getElementById('forum-message-input');
+            const text = String(input?.value || '').trim();
+            if (!text && !forumSelectedImage) return;
+            if (text.length > 1200) return;
+            const button = document.getElementById('forum-send-button');
+            if (button?.disabled) return;
+            if (button) { button.disabled = true; button.textContent = forumText('Đang gửi…', 'Sending…'); }
+            try {
+                await checkForumBanStatus(true);
+                if (forumBannedUntil === 0 || Number(forumBannedUntil) > Date.now()) throw new Error(forumText('Tài khoản đang bị cấm chat.', 'This account is banned from chat.'));
+                const mode = forumProfile.mode === 'nickname' && forumProfile.nickname ? 'nickname' : 'email';
+                const senderId = await forumSenderId(currentUserEmail);
+                forumCurrentSenderId = senderId;
+                await setDoc(doc(db, 'forum_identities', senderId), { email: currentUserEmail, updatedAt: Date.now() }, { merge: true });
+                const payload = { senderId, displayName: mode === 'nickname' ? forumProfile.nickname : currentUserEmail, profileMode: mode, body: text, imageFileId: '', imageUrl: '', imageName: '', hidden: false, createdAt: Date.now() };
+                if (forumSelectedImage) {
+                    const uploaded = await uploadForumImage(forumSelectedImage);
+                    payload.imageFileId = uploaded.imageFileId;
+                    payload.imageUrl = uploaded.imageUrl;
+                    payload.imageName = forumSelectedImage.name;
+                }
+                await addDoc(collection(db, 'forum_messages'), payload);
+                if (input) input.value = '';
+                window.updateForumMessageCount();
+                window.clearForumImage();
+            } catch (err) {
+                console.warn('Forum send error:', err);
+                showToast(err?.message || forumText('Không gửi được tin nhắn. Kiểm tra quyền Firestore.', 'Message could not be sent. Check Firestore permissions.'), 'error');
+            } finally {
+                if (button) { button.disabled = false; button.textContent = forumText('Gửi tin nhắn', 'Send message'); }
+                setForumBanNotice();
+            }
+        };
+
+        let forumSelectedReportId = '';
+        window.forumAvatarPointerDown = function (event) {
+            if (event.pointerType !== 'touch') return;
+            clearTimeout(forumAvatarHoldTimer);
+            const messageId = event.currentTarget?.dataset?.messageId || '';
+            forumAvatarHoldTimer = window.setTimeout(() => {
+                forumAvatarLongPressMessageId = messageId;
+                forumAvatarSkipClick = true;
+                window.openForumReport(messageId);
+                if (navigator.vibrate) navigator.vibrate(20);
+            }, 550);
+        };
+
+        window.forumAvatarPointerEnd = function () {
+            clearTimeout(forumAvatarHoldTimer);
+            forumAvatarHoldTimer = null;
+            if (forumAvatarSkipClick) window.setTimeout(() => { forumAvatarSkipClick = false; }, 900);
+        };
+
+        window.handleForumAvatarClick = function (event) {
+            if (forumAvatarSkipClick) { forumAvatarSkipClick = false; event.preventDefault(); return; }
+            if (event.pointerType === 'touch' && event.detail !== 0) return;
+            window.openForumReport(event.currentTarget?.dataset?.messageId || '');
+        };
+
+        window.openForumReport = function (messageId) {
+            const target = forumMessages.find(item => item.id === messageId);
+            if (!target) return;
+            if (target.senderId && target.senderId === forumCurrentSenderId) {
+                showToast(forumText('Bạn không thể báo cáo tin nhắn của chính mình.', 'You cannot report your own message.'), 'info');
+                return;
+            }
+            forumSelectedReportId = messageId;
+            const preview = document.getElementById('forum-report-message-preview');
+            if (preview) preview.textContent = `${forumDisplayName(target)}: ${target.body || (target.imageFileId ? forumText('[Ảnh]', '[Image]') : '')}`;
+            const modal = document.getElementById('forum-report-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        };
+
+        window.closeForumReport = function () {
+            const modal = document.getElementById('forum-report-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+            forumSelectedReportId = '';
+        };
+
+        window.submitForumReport = async function () {
+            if (!currentUserEmail || !isFirebaseReady || !db || !forumSelectedReportId) return;
+            if (!isForumGoogleConnected()) { showToast(forumText('Hãy kết nối Google trước khi báo cáo.', 'Connect Google before reporting.'), 'warning'); return; }
+            const target = forumMessages.find(item => item.id === forumSelectedReportId);
+            if (!target) return;
+            const category = document.getElementById('forum-report-category')?.value || 'other';
+            const note = String(document.getElementById('forum-report-note')?.value || '').trim().slice(0, 500);
+            try {
+                await addDoc(collection(db, 'forum_reports'), { messageId: target.id, targetId: target.senderId || '', reporterId: auth.currentUser.uid, targetName: forumDisplayName(target), messageText: String(target.body || '').slice(0, 1200), imageFileId: target.imageFileId || '', imageUrl: target.imageUrl || '', category, note, status: 'open', createdAt: Date.now() });
+                window.closeForumReport();
+                const noteInput = document.getElementById('forum-report-note');
+                if (noteInput) noteInput.value = '';
+                showToast(forumText('Đã gửi báo cáo tới Admin.', 'Report sent to the admin.'), 'success');
+            } catch (err) {
+                console.warn('Forum report submit error:', err);
+                showToast(forumText('Không gửi được báo cáo. Hãy kiểm tra quyền Firestore.', 'Report could not be sent. Check Firestore permissions.'), 'error');
+            }
+        };
+
+        function renderForumAdminReports() {
+            const list = document.getElementById('admin-forum-reports-list');
+            if (!list) return;
+            if (!forumReports.length) {
+                list.innerHTML = `<div class="p-7 rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-400" data-ui-vi="Chưa có báo cáo diễn đàn." data-ui-en="There are no forum reports yet.">${forumText('Chưa có báo cáo diễn đàn.', 'There are no forum reports yet.')}</div>`;
+                return;
+            }
+            list.innerHTML = forumReports.map(report => {
+                const id = escapeHtml(report.id);
+                const category = FORUM_REPORT_CATEGORIES[report.category] || FORUM_REPORT_CATEGORIES.other;
+                const status = report.status === 'open' ? { vi: 'Chưa xử lý', en: 'Open', color: 'rose' } : report.status === 'banned' ? { vi: 'Đã cấm tài khoản', en: 'User banned', color: 'amber' } : report.status === 'hidden' ? { vi: 'Đã ẩn tin nhắn', en: 'Message hidden', color: 'blue' } : { vi: 'Đã xem xét', en: 'Reviewed', color: 'emerald' };
+                const image = forumImageUrl(report);
+                return `<article class="p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
+                    <div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><span class="inline-flex px-2 py-1 rounded-lg bg-${status.color}-100 dark:bg-${status.color}-950/50 text-${status.color}-700 dark:text-${status.color}-300 text-[10px] font-extrabold" data-ui-vi="${status.vi}" data-ui-en="${status.en}">${forumText(status.vi, status.en)}</span><div class="mt-1.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(report.targetName || forumText('Thành viên', 'Member'))}</div><div class="text-[11px] text-slate-500 break-all">${escapeHtml(report.targetEmail || '')}</div></div><time class="text-[10px] text-slate-400">${escapeHtml(formatForumTime(report.createdAt))}</time></div>
+                    <div class="text-xs"><span class="font-bold text-rose-700 dark:text-rose-300" data-ui-vi="Lý do:" data-ui-en="Reason:">${forumText('Lý do:', 'Reason:')}</span> <span data-ui-vi="${category.vi}" data-ui-en="${category.en}">${forumText(category.vi, category.en)}</span>${report.reporterEmail ? `<span class="block mt-1 text-slate-500">${forumText('Người báo cáo:', 'Reported by:')} ${escapeHtml(report.reporterEmail)}</span>` : ''}</div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words">${escapeHtml(report.messageText || forumText('[Không có nội dung văn bản]', '[No text content]'))}${image ? `<a href="${escapeHtml(image)}" target="_blank" rel="noopener" class="block mt-2"><img src="${escapeHtml(image)}" alt="${forumText('Ảnh vi phạm', 'Reported image')}" loading="lazy" class="max-h-64 rounded-lg object-contain"></a>` : ''}</div>
+                    ${report.note ? `<p class="text-xs text-slate-500 whitespace-pre-wrap"><strong>${forumText('Ghi chú:', 'Note:')}</strong> ${escapeHtml(report.note)}</p>` : ''}
+                    <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center"><select id="forum-ban-days-${id}" class="min-h-10 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><option value="1" data-ui-vi="Cấm chat 1 ngày" data-ui-en="Ban for 1 day">${forumText('Cấm chat 1 ngày', 'Ban for 1 day')}</option><option value="3" data-ui-vi="Cấm chat 3 ngày" data-ui-en="Ban for 3 days">${forumText('Cấm chat 3 ngày', 'Ban for 3 days')}</option><option value="7" selected data-ui-vi="Cấm chat 7 ngày" data-ui-en="Ban for 7 days">${forumText('Cấm chat 7 ngày', 'Ban for 7 days')}</option><option value="14" data-ui-vi="Cấm chat 14 ngày" data-ui-en="Ban for 14 days">${forumText('Cấm chat 14 ngày', 'Ban for 14 days')}</option><option value="30" data-ui-vi="Cấm chat 30 ngày" data-ui-en="Ban for 30 days">${forumText('Cấm chat 30 ngày', 'Ban for 30 days')}</option><option value="90" data-ui-vi="Cấm chat 90 ngày" data-ui-en="Ban for 90 days">${forumText('Cấm chat 90 ngày', 'Ban for 90 days')}</option><option value="custom" data-ui-vi="Số ngày tùy chỉnh…" data-ui-en="Custom days…">${forumText('Số ngày tùy chỉnh…', 'Custom days…')}</option><option value="0" data-ui-vi="Cấm vô thời hạn" data-ui-en="Permanent ban">${forumText('Cấm vô thời hạn', 'Permanent ban')}</option></select><input id="forum-ban-custom-${id}" type="number" min="1" max="3650" placeholder="${forumText('Số ngày tùy chỉnh', 'Custom days')}" data-ui-placeholder-vi="Số ngày tùy chỉnh" data-ui-placeholder-en="Custom days" class="min-h-10 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><button type="button" onclick="window.adminModerateForumReport('${id}','ban')" class="min-h-10 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold" data-ui-vi="Cấm tài khoản" data-ui-en="Ban user">Cấm tài khoản</button></div>
+                    <div class="flex flex-wrap gap-2"><button type="button" onclick="window.adminModerateForumReport('${id}','hide')" class="min-h-10 px-3 rounded-xl bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold" data-ui-vi="Gỡ tin nhắn" data-ui-en="Remove message">Gỡ tin nhắn</button><button type="button" onclick="window.adminModerateForumReport('${id}','resolve')" class="min-h-10 px-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold" data-ui-vi="Đánh dấu đã xem" data-ui-en="Mark reviewed">Đánh dấu đã xem</button><button type="button" onclick="window.adminClearForumBan('${id}')" class="min-h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold" data-ui-vi="Gỡ cấm" data-ui-en="Lift ban">Gỡ cấm</button></div>
+                </article>`;
+            }).join('');
+            applyInterfaceTranslations(localStorage.getItem('mln_ui_language') || 'vi');
+        }
+
+        async function loadForumReportIdentities(reports) {
+            const ids = [...new Set(reports.map(r => r.targetId).filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id)))];
+            const emails = new Map();
+            await Promise.all(ids.map(async id => {
+                if (forumIdentityCache.has(id)) { emails.set(id, forumIdentityCache.get(id)); return; }
+                try {
+                    const snap = await getDoc(doc(db, 'forum_identities', id));
+                    if (snap.exists()) {
+                        const email = String(snap.data().email || '');
+                        emails.set(id, email);
+                        forumIdentityCache.set(id, email);
+                    }
+                } catch (err) { console.warn('Forum identity read warning:', err); }
+            }));
+            return reports.map(r => ({ ...r, targetEmail: emails.get(r.targetId) || r.targetEmail || '' }));
+        }
+
+        function startForumAdminListener() {
+            if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !isFirebaseReady || !db || forumReportsUnsubscribe) return;
+            forumAdminListenerReady = false;
+            try {
+                forumReportsUnsubscribe = onSnapshot(query(collection(db, 'forum_reports'), orderBy('createdAt', 'desc')), async snap => {
+                    const reports = [];
+                    snap.forEach(item => reports.push({ id: item.id, ...item.data() }));
+                    forumReports = await loadForumReportIdentities(reports);
+                    const openIds = forumReports.filter(item => item.status === 'open').map(item => item.id);
+                    const newCount = forumAdminListenerReady ? openIds.filter(id => !knownForumReportIds.has(id)).length : 0;
+                    openIds.forEach(id => knownForumReportIds.add(id));
+                    const badge = document.getElementById('admin-forum-count');
+                    if (badge) { badge.textContent = String(openIds.length); badge.classList.toggle('hidden', openIds.length === 0); }
+                    forumAdminListenerReady = true;
+                    renderForumAdminReports();
+                    if (newCount > 0) showToast(forumText(`Có ${newCount} báo cáo diễn đàn mới.`, `${newCount} new forum report(s).`), 'warning');
+                }, err => {
+                    console.warn('Forum admin listener warning:', err);
+                    const list = document.getElementById('admin-forum-reports-list');
+                    if (list) list.innerHTML = `<div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-xs text-rose-700 dark:text-rose-300">${forumText('Không tải được báo cáo. Hãy kiểm tra quyền Firestore cho forum_reports.', 'Cannot load reports. Check Firestore access for forum_reports.')}</div>`;
+                });
+            } catch (err) { console.warn('Forum admin listener init error:', err); }
+        }
+
+        window.openForumAdminPanel = async function () {
+            if (!isAdminEmail(currentUserEmail)) {
+                showToast(forumText('Chỉ Admin đã đăng nhập mới xem được báo cáo diễn đàn.', 'Only signed-in admins can view forum reports.'), 'error');
+                return;
+            }
+            await loadForumDriveUploadConfig();
+            if (!isForumGoogleConnected()) {
+                const list = document.getElementById('admin-forum-reports-list');
+                if (list) list.innerHTML = `<button type="button" onclick="window.connectForumGoogle()" class="min-h-11 px-4 rounded-xl bg-blue-600 text-white font-bold">${forumText('Kết nối đúng Gmail Admin để xem báo cáo', 'Connect your admin Google account to view reports')}</button>`;
+                return;
+            }
+            startForumAdminListener();
+            renderForumAdminReports();
+        };
+
+        window.refreshForumReports = async function () {
+            if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !isFirebaseReady || !db) return;
+            try {
+                const snap = await getDocs(query(collection(db, 'forum_reports'), orderBy('createdAt', 'desc')));
+                const reports = [];
+                snap.forEach(item => reports.push({ id: item.id, ...item.data() }));
+                forumReports = await loadForumReportIdentities(reports);
+                renderForumAdminReports();
+            } catch (err) {
+                showToast(forumText('Không làm mới được báo cáo. Kiểm tra quyền Firestore.', 'Could not refresh reports. Check Firestore permissions.'), 'error');
+            }
+        };
+
+        window.adminModerateForumReport = async function (reportId, action) {
+            if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !isFirebaseReady || !db) return;
+            const report = forumReports.find(item => item.id === reportId);
+            if (!report) return;
+            let days = 0;
+            if (action === 'ban') {
+                const choice = document.getElementById('forum-ban-days-' + reportId)?.value || '7';
+                days = choice === 'custom' ? Number(document.getElementById('forum-ban-custom-' + reportId)?.value || 0) : Number(choice);
+                if (!Number.isInteger(days) || days < 0 || days > 3650 || (choice === 'custom' && days < 1)) {
+                    showToast(forumText('Nhập số ngày từ 1 đến 3650.', 'Enter a duration from 1 to 3650 days.'), 'warning');
+                    return;
+                }
+                if (!report.targetEmail) {
+                    showToast(forumText('Báo cáo thiếu Gmail người vi phạm.', 'This report has no offender email.'), 'error');
+                    return;
+                }
+            }
+            try {
+                let status = 'reviewed';
+                const batch = writeBatch(db);
+                if (action === 'hide' || action === 'ban') {
+                    batch.update(doc(db, 'forum_messages', report.messageId), { hidden: true, body: '', imageFileId: '', imageUrl: '', imageName: '', hiddenAt: Date.now(), hiddenBy: currentUserEmail });
+                    if (action === 'hide') status = 'hidden';
+                }
+                if (action === 'ban') {
+                    batch.set(doc(db, 'forum_bans', report.targetId), { email: report.targetEmail, until: days === 0 ? 0 : Date.now() + days * 86400000, durationDays: days, reason: report.category, bannedAt: Date.now(), bannedBy: currentUserEmail, revoked: false }, { merge: true });
+                    status = 'banned';
+                }
+                batch.set(doc(db, 'forum_reports', reportId), { status, reviewedAt: Date.now(), reviewedBy: currentUserEmail }, { merge: true });
+                await batch.commit();
+                showToast(action === 'ban' ? forumText('Đã gỡ tin vi phạm và áp dụng lệnh cấm chat.', 'Message hidden and chat ban applied.') : action === 'hide' ? forumText('Đã gỡ tin nhắn khỏi diễn đàn; bản gốc vẫn nằm trong báo cáo.', 'Message removed from the forum; the original remains in the report.') : forumText('Đã đánh dấu báo cáo đã xem xét.', 'Report marked as reviewed.'), 'success');
+            } catch (err) {
+                console.warn('Forum moderation error:', err);
+                showToast(err?.message || forumText('Không áp dụng được thao tác kiểm duyệt.', 'Could not apply moderation action.'), 'error');
+            }
+        };
+
+        window.adminClearForumBan = async function (reportId) {
+            const report = forumReports.find(item => item.id === reportId);
+            const email = report?.targetEmail;
+            if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !email || !report.targetId || !isFirebaseReady || !db) return;
+            try {
+                await setDoc(doc(db, 'forum_bans', report.targetId), { email, until: Date.now(), revoked: true, revokedAt: Date.now(), revokedBy: currentUserEmail }, { merge: true });
+                showToast(forumText('Đã gỡ lệnh cấm chat.', 'Chat ban lifted.'), 'success');
+            } catch (err) { showToast(forumText('Không gỡ được lệnh cấm.', 'Could not lift the chat ban.'), 'error'); }
+        };
+
+        async function loadForumDriveUploadConfig() {
+            forumDriveUploadUrl = getLocalStore('mln_forum_drive_upload_url', forumDriveUploadUrl || '');
+            const input = document.getElementById('admin-forum-drive-url');
+            if (input && !input.value) input.value = forumDriveUploadUrl;
+            if (!isFirebaseReady || !db) return;
+            try {
+                const snap = await getDoc(doc(db, 'app_settings', 'forum_chat'));
+                if (snap.exists()) {
+                    const url = String(snap.data()?.driveUploadUrl || '').trim();
+                    if (url) {
+                        forumDriveUploadUrl = url;
+                        setLocalStore('mln_forum_drive_upload_url', url);
+                        if (input) input.value = url;
+                    }
+                }
+            } catch (err) { console.warn('Forum Drive config read warning:', err); }
+        }
+
+        window.saveForumDriveUploadUrl = async function () {
+            if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected()) {
+                showToast(forumText('Hãy kết nối đúng Gmail Admin với Google trước khi lưu.', 'Connect your admin Google account before saving.'), 'warning');
+                return;
+            }
+            const input = document.getElementById('admin-forum-drive-url');
+            const value = String(input?.value || '').trim();
+            try {
+                const parsed = new URL(value);
+                if (parsed.protocol !== 'https:' || parsed.hostname !== 'script.google.com' || !parsed.pathname.includes('/macros/s/')) throw new Error('URL Apps Script không hợp lệ.');
+            } catch (err) {
+                showToast(forumText('Dán URL triển khai Web App Apps Script kết thúc bằng /exec.', 'Paste a deployed Apps Script Web App URL ending in /exec.'), 'warning');
+                return;
+            }
+            forumDriveUploadUrl = value;
+            setLocalStore('mln_forum_drive_upload_url', value);
+            try {
+                if (!isFirebaseReady || !db) throw new Error('Firebase is unavailable.');
+                await setDoc(doc(db, 'app_settings', 'forum_chat'), { driveUploadUrl: value, updatedAt: Date.now(), updatedBy: currentUserEmail }, { merge: true });
+                showToast(forumText('Đã đồng bộ URL ảnh diễn đàn cho mọi người.', 'Forum image URL synced for everyone.'), 'success');
+            } catch (err) {
+                showToast(forumText('Đã lưu URL trên thiết bị này nhưng Firebase chưa đồng bộ được.', 'URL saved on this device, but Firebase sync failed.'), 'warning');
+            }
+        };
+
+        window.refreshForumLanguage = function () {
+            renderForumMessages();
+            renderForumAdminReports();
+            setForumBanNotice();
+        };
+
         window.refreshDocsFromCloud = async function () {
             if (!isFirebaseReady || !db) return;
             try {
