@@ -729,9 +729,13 @@
                             <p class="text-xs font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400" data-ui-vi="Đồng bộ Dữ liệu Admin Đám mây (Firebase) &amp; Sao lưu" data-ui-en="Cloud admin data sync (Firebase) &amp; backup">Đồng bộ Dữ liệu Admin Đám mây (Firebase) & Sao lưu</p>
                             <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5"><span data-ui-vi="Dán đoạn " data-ui-en="Paste ">Dán đoạn </span><code>firebaseConfig = { ... }</code><span data-ui-vi=" từ Firebase Console để đồng bộ toàn bộ Key, Đơn hàng &amp; Mã giới thiệu trên mọi tên miền (GitHub, Netlify, Cloudflare) và mọi thiết bị." data-ui-en=" from Firebase Console to sync all keys, orders, and referral codes across all domains (GitHub, Netlify, Cloudflare) and devices."> từ Firebase Console để đồng bộ toàn bộ Key, Đơn hàng &amp; Mã giới thiệu trên mọi tên miền (GitHub, Netlify, Cloudflare) và mọi thiết bị.</span></p>
                         </div>
+                        <p class="text-xs text-slate-600 dark:text-slate-400" data-ui-vi="Lấy cấu hình ứng dụng Web trong Firebase Console → Cài đặt dự án → Ứng dụng của bạn. Dán JSON đầy đủ của đúng dự án đang dùng." data-ui-en="Get the Web app configuration from Firebase Console → Project settings → Your apps. Paste the full JSON for the project in use.">Lấy cấu hình ứng dụng Web trong Firebase Console → Cài đặt dự án → Ứng dụng của bạn. Dán JSON đầy đủ của đúng dự án đang dùng.</p>
                         <textarea id="firebase-config-textarea" rows="3" placeholder='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-vi='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-en='Paste your Firebase config here, for example: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap gap-2">
+                                <button type="button" onclick="window.resetLocalFirebaseConfig()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
+                                    <span data-ui-vi="Dùng cấu hình mặc định trên thiết bị" data-ui-en="Use default config on this device">Dùng cấu hình mặc định trên thiết bị</span>
+                                </button>
                                 <button onclick="window.exportAdminBackupJson()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
                                     <span data-ui-vi="⬇️ Tải file sao lưu (.json)" data-ui-en="⬇️ Download backup (.json)">⬇️ Tải file sao lưu (.json)</span>
                                 </button>
@@ -3032,6 +3036,9 @@
                         showGateStep('login');
                         showToast('Trình duyệt chặn đăng nhập Google. Bạn hãy nhập Gmail trực tiếp bên dưới nhé!', 'warning');
                     }
+                } else if (code === 'auth/invalid-api-key') {
+                    showGateStep('login');
+                    showToast(firebaseAuthErrorMessage(err), 'error');
                 } else if (code === 'auth/unauthorized-domain') {
                     showGateStep('login');
                     showToast(`Tên miền "${window.location.hostname}" chưa được thêm vào Authorized Domains trong Firebase Authentication!`, 'error');
@@ -4139,7 +4146,13 @@
             }
             try {
                 const parsed = JSON.parse(raw);
-                if (!parsed.apiKey || !parsed.projectId) throw new Error('Thiếu apiKey hoặc projectId');
+                if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
+                    typeof parsed.apiKey !== 'string' || !/^AIza[0-9A-Za-z_-]{35}$/.test(parsed.apiKey) ||
+                    typeof parsed.projectId !== 'string' || !parsed.projectId.trim() ||
+                    typeof parsed.authDomain !== 'string' || !parsed.authDomain.trim()) {
+                    showToast(forumText('Cấu hình cần có apiKey, projectId và authDomain hợp lệ. Hãy sao chép từ ứng dụng Web trong Firebase Console.', 'Config needs a valid apiKey, projectId and authDomain. Copy it from your Web app in Firebase Console.'), 'error');
+                    return;
+                }
                 setLocalStore('mln_custom_firebase_config', parsed);
                 showToast('Đã lưu cấu hình Firebase! Đang tải lại trang để đồng bộ...', 'success');
                 setTimeout(() => window.location.reload(), 900);
@@ -4147,6 +4160,22 @@
                 showToast('Cấu hình Firebase JSON không hợp lệ!', 'error');
             }
         };
+
+        window.resetLocalFirebaseConfig = function () {
+            if (!window.confirm(forumText('Xóa cấu hình Firebase tùy chỉnh trên trình duyệt này và dùng cấu hình mặc định? Dữ liệu trên Firebase không bị xóa.', 'Remove the custom Firebase config in this browser and use the default? Firebase data will not be deleted.'))) return;
+            try {
+                localStorage.removeItem('mln_custom_firebase_config');
+                window.location.reload();
+            } catch (e) {
+                showToast(forumText('Không thể cập nhật bộ nhớ trình duyệt.', 'Could not update browser storage.'), 'error');
+            }
+        };
+
+        function firebaseAuthErrorMessage(err) {
+            if (err?.code === 'auth/invalid-api-key') return forumText('Khóa API Firebase không hợp lệ. Admin hãy kiểm tra cấu hình Firebase trong Cài đặt → Bank & Admin → Đồng bộ Firebase.', 'The Firebase API key is invalid. Admins should check Settings → Bank & Admin → Firebase sync.');
+            if (err?.code === 'auth/unauthorized-domain') return forumText('Tên miền này chưa được cho phép trong Firebase Authentication → Authorized domains.', 'Add this domain in Firebase Authentication → Authorized domains.');
+            return err?.message || forumText('Không kết nối được Google.', 'Could not connect Google.');
+        }
 
         // ==========================================
         // HỆ THỐNG LIÊN HỆ HỖ TRỢ & BÁO CÁO SỰ CỐ TRỰC TIẾP TỚI ADMIN
@@ -4685,7 +4714,7 @@
                         return;
                     } catch (redirectErr) { err = redirectErr; }
                 }
-                showToast(err?.message || forumText('Không kết nối được Google.', 'Could not connect Google.'), 'error');
+                showToast(firebaseAuthErrorMessage(err), 'error');
             }
         };
 
@@ -5592,6 +5621,9 @@
                     }
                 } catch (e) {
                     console.warn('Redirect result check:', e);
+                    if (e?.code === 'auth/invalid-api-key' || e?.code === 'auth/unauthorized-domain') {
+                        showToast(firebaseAuthErrorMessage(e), 'error');
+                    }
                 }
             }
 
