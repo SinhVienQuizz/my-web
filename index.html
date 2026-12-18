@@ -2340,7 +2340,7 @@
 
         // Cấu hình Firebase mặc định (Dự án nttuhoctap-35310)
         const EMBEDDED_FIREBASE_CONFIG = {
-            apiKey: "AIzaSyBlIjbU1Gmx1wQA01mW-dC3jJ0doM9qrLs",
+            apiKey: "AIzaSyBlIjbU1Gmx1wQAO1mW-dC3jJ0doM9qrLs",
             authDomain: "nttuhoctap-35310.firebaseapp.com",
             projectId: "nttuhoctap-35310",
             storageBucket: "nttuhoctap-35310.firebasestorage.app",
@@ -2603,6 +2603,13 @@
 
         function getFirebaseConfig() {
             const saved = getLocalStore('mln_custom_firebase_config', null);
+            // Repair the known zero/letter-O typo in previously saved configs only.
+            if (saved?.projectId === EMBEDDED_FIREBASE_CONFIG.projectId &&
+                saved.apiKey === 'AIzaSyBlIjbU1Gmx1wQA01mW-dC3jJ0doM9qrLs') {
+                const corrected = { ...saved, apiKey: EMBEDDED_FIREBASE_CONFIG.apiKey };
+                setLocalStore('mln_custom_firebase_config', corrected);
+                return corrected;
+            }
             return (saved && saved.apiKey && saved.projectId) ? saved : EMBEDDED_FIREBASE_CONFIG;
         }
 
