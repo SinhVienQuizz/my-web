@@ -1,0 +1,64 @@
+// Paste INSIDE match /databases/{database}/documents in existing Firestore rules.
+// Review existing broad allow rules first. Firestore combines matching allows with OR.
+function forumSignedIn() {
+  return request.auth != null && request.auth.token.email != null
+    && request.auth.token.email_verified == true;
+}
+function forumAdmin() {
+  return forumSignedIn() && (
+    request.auth.token.email.lower() == 'nnad5706@gmail.com' ||
+    (exists(/databases/$(database)/documents/app_settings/admin_access) &&
+     request.auth.token.email.lower() in get(/databases/$(database)/documents/app_settings/admin_access).data.adminEmails)
+  );
+}
+function forumBanned() {
+  return exists(/databases/$(database)/documents/forum_bans/$(request.auth.uid)) &&
+    get(/databases/$(database)/documents/forum_bans/$(request.auth.uid)).data.revoked != true &&
+    (get(/databases/$(database)/documents/forum_bans/$(request.auth.uid)).data.until == 0 ||
+     get(/databases/$(database)/documents/forum_bans/$(request.auth.uid)).data.until > request.time.toMillis());
+}
+match /forum_messages/{id} {
+  allow read: if forumSignedIn();
+  allow create: if forumSignedIn() && !forumBanned()
+    && request.resource.data.senderId == request.auth.uid
+    && request.resource.data.keys().hasOnly(['senderId','displayName','profileMode','body','imageFileId','imageUrl','imageName','hidden','createdAt'])
+    && request.resource.data.hidden == false
+    && request.resource.data.body is string && request.resource.data.body.size() <= 1200
+    && request.resource.data.displayName is string && request.resource.data.displayName.size() <= 254
+    && request.resource.data.profileMode in ['email','nickname']
+    && (request.resource.data.profileMode != 'email' || request.resource.data.displayName.lower() == request.auth.token.email.lower())
+    && (request.resource.data.profileMode != 'nickname' || request.resource.data.displayName.size() <= 24)
+    && request.resource.data.createdAt is int;
+  allow update, delete: if forumAdmin();
+}
+match /forum_profiles/{uid} {
+  allow read: if forumSignedIn() && (request.auth.uid == uid || forumAdmin());
+  allow create, update: if forumSignedIn() && request.auth.uid == uid;
+  allow delete: if forumAdmin();
+}
+match /forum_identities/{uid} {
+  allow read: if forumAdmin() || (forumSignedIn() && request.auth.uid == uid);
+  allow create, update: if forumSignedIn() && request.auth.uid == uid
+    && request.resource.data.email.lower() == request.auth.token.email.lower();
+  allow delete: if forumAdmin();
+}
+match /forum_reports/{id} {
+  allow create: if forumSignedIn() && request.resource.data.reporterId == request.auth.uid
+    && request.resource.data.status == 'open'
+    && request.resource.data.keys().hasOnly(['messageId','targetId','reporterId','targetName','messageText','imageFileId','imageUrl','category','note','status','createdAt'])
+    && exists(/databases/$(database)/documents/forum_messages/$(request.resource.data.messageId))
+    && get(/databases/$(database)/documents/forum_messages/$(request.resource.data.messageId)).data.senderId == request.resource.data.targetId
+    && get(/databases/$(database)/documents/forum_messages/$(request.resource.data.messageId)).data.body == request.resource.data.messageText
+    && get(/databases/$(database)/documents/forum_messages/$(request.resource.data.messageId)).data.imageFileId == request.resource.data.imageFileId
+    && request.resource.data.note is string && request.resource.data.note.size() <= 500
+    && request.resource.data.targetId != request.auth.uid;
+  allow read, update, delete: if forumAdmin();
+}
+match /forum_bans/{uid} {
+  allow read: if forumAdmin() || (forumSignedIn() && request.auth.uid == uid);
+  allow create, update, delete: if forumAdmin();
+}
+match /app_settings/forum_chat {
+  allow read: if forumSignedIn();
+  allow write: if forumAdmin();
+}
