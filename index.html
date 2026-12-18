@@ -799,15 +799,15 @@
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <div class="relative shrink-0">
                         <div id="header-account-frame" class="hidden items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
+                        <button type="button" id="header-forum-button" onclick="window.closeAccountSettings(); switchTab('forum')" aria-label="Diễn đàn" title="Diễn đàn" class="flex flex-col items-center justify-center min-w-11 min-h-10 px-1.5 rounded-lg text-[9px] leading-tight font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5.5 4V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 7a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 10Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z"/></svg>
+                            <span data-ui-vi="Diễn đàn" data-ui-en="Forum">Diễn đàn</span>
+                        </button>
                         <button type="button" id="header-user-pill" onclick="window.toggleAccountSettings()" aria-expanded="false" aria-controls="account-settings-menu" aria-label="Mở cài đặt tài khoản" title="Cài đặt tài khoản" class="hidden items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                             <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center shrink-0">G</span>
                             <span id="header-user-email" class="hidden sm:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[110px] lg:max-w-[130px] truncate"></span>
                             <span id="header-admin-badge" class="hidden px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-900/60 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase">Admin</span>
                             <span class="text-sm leading-none text-slate-500 shrink-0" aria-hidden="true">⚙</span>
-                        </button>
-                        <button type="button" id="header-forum-button" onclick="window.closeAccountSettings(); switchTab('forum')" aria-label="Diễn đàn" title="Diễn đàn" class="flex flex-col items-center justify-center min-w-11 min-h-10 px-1.5 rounded-lg text-[9px] leading-tight font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-colors">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5.5 4V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 7a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 10Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z"/></svg>
-                            <span data-ui-vi="Diễn đàn" data-ui-en="Forum">Diễn đàn</span>
                         </button>
                         </div>
 
