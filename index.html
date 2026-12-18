@@ -730,7 +730,7 @@
                             <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5"><span data-ui-vi="Dán đoạn " data-ui-en="Paste ">Dán đoạn </span><code>firebaseConfig = { ... }</code><span data-ui-vi=" từ Firebase Console để đồng bộ toàn bộ Key, Đơn hàng &amp; Mã giới thiệu trên mọi tên miền (GitHub, Netlify, Cloudflare) và mọi thiết bị." data-ui-en=" from Firebase Console to sync all keys, orders, and referral codes across all domains (GitHub, Netlify, Cloudflare) and devices."> từ Firebase Console để đồng bộ toàn bộ Key, Đơn hàng &amp; Mã giới thiệu trên mọi tên miền (GitHub, Netlify, Cloudflare) và mọi thiết bị.</span></p>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-400" data-ui-vi="Lấy cấu hình ứng dụng Web trong Firebase Console → Cài đặt dự án → Ứng dụng của bạn. Dán JSON đầy đủ của đúng dự án đang dùng." data-ui-en="Get the Web app configuration from Firebase Console → Project settings → Your apps. Paste the full JSON for the project in use.">Lấy cấu hình ứng dụng Web trong Firebase Console → Cài đặt dự án → Ứng dụng của bạn. Dán JSON đầy đủ của đúng dự án đang dùng.</p>
-                        <textarea id="firebase-config-textarea" rows="3" placeholder='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-vi='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-en='Paste your Firebase config here, for example: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
+                        <textarea id="firebase-config-textarea" rows="3" placeholder='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-vi='Dán đoạn cấu hình Firebase vào đây, ví dụ: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' data-ui-placeholder-en='Paste firebaseConfig or JSON here, for example: {"apiKey":"AIzaSy...","authDomain":"...","projectId":"..."}' class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-sky-500"></textarea>
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="window.resetLocalFirebaseConfig()" class="px-3.5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
@@ -4138,6 +4138,87 @@
             }
         };
 
+        // Read Firebase's copied object literal without evaluating JavaScript.
+        function parseFirebaseWebConfig(input) {
+            const source = String(input || '').trim();
+            const assignment = /\bfirebaseConfig\s*=\s*/.exec(source);
+            const body = assignment ? source.slice(assignment.index + assignment[0].length) : source;
+            let pos = 0;
+            const fail = () => { throw new Error('Invalid Firebase config'); };
+            function skip() {
+                while (pos < body.length) {
+                    if (/\s/.test(body[pos])) { pos++; continue; }
+                    if (body.slice(pos, pos + 2) === '//') {
+                        const end = body.indexOf('\n', pos + 2);
+                        pos = end < 0 ? body.length : end + 1;
+                        continue;
+                    }
+                    if (body.slice(pos, pos + 2) === '/*') {
+                        const end = body.indexOf('*/', pos + 2);
+                        if (end < 0) fail();
+                        pos = end + 2;
+                        continue;
+                    }
+                    break;
+                }
+            }
+            function readString() {
+                const quote = body[pos++];
+                let value = '';
+                while (pos < body.length) {
+                    const ch = body[pos++];
+                    if (ch === quote) return value;
+                    if (ch === '\n' || ch === '\r') fail();
+                    if (ch !== '\\') { value += ch; continue; }
+                    const escaped = body[pos++];
+                    const escapes = { '"': '"', "'": "'", '\\': '\\', '/': '/', n: '\n', r: '\r', t: '\t', b: '\b', f: '\f' };
+                    if (Object.prototype.hasOwnProperty.call(escapes, escaped)) value += escapes[escaped];
+                    else if (escaped === 'u' && /^[0-9a-fA-F]{4}$/.test(body.slice(pos, pos + 4))) {
+                        value += String.fromCharCode(parseInt(body.slice(pos, pos + 4), 16));
+                        pos += 4;
+                    } else fail();
+                }
+                fail();
+            }
+            const isQuote = ch => ch === '"' || ch === "'";
+            skip();
+            if (body[pos++] !== '{') fail();
+            const config = Object.create(null);
+            skip();
+            while (body[pos] !== '}') {
+                let key;
+                if (isQuote(body[pos])) key = readString();
+                else {
+                    const match = /^[A-Za-z_$][\w$]*/.exec(body.slice(pos));
+                    if (!match) fail();
+                    key = match[0];
+                    pos += key.length;
+                }
+                if (['__proto__', 'constructor', 'prototype'].includes(key) || Object.prototype.hasOwnProperty.call(config, key)) fail();
+                skip();
+                if (body[pos++] !== ':') fail();
+                skip();
+                if (isQuote(body[pos])) config[key] = readString();
+                else {
+                    const match = /^(?:true|false|null|-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)(?=\s|[,}])/.exec(body.slice(pos));
+                    if (!match) fail();
+                    config[key] = JSON.parse(match[0]);
+                    pos += match[0].length;
+                }
+                skip();
+                if (body[pos] === '}') break;
+                if (body[pos++] !== ',') fail();
+                skip();
+            }
+            pos++;
+            if (!assignment) {
+                skip();
+                if (body[pos] === ';') { pos++; skip(); }
+                if (pos !== body.length) fail();
+            }
+            return config;
+        }
+
         window.saveFirebaseConfigFromAdmin = function () {
             const raw = String(document.getElementById('firebase-config-textarea')?.value || '').trim();
             if (!raw) {
@@ -4145,7 +4226,7 @@
                 return;
             }
             try {
-                const parsed = JSON.parse(raw);
+                const parsed = parseFirebaseWebConfig(raw);
                 if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) ||
                     typeof parsed.apiKey !== 'string' || !/^AIza[0-9A-Za-z_-]{35}$/.test(parsed.apiKey) ||
                     typeof parsed.projectId !== 'string' || !parsed.projectId.trim() ||
@@ -4157,7 +4238,7 @@
                 showToast('Đã lưu cấu hình Firebase! Đang tải lại trang để đồng bộ...', 'success');
                 setTimeout(() => window.location.reload(), 900);
             } catch (e) {
-                showToast('Cấu hình Firebase JSON không hợp lệ!', 'error');
+                showToast(forumText('Không đọc được cấu hình. Hãy dán nguyên đoạn firebaseConfig từ ứng dụng Web hoặc JSON cấu hình.', 'Could not read the config. Paste the firebaseConfig snippet from your Web app or its JSON.'), 'error');
             }
         };
 
