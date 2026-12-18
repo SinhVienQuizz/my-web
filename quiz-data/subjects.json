@@ -1,0 +1,26 @@
+{
+  "ktct": {
+    "file": "ktct.json",
+    "id": "ktct",
+    "shortName": "KTCT Mác - Lênin",
+    "fullName": "Kinh tế chính trị Mác - Lênin",
+    "subtitle": "Ôn luyện trắc nghiệm môn KTCT Mác - Lênin",
+    "questionCount": 300
+  },
+  "triet": {
+    "file": "triet.json",
+    "id": "triet",
+    "shortName": "Triết học Mác - Lênin",
+    "fullName": "Triết học Mác - Lênin",
+    "subtitle": "Ôn luyện trắc nghiệm môn Triết học Mác - Lênin",
+    "questionCount": 362
+  },
+  "lsd": {
+    "file": "lsd.json",
+    "id": "lsd",
+    "shortName": "Lịch sử Đảng CSVN",
+    "fullName": "Lịch sử Đảng Cộng sản Việt Nam",
+    "subtitle": "Ôn luyện trắc nghiệm môn Lịch sử Đảng CSVN",
+    "questionCount": 360
+  }
+}
