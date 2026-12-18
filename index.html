@@ -471,7 +471,11 @@
 
             <!-- Form đăng nhập Admin -->
             <div id="admin-login-view" class="p-6 sm:p-8 max-w-sm mx-auto w-full text-center space-y-4">
-                <p class="text-sm text-slate-600 dark:text-slate-300">Khu vực dành riêng cho Quản trị viên. Vui lòng nhập mật khẩu xác thực.</p>
+                <p class="text-sm text-slate-600 dark:text-slate-300" data-ui-vi="Khu vực dành riêng cho Quản trị viên. Vui lòng nhập đúng Gmail đã được thêm trong Cài đặt Admin và mật khẩu chung." data-ui-en="Admin area. Enter an email listed in Admin Settings and the shared admin password.">Khu vực dành riêng cho Quản trị viên. Vui lòng nhập đúng Gmail đã được thêm trong Cài đặt Admin và mật khẩu chung.</p>
+                <div class="space-y-1.5 text-left">
+                    <label for="admin-email-input" class="block text-xs font-bold text-slate-600 dark:text-slate-300" data-ui-vi="Gmail Admin đã được cấp quyền" data-ui-en="Authorized admin email">Gmail Admin đã được cấp quyền</label>
+                    <input type="email" id="admin-email-input" autocomplete="username" inputmode="email" onkeydown="if(event.key==='Enter') window.verifyAdminPassword()" placeholder="admin@gmail.com" data-ui-placeholder-vi="admin@gmail.com" data-ui-placeholder-en="admin@gmail.com" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
                 <input type="password" id="admin-password-input" autocomplete="current-password" placeholder="Nhập mật khẩu Quản trị viên..." onkeydown="if(event.key==='Enter') window.verifyAdminPassword()" class="w-full px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm text-center focus:outline-none focus:ring-2 focus:ring-primary-500">
                 <button onclick="window.verifyAdminPassword()" class="w-full py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm transition-colors">
                     Đăng nhập Quản trị
@@ -911,7 +915,7 @@
         </div>
 
         <!-- Logo Robot mini dễ thương nổi tròn -->
-        <button type="button" onclick="window.openSupportModal()" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-rose-100 dark:bg-rose-950/90 border-2 border-white dark:border-slate-700 shadow-xl shadow-rose-500/25 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform animate-float-cute" title="Báo cáo sự cố & Liên hệ hỗ trợ Admin">
+        <button type="button" onclick="window.openSupportModal()" class="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-rose-100 dark:bg-rose-950/90 border-2 border-white dark:border-slate-700 shadow-xl shadow-rose-500/25 flex items-center justify-center hover:scale-105 active:scale-95 transition-transform animate-float-cute cursor-grab active:cursor-grabbing" title="Kéo để di chuyển; nhấn để báo cáo sự cố" aria-label="Kéo để di chuyển hoặc nhấn để báo cáo sự cố">
             <svg class="w-10 h-10 sm:w-12 sm:h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <!-- Bong bóng chat mini phía trên đầu -->
                 <rect x="20" y="5" width="24" height="12" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
@@ -2581,9 +2585,15 @@
             }
         }
 
-        function isAdminEmail(email) {
+        function isConfiguredAdminEmail(email) {
             if (!email) return false;
             return getAdminEmailsList().includes(String(email).trim().toLowerCase());
+        }
+
+        // Danh sách Gmail chỉ xác định ai có thể thử đăng nhập Admin; quyền chỉ bật sau khi xác thực mật khẩu chung.
+        function isAdminEmail(email) {
+            const cleanEmail = String(email || '').trim().toLowerCase();
+            return Boolean(isAdminAuthenticated && cleanEmail && cleanEmail === currentUserEmail && isConfiguredAdminEmail(cleanEmail));
         }
 
         function getBankConfig() {
@@ -2826,18 +2836,15 @@
         async function checkUserActivationStatus(email) {
             const cleanEmail = String(email || '').trim().toLowerCase();
             if (!cleanEmail) return;
+            // Google/Gmail đăng nhập luôn bắt đầu ở chế độ học viên, kể cả Gmail có tên trong danh sách Admin.
+            isAdminAuthenticated = false;
             await refreshAdminAccessSettings();
             currentUserEmail = cleanEmail;
             localStorage.setItem('mln_last_user_email', cleanEmail);
             showGateStep('loading');
 
-            // 1. Tài khoản Admin mở khóa tức thì (không giới hạn tab/thiết bị/IP)
-            if (isAdminEmail(cleanEmail)) {
-                isAdminAuthenticated = true;
-                localStorage.setItem('mln_unlocked_' + cleanEmail, '1');
-                unlockAppForUser();
-                return;
-            }
+            // Xóa dấu mở khóa cũ mà các phiên bản trước từng lưu tự động cho Gmail Admin.
+            if (isConfiguredAdminEmail(cleanEmail)) localStorage.removeItem('mln_unlocked_' + cleanEmail);
 
             const expectedKey = generateDeterministicEmailKey(cleanEmail);
             const localKeys = getLocalStore('mln_license_keys', {});
@@ -3443,14 +3450,17 @@
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            if (isAdminAuthenticated || isAdminEmail(currentUserEmail)) {
-                isAdminAuthenticated = true;
+            if (isAdminEmail(currentUserEmail)) {
                 if (loginView) loginView.classList.add('hidden');
                 if (dashView) dashView.classList.remove('hidden');
                 renderAdminDashboard();
             } else {
                 if (loginView) loginView.classList.remove('hidden');
                 if (dashView) dashView.classList.add('hidden');
+                const emailInput = document.getElementById('admin-email-input');
+                const fallbackEmail = document.getElementById('fallback-gmail-input')?.value || '';
+                const suggestedEmail = isConfiguredAdminEmail(currentUserEmail) ? currentUserEmail : fallbackEmail;
+                if (emailInput && !emailInput.value && isConfiguredAdminEmail(suggestedEmail)) emailInput.value = String(suggestedEmail).trim().toLowerCase();
             }
         };
 
@@ -3486,9 +3496,21 @@
         }
 
         window.verifyAdminPassword = async function () {
+            const emailInput = document.getElementById('admin-email-input');
             const input = document.getElementById('admin-password-input');
             const button = document.querySelector('#admin-login-view button[onclick*="verifyAdminPassword"]');
+            const adminEmail = String(emailInput?.value || '').trim().toLowerCase();
             const val = String(input?.value || '');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(adminEmail)) {
+                showToast('Vui lòng nhập đúng Gmail Admin.', 'warning');
+                emailInput?.focus();
+                return;
+            }
+            if (!isConfiguredAdminEmail(adminEmail)) {
+                showToast('Gmail này chưa được thêm trong Cài đặt Admin.', 'error');
+                emailInput?.focus();
+                return;
+            }
             if (!val) {
                 showToast('Vui lòng nhập mật khẩu Admin.', 'warning');
                 input?.focus();
@@ -3497,18 +3519,28 @@
             if (button) { button.disabled = true; button.textContent = 'Đang xác thực...'; }
             try {
                 const settings = await refreshAdminAccessSettings();
-                if (adminAccessReadFailed && !settings) throw new Error('Không thể đọc cài đặt Admin từ Firebase. Hãy kiểm tra kết nối và quyền Firestore.');
+                if (adminAccessReadFailed && !settings) throw new Error('Không thể xác nhận cài đặt Admin từ Firebase. Hãy kiểm tra kết nối và thử lại.');
+                if (!isConfiguredAdminEmail(adminEmail)) {
+                    showToast('Gmail này chưa được thêm trong Cài đặt Admin.', 'error');
+                    emailInput?.focus();
+                    return;
+                }
                 if (!(await matchesAdminPassword(val, settings))) {
                     showToast('Sai mật khẩu Quản trị viên!', 'error');
                     input?.select();
                     return;
                 }
+                stopSessionGuards();
+                hideSessionConflictOverlay();
+                currentUserEmail = adminEmail;
+                localStorage.setItem('mln_last_user_email', adminEmail);
                 isAdminAuthenticated = true;
                 document.getElementById('admin-login-view')?.classList.add('hidden');
                 document.getElementById('admin-dashboard-view')?.classList.remove('hidden');
                 updateHeaderUserUI();
                 renderAdminDashboard();
                 showToast('Đăng nhập Quản trị viên thành công!', 'success');
+                await unlockAppForUser();
                 if (!settings?.passwordHash && isFirebaseReady && db) {
                     try {
                         const legacyRecord = await createAdminPasswordRecord(LEGACY_ADMIN_PASSWORD);
@@ -3530,7 +3562,7 @@
         };
 
         window.changeSharedAdminPassword = async function () {
-            if (!isAdminAuthenticated && !isAdminEmail(currentUserEmail)) {
+            if (!isAdminEmail(currentUserEmail)) {
                 showToast('Bạn cần đăng nhập Admin trước khi đổi mật khẩu.', 'error');
                 return;
             }
@@ -4735,6 +4767,83 @@
                 }
             );
         };
+
+        // Cho phép di chuyển nút nổi hỗ trợ bằng chuột hoặc thao tác chạm; vị trí được nhớ trên thiết bị.
+        function enableFloatingSupportDrag() {
+            const widget = document.getElementById('floating-support-widget');
+            const handle = widget?.querySelector(':scope > button');
+            if (!widget || !handle || widget.dataset.dragReady === 'true') return;
+            widget.dataset.dragReady = 'true';
+            handle.style.touchAction = 'none';
+
+            const dragStyle = document.createElement('style');
+            dragStyle.textContent = '#floating-support-widget.is-dragging > button{animation:none!important;transform:none!important;transition:none!important}';
+            document.head.appendChild(dragStyle);
+
+            const clamp = (value, min, max) => Math.min(Math.max(value, min), Math.max(min, max));
+            const applyPosition = (left, top, persist = false) => {
+                const rect = widget.getBoundingClientRect();
+                const safeLeft = clamp(left, 8, window.innerWidth - rect.width - 8);
+                const safeTop = clamp(top, 8, window.innerHeight - rect.height - 8);
+                widget.style.left = `${safeLeft}px`;
+                widget.style.top = `${safeTop}px`;
+                widget.style.right = 'auto';
+                widget.style.bottom = 'auto';
+                if (persist) {
+                    try { localStorage.setItem('mln_support_widget_position', JSON.stringify({ left: safeLeft, top: safeTop })); } catch (e) {}
+                }
+            };
+
+            try {
+                const saved = JSON.parse(localStorage.getItem('mln_support_widget_position') || 'null');
+                if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) applyPosition(saved.left, saved.top);
+            } catch (e) {}
+
+            let drag = null;
+            let suppressClick = false;
+            handle.addEventListener('pointerdown', (event) => {
+                if (event.button !== undefined && event.button !== 0) return;
+                widget.classList.add('is-dragging');
+                const rect = widget.getBoundingClientRect();
+                drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, moved: false };
+                try { handle.setPointerCapture(event.pointerId); } catch (e) {}
+            });
+            handle.addEventListener('pointermove', (event) => {
+                if (!drag || event.pointerId !== drag.pointerId) return;
+                const dx = event.clientX - drag.x;
+                const dy = event.clientY - drag.y;
+                if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+                drag.moved = true;
+                applyPosition(drag.left + dx, drag.top + dy);
+                event.preventDefault();
+            });
+            const finishDrag = (event) => {
+                if (!drag || event.pointerId !== drag.pointerId) return;
+                if (drag.moved) {
+                    const rect = widget.getBoundingClientRect();
+                    applyPosition(rect.left, rect.top, true);
+                    suppressClick = true;
+                    window.setTimeout(() => { suppressClick = false; }, 0);
+                }
+                drag = null;
+                widget.classList.remove('is-dragging');
+                try { handle.releasePointerCapture(event.pointerId); } catch (e) {}
+            };
+            handle.addEventListener('pointerup', finishDrag);
+            handle.addEventListener('pointercancel', finishDrag);
+            handle.addEventListener('click', (event) => {
+                if (!suppressClick) return;
+                event.preventDefault();
+                event.stopPropagation();
+                event.stopImmediatePropagation();
+                suppressClick = false;
+            }, true);
+            window.addEventListener('resize', () => {
+                if (widget.style.left && widget.style.top) applyPosition(parseFloat(widget.style.left), parseFloat(widget.style.top), true);
+            });
+        }
+
+        enableFloatingSupportDrag();
 
         window.refreshDocsFromCloud();
         (async function bootstrapAuth() {
