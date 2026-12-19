@@ -143,7 +143,7 @@
         .study-quiz-note, .study-quiz-explanation { color: #cbd5e1; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; font-size: 13px; margin-bottom: 14px; }
         #study-quiz-form { display: grid; gap: 9px; }
         #study-quiz-form label { font-size: 14px; font-weight: 650; }
-        #study-quiz-file, #study-quiz-count { width: 100%; min-height: 42px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px; border-radius: 10px; font-size: 16px; }
+        #study-quiz-file { width: 100%; min-height: 42px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px; border-radius: 10px; font-size: 16px; }
         #study-quiz-filename, #study-quiz-status { overflow-wrap: anywhere; font-size: 13px; }
         #study-quiz-status { margin: 12px 0; }
         #study-quiz-status.text-rose-600 { color: #fda4af; }
@@ -1088,14 +1088,13 @@
                 <button id="study-quiz-library-tab" type="button" aria-pressed="false" data-ui-vi="Bài đã lưu" data-ui-en="Saved quizzes">Bài đã lưu</button>
             </nav>
             <div class="study-quiz-scroll">
-                <p class="study-quiz-note" data-ui-vi="Tài liệu được gửi đến Gemini để tạo câu hỏi và lưu riêng trên Google Drive của hệ thống. Hãy kiểm tra đáp án do AI tạo và tránh tải tài liệu nhạy cảm." data-ui-en="Documents are sent to Gemini to generate questions and stored separately in the system's Google Drive. Review AI answers and avoid uploading sensitive documents.">Tài liệu được gửi đến Gemini để tạo câu hỏi và lưu riêng trên Google Drive của hệ thống. Hãy kiểm tra đáp án do AI tạo và tránh tải tài liệu nhạy cảm.</p>
+                <p class="study-quiz-note" data-ui-vi="Nội dung được gửi đến Gemini để xử lý. AI có thể bỏ sót câu hoặc đọc sai đáp án. Hãy kiểm tra bài và tránh tải tài liệu nhạy cảm." data-ui-en="Content is sent to Gemini for processing. AI may miss questions or misread answers. Review the quiz and avoid sensitive documents.">Nội dung được gửi đến Gemini để xử lý. AI có thể bỏ sót câu hoặc đọc sai đáp án. Hãy kiểm tra bài và tránh tải tài liệu nhạy cảm.</p>
                 <button id="study-quiz-connect" type="button" class="study-quiz-primary" data-ui-vi="Kết nối đúng Gmail Google" data-ui-en="Connect your Google account">Kết nối đúng Gmail Google</button>
                 <div id="study-quiz-form" hidden>
                     <label for="study-quiz-file" data-ui-vi="Chọn PDF hoặc DOCX (tối đa 8 MB)" data-ui-en="Choose PDF or DOCX (up to 8 MB)">Chọn PDF hoặc DOCX (tối đa 8 MB)</label>
                     <input id="study-quiz-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
                     <p id="study-quiz-filename"></p>
-                    <label for="study-quiz-count" data-ui-vi="Số câu mong muốn" data-ui-en="Desired question count">Số câu mong muốn</label>
-                    <select id="study-quiz-count"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select>
+                <p class="study-quiz-note" data-ui-vi="Hệ thống đọc tất cả câu có trong tài liệu. Tệp PDF/DOCX gốc và bài trắc nghiệm đã nén được lưu riêng trên Drive." data-ui-en="All questions in the document are read. The original PDF/DOCX and the compressed quiz are saved separately to Drive.">Hệ thống đọc tất cả câu có trong tài liệu. Tệp PDF/DOCX gốc và bài trắc nghiệm đã nén được lưu riêng trên Drive.</p>
                     <button id="study-quiz-generate" type="button" class="study-quiz-primary" data-ui-vi="Tạo và lưu trắc nghiệm" data-ui-en="Generate and save quiz">Tạo và lưu trắc nghiệm</button>
                 </div>
                 <p id="study-quiz-status" role="status" aria-live="polite"></p>
@@ -5962,7 +5961,7 @@
         }
         function studyQuizBusy(busy) {
             studyQuizState.busy = busy;
-            for (const id of ['study-quiz-generate','study-quiz-file','study-quiz-count','study-quiz-close','study-quiz-create-tab','study-quiz-library-tab']) {
+            for (const id of ['study-quiz-generate','study-quiz-file','study-quiz-create-tab','study-quiz-library-tab']) {
                 const el = studyQuizEl(id); if (el) el.disabled = busy;
             }
         }
@@ -5977,23 +5976,210 @@
             });
             let result;
             try { result = await response.json(); } catch (err) { throw new Error(studyQuizText('Apps Script chưa trả dữ liệu hợp lệ. Kiểm tra bản triển khai.', 'Apps Script returned an invalid response. Check the deployment.')); }
+            if (/unsupported action/i.test(result?.error || '')) throw new Error(studyQuizText('Apps Script đang dùng bản cũ hoặc sai URL. Admin hãy cập nhật ForumChatDrive.gs và triển khai Phiên bản mới tại URL /exec đã lưu trong Admin → Diễn đàn.', 'The Apps Script deployment is outdated or the URL is incorrect. Update ForumChatDrive.gs and deploy a new version at the /exec URL saved in Admin → Forum.'));
             if (!response.ok || !result?.ok) throw new Error(result?.error || studyQuizText('Không kết nối được Apps Script.', 'Could not reach Apps Script.'));
             return result;
         }
-        function studyQuizNewId() {
-            if (crypto.randomUUID) return crypto.randomUUID();
-            const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
-            const h = Array.from(b, n => n.toString(16).padStart(2,'0')).join('');
-            return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');
+        // Read documents locally. Only text or a page image is sent for processing.
+        function studyQuizTextParts(text) {
+            const parts = [];
+            let start = 0;
+            while (start < text.length) {
+                let end = Math.min(start + 8000, text.length);
+                if (end < text.length) {
+                    const newline = text.lastIndexOf('\n', end);
+                    if (newline > start + 5500) end = newline + 1;
+                }
+                const value = text.slice(start, end).trim();
+                if (value) parts.push({ text: value, image: '' });
+                if (end === text.length) break;
+                const overlap = text.indexOf('\n', Math.max(start + 1, end - 1200));
+                start = overlap >= 0 && overlap < end ? overlap + 1 : Math.max(start + 1, end - 1200);
+            }
+            return parts;
         }
-        function studyQuizReadFile(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
-                reader.onerror = () => reject(new Error(studyQuizText('Không đọc được tệp.', 'Could not read the file.')));
-                reader.readAsDataURL(file);
-            });
+        function studyQuizZipEntries(bytes) {
+            const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            const u16 = n => view.getUint16(n, true), u32 = n => view.getUint32(n, true);
+            let end = -1;
+            for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+                if (u32(i) === 0x06054b50 && i + 22 + u16(i + 20) === bytes.length) { end = i; break; }
+            }
+            if (end < 0) throw new Error('DOCX không hợp lệ hoặc dùng định dạng ZIP chưa hỗ trợ.');
+            const count = u16(end + 10), entries = new Map();
+            let pos = u32(end + 16);
+            for (let i = 0; i < count; i++) {
+                if (pos + 46 > end || u32(pos) !== 0x02014b50) throw new Error('Cấu trúc DOCX không hợp lệ.');
+                const nameLen = u16(pos + 28), extra = u16(pos + 30), comment = u16(pos + 32);
+                const name = new TextDecoder().decode(bytes.slice(pos + 46, pos + 46 + nameLen));
+                entries.set(name, { flags: u16(pos + 8), method: u16(pos + 10), size: u32(pos + 24),
+                    compressed: u32(pos + 20), offset: u32(pos + 42) });
+                pos += 46 + nameLen + extra + comment;
+            }
+            return entries;
         }
+        async function studyQuizZipRead(bytes, entry, maxSize = 16000000) {
+            if (!entry || entry.flags & 1 || entry.size > maxSize || entry.offset + 30 > bytes.length)
+                throw new Error('DOCX có mục không hợp lệ hoặc quá lớn.');
+            const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+            if (view.getUint32(entry.offset, true) !== 0x04034b50) throw new Error('DOCX không hợp lệ.');
+            const start = entry.offset + 30 + view.getUint16(entry.offset + 26, true) + view.getUint16(entry.offset + 28, true);
+            if (start + entry.compressed > bytes.length) throw new Error('DOCX bị thiếu dữ liệu.');
+            const compressed = bytes.slice(start, start + entry.compressed);
+            if (entry.method === 0) return compressed;
+            if (entry.method !== 8 || typeof DecompressionStream === 'undefined')
+                throw new Error('Trình duyệt chưa hỗ trợ giải nén DOCX. Hãy cập nhật Chrome hoặc Safari.');
+            const reader = new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+            const chunks = []; let size = 0;
+            try {
+                while (true) {
+                    const { value, done } = await reader.read(); if (done) break;
+                    size += value.length;
+                    if (size > maxSize || size > entry.size) throw new Error('DOCX giải nén vượt giới hạn an toàn.');
+                    chunks.push(value);
+                }
+            } finally { await reader.cancel().catch(() => {}); }
+            if (size !== entry.size) throw new Error('DOCX bị thiếu dữ liệu.');
+            const result = new Uint8Array(size); let offset = 0;
+            for (const chunk of chunks) { result.set(chunk, offset); offset += chunk.length; }
+            return result;
+        }
+        function studyQuizDocxText(xml) {
+            const doc = new DOMParser().parseFromString(xml, 'application/xml');
+            if (doc.querySelector('parsererror')) throw new Error('Không đọc được nội dung DOCX.');
+            const elements = Array.from(doc.getElementsByTagName('*'));
+            return elements.filter(el => el.localName === 'p').map(p => {
+                let text = '';
+                for (const el of p.getElementsByTagName('*')) {
+                    if (el.localName === 't') text += el.textContent;
+                    else if (el.localName === 'tab') text += '\t';
+                    else if (el.localName === 'br' || el.localName === 'cr') text += '\n';
+                }
+                return text;
+            }).join('\n');
+        }
+        async function studyQuizImagePart(blob) {
+            const bitmap = await createImageBitmap(blob);
+            try {
+                const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+                canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                return { text: '', image: canvas.toDataURL('image/jpeg', .82).split(',')[1] };
+            } finally { bitmap.close(); }
+        }
+        async function* studyQuizDocumentParts(file) {
+            const bytes = new Uint8Array(await file.arrayBuffer());
+            if (/\.docx$/i.test(file.name)) {
+                const entries = studyQuizZipEntries(bytes);
+                if (!entries.has('word/document.xml')) throw new Error('Tệp không phải DOCX hợp lệ.');
+                let text = '';
+                for (const name of ['word/document.xml', 'word/footnotes.xml', 'word/endnotes.xml']) {
+                    if (entries.has(name)) text += studyQuizDocxText(new TextDecoder().decode(await studyQuizZipRead(bytes, entries.get(name)))) + '\n';
+                }
+                for (const part of studyQuizTextParts(text)) yield part;
+                for (const [name, entry] of entries) {
+                    if (!/^word\/media\/.*\.(png|jpe?g|webp)$/i.test(name)) continue;
+                    const image = await studyQuizZipRead(bytes, entry, 8000000);
+                    yield await studyQuizImagePart(new Blob([image]));
+                }
+                return;
+            }
+            let pdfjs;
+            try {
+                pdfjs = await import(new URL('./pdf-tools/pdf.mjs', document.baseURI).href);
+                pdfjs.GlobalWorkerOptions.workerSrc = new URL('./pdf-tools/pdf.worker.mjs', document.baseURI).href;
+            } catch (err) {
+                throw new Error('Không tải được bộ đọc PDF. Kiểm tra thư mục pdf-tools trên GitHub.');
+            }
+            const task = pdfjs.getDocument({ data: bytes, isEvalSupported: false,
+                standardFontDataUrl: new URL('./pdf-tools/standard_fonts/', document.baseURI).href,
+                wasmUrl: new URL('./pdf-tools/wasm/', document.baseURI).href });
+            let pdf;
+            try {
+                pdf = await task.promise;
+                let text = '';
+                for (let n = 1; n <= pdf.numPages; n++) {
+                    const page = await pdf.getPage(n);
+                    const content = await page.getTextContent();
+                    const pageText = content.items.filter(x => typeof x.str === 'string')
+                        .map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('');
+                    const ops = await page.getOperatorList();
+                    const imageOps = [pdfjs.OPS.paintImageXObject, pdfjs.OPS.paintInlineImageXObject,
+                        pdfjs.OPS.paintImageXObjectRepeat, pdfjs.OPS.paintInlineImageXObjectGroup];
+                    const hasImage = ops.fnArray.some(op => imageOps.includes(op));
+                    if (hasImage || pageText.trim().length < 30) {
+                        for (const part of studyQuizTextParts(text)) yield part;
+                        text = '';
+                        if (pageText.length > 8000) {
+                            for (const part of studyQuizTextParts(pageText)) yield part;
+                        }
+                        const base = page.getViewport({ scale: 1 });
+                        const viewport = page.getViewport({ scale: Math.min(2, 1600 / Math.max(base.width, base.height)) });
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+                        await page.render({ canvasContext: canvas.getContext('2d'), viewport, canvas }).promise;
+                        const image = canvas.toDataURL('image/jpeg', .82).split(',')[1];
+                        canvas.width = 0; canvas.height = 0;
+                        yield { text: pageText.length > 8000 ? '' : pageText, image };
+                    } else text += '\n' + pageText;
+                    page.cleanup();
+                    if (text.length > 16000) {
+                        // Keep a tail so questions crossing the next page remain visible.
+                        const cut = text.lastIndexOf('\n', text.length - 1200);
+                        if (cut > 8000) {
+                            for (const part of studyQuizTextParts(text.slice(0, cut + 1))) yield part;
+                            text = text.slice(Math.max(0, cut - 1200));
+                        }
+                    }
+                }
+                for (const part of studyQuizTextParts(text)) yield part;
+            } finally { await task.destroy(); }
+        }
+        function studyQuizMergeParts(parts) {
+            const questions = [], byText = new Map(), numbers = new Map(), keys = new Map();
+            const normalize = s => String(s || '').toLowerCase().normalize('NFKC').replace(/\s+/g, ' ').trim();
+            const numberKey = s => String(s || '').trim().replace(/^[^0-9]*/, '').replace(/[^0-9].*$/, '');
+            for (const part of parts) {
+                for (const k of part.keys || []) {
+                    const n = numberKey(k.number), a = String(k.answer || '').trim();
+                    if (!n || !a) continue;
+                    if (!keys.has(n)) keys.set(n, a);
+                    else if (keys.get(n) !== a) keys.set(n, null);
+                }
+                for (const q of part.questions || []) {
+                    const question = normalize(q.question), n = numberKey(q.number);
+                    if (!question) throw new Error('Có câu hỏi không hợp lệ. Hãy thử lại.');
+                    const key = n + '|' + question + '|' + (q.options || []).map(normalize).join('|');
+                    if (byText.has(key)) {
+                        const previous = byText.get(key);
+                        if (previous.correctIndex < 0 && q.correctIndex >= 0) previous.correctIndex = q.correctIndex;
+                        if (!previous.answer && q.answer) previous.answer = q.answer;
+                        continue;
+                    }
+                    const item = { ...q, number: n }; byText.set(key, item); questions.push(item);
+                    if (n) numbers.set(n, (numbers.get(n) || 0) + 1);
+                }
+            }
+            for (const q of questions) {
+                q.options = Array.isArray(q.options) ? q.options : [];
+                if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length) q.correctIndex = -1;
+                const answer = q.answer || (q.number && numbers.get(q.number) === 1 ? keys.get(q.number) : '');
+                if (answer && q.correctIndex < 0) {
+                    const letter = answer.match(/^\s*([A-H])(?:[\s.、):]|$)/i);
+                    if (letter && letter[1].toUpperCase().charCodeAt(0) - 65 < q.options.length)
+                        q.correctIndex = letter[1].toUpperCase().charCodeAt(0) - 65;
+                    else {
+                        const index = q.options.findIndex(o => normalize(o) === normalize(answer));
+                        if (index >= 0) q.correctIndex = index;
+                        else if (!q.answer) q.answer = answer;
+                    }
+                }
+            }
+            return questions;
+        }
+
         function studyQuizRenderConnection() {
             const connected = studyQuizConnected();
             const button = studyQuizEl('study-quiz-connect');
@@ -6028,11 +6214,10 @@
             if (studyQuizConnected()) await loadForumDriveUploadConfig();
         };
         window.closeStudyQuizImporter = function (force = false) {
-            if (studyQuizState.busy && !force) return;
             studyQuizState.epoch++;
             studyQuizState.controller?.abort(); studyQuizState.controller = null;
             const dialog = studyQuizEl('study-quiz-dialog'); if (dialog?.open) dialog.close();
-            studyQuizState.file = null; studyQuizState.quiz = null; studyQuizState.requestId = '';
+            studyQuizState.file = null; studyQuizState.quiz = null; studyQuizState.requestId = ''; studyQuizState.startedId = ''; studyQuizState.partCache = new Map();
             const input = studyQuizEl('study-quiz-file'); if (input) input.value = '';
             const name = studyQuizEl('study-quiz-filename'); if (name) name.textContent = '';
             studyQuizBusy(false);
@@ -6045,34 +6230,120 @@
                 studyQuizStatus(studyQuizText('Chọn PDF hoặc DOCX không rỗng, tối đa 8 MB.', 'Choose a nonempty PDF or DOCX up to 8 MB.'), true);
                 return;
             }
-            studyQuizState.file = file; studyQuizState.requestId = '';
+            studyQuizState.file = file; studyQuizState.requestId = ''; studyQuizState.startedId = ''; studyQuizState.partCache = new Map();
             studyQuizEl('study-quiz-filename').textContent = file.name;
             studyQuizStatus('');
+        }
+        async function studyQuizDocumentId(file) {
+            const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+            const h = Array.from(digest.slice(0, 16), b => b.toString(16).padStart(2, '0')).join('');
+            return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');
+        }
+        function studyQuizOriginalData(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+                reader.onerror = () => reject(new Error(studyQuizText('Không đọc được tệp gốc.', 'Could not read the original file.')));
+                reader.readAsDataURL(file);
+            });
+        }
+        async function studyQuizExtractInput(input, mode, id) {
+            try {
+                const result = await studyQuizApi('extractStudyQuizPart', { quizId: id, ...input, mode });
+                if (!result.part || !Array.isArray(result.part.questions) || !Array.isArray(result.part.keys))
+                    throw new Error('Dữ liệu Gemini chưa hợp lệ.');
+                return result.part;
+            } catch (err) {
+                if (!input.image && input.text.length > 1600 && /Gemini (chưa đọc xong|trả dữ liệu chưa hợp lệ)/.test(err.message || '')) {
+                    const mid = Math.floor(input.text.length / 2);
+                    const cut = input.text.lastIndexOf('\n', mid);
+                    const at = cut > mid / 2 ? cut : mid;
+                    const a = await studyQuizExtractInput({ text: input.text.slice(0, at + 700), image: '' }, mode, id);
+                    const b = await studyQuizExtractInput({ text: input.text.slice(Math.max(0, at - 700)), image: '' }, mode, id);
+                    return { questions: a.questions.concat(b.questions), keys: a.keys.concat(b.keys) };
+                }
+                throw err;
+            }
         }
         window.generateStudyQuiz = async function () {
             if (studyQuizState.busy) return;
             const file = studyQuizState.file;
             if (!file) { studyQuizStatus(studyQuizText('Hãy chọn tệp trước.', 'Choose a file first.'), true); return; }
-            const count = Number(studyQuizEl('study-quiz-count').value);
-            if (!studyQuizState.requestId) studyQuizState.requestId = studyQuizNewId();
             const epoch = studyQuizState.epoch;
+            const active = () => epoch === studyQuizState.epoch;
             studyQuizBusy(true);
-            studyQuizStatus(studyQuizText('Đang đọc tài liệu, tạo câu hỏi và lưu Drive. Có thể mất vài phút…', 'Reading the document, creating questions and saving to Drive. This may take a few minutes…'));
             try {
-                const base64Data = await studyQuizReadFile(file);
-                if (epoch !== studyQuizState.epoch) return;
                 await loadForumDriveUploadConfig();
-                if (epoch !== studyQuizState.epoch) return;
-                const result = await studyQuizApi('generateStudyQuiz', { quizId: studyQuizState.requestId, count, fileName: file.name, base64Data });
-                if (epoch !== studyQuizState.epoch) return;
+                if (!active()) return;
+                const capability = await studyQuizApi('studyQuizCapabilities');
+                if (capability.studyImportVersion !== 3) throw new Error(studyQuizText('Hãy cập nhật bản triển khai Apps Script lên phiên bản mới.', 'Update the Apps Script deployment to the latest version.'));
+                const id = await studyQuizDocumentId(file);
+                if (!active()) return;
+                if (studyQuizState.startedId !== id) {
+                    studyQuizStatus(studyQuizText('Đang lưu tệp gốc vào Drive…', 'Saving the original file to Drive…'));
+                    const base64Data = await studyQuizOriginalData(file);
+                    if (!active()) return;
+                    const start = await studyQuizApi('beginStudyImport', { quizId: id, fileName: file.name, base64Data });
+                    if (!active()) return;
+                    if (start.quiz) {
+                        studyQuizStart(start.quiz);
+                        studyQuizStatus(studyQuizText('Tài liệu này đã có trong Bài đã lưu.', 'This document is already in Saved quizzes.'));
+                        return;
+                    }
+                    studyQuizState.startedId = id; studyQuizState.partCache = new Map();
+                }
+                const sourceNumbers = new Set();
+                const process = async mode => {
+                    const parts = []; let n = 0;
+                    for await (const input of studyQuizDocumentParts(file)) {
+                        if (!active()) return [];
+                        if (mode === 'extract') {
+                            for (const match of input.text.matchAll(/(?:^|\n)\s*(?:câu|question)\s*(\d+)\s*[.:)]/giu)) sourceNumbers.add(match[1]);
+                        }
+                        const cacheKey = mode + ':' + n;
+                        studyQuizStatus(studyQuizText('Đang xử lý phần ', 'Processing part ') + (n + 1) +
+                            studyQuizText('… Giữ trang này mở.', '… Keep this page open.'));
+                        let part = studyQuizState.partCache.get(cacheKey);
+                        if (!part) {
+                            part = await studyQuizExtractInput(input, mode, id);
+                            if (!active()) return [];
+                            if (!part || !Array.isArray(part.questions) || !Array.isArray(part.keys)) throw new Error('Dữ liệu Gemini chưa hợp lệ.');
+                            studyQuizState.partCache.set(cacheKey, part);
+                        }
+                        parts.push(part); n++;
+                    }
+                    return parts;
+                };
+                let parts = await process('extract');
+                if (!active()) return;
+                let questions = studyQuizMergeParts(parts);
+                const foundNumbers = new Set(questions.map(q => q.number).filter(Boolean));
+                const missing = [...sourceNumbers].filter(n => !foundNumbers.has(n));
+                if (missing.length) {
+                    studyQuizState.partCache.clear();
+                    throw new Error(studyQuizText('Có thể bỏ sót câu ', 'Questions may be missing: ') +
+                        missing.slice(0, 12).join(', ') + studyQuizText('. Hãy thử lại hoặc chia tài liệu nhỏ hơn.', '. Retry or split the document.'));
+                }
+                if (!questions.length) {
+                    studyQuizStatus(studyQuizText('Không thấy câu hỏi có sẵn. Đang tạo câu ôn tập từ nội dung…', 'No existing questions found. Creating questions from the content…'));
+                    parts = await process('generate');
+                    if (!active()) return;
+                    questions = studyQuizMergeParts(parts);
+                }
+                if (!questions.length) throw new Error(studyQuizText('Không đọc được câu hỏi từ tài liệu.', 'No questions could be read from this document.'));
+                studyQuizStatus(studyQuizText('Đang nén và lưu bài vào Drive…', 'Compressing and saving the quiz to Drive…'));
+                const result = await studyQuizApi('saveStudyQuiz', { quizId: id, fileName: file.name,
+                    title: file.name.replace(/\.(pdf|docx)$/i, ''), questions });
+                if (!active()) return;
                 studyQuizStart(result.quiz);
-                studyQuizState.file = null; studyQuizState.requestId = '';
+                studyQuizState.file = null; studyQuizState.startedId = ''; studyQuizState.partCache = new Map();
                 studyQuizEl('study-quiz-file').value = ''; studyQuizEl('study-quiz-filename').textContent = '';
-                studyQuizStatus(studyQuizText('Đã tạo và lưu vào Drive.', 'Created and saved to Drive.'));
+                studyQuizStatus(studyQuizText('Đã lưu ' , 'Saved ') + questions.length + studyQuizText(' câu vào Drive.', ' questions to Drive.'));
             } catch (err) {
-                if (epoch === studyQuizState.epoch) studyQuizStatus(err?.message || studyQuizText('Tạo bài thất bại.', 'Quiz creation failed.'), true);
-            } finally { if (epoch === studyQuizState.epoch) studyQuizBusy(false); }
+                if (active()) studyQuizStatus(err?.message || studyQuizText('Xử lý thất bại.', 'Processing failed.'), true);
+            } finally { if (active()) studyQuizBusy(false); }
         };
+
         function studyQuizStart(quiz) {
             if (!quiz || !Array.isArray(quiz.questions) || !quiz.questions.length) throw new Error('Invalid quiz.');
             studyQuizState.quiz = quiz; studyQuizState.answers = []; studyQuizState.index = 0; studyQuizState.view = 'player';
@@ -6086,28 +6357,43 @@
             studyQuizEl('study-quiz-library-tab').setAttribute('aria-pressed', String(view === 'library'));
             if (view === 'create') { body.replaceChildren(); return; }
             if (view === 'library') return;
+            const quiz = studyQuizState.quiz;
+            if (!quiz) return;
             if (view === 'result') {
-                const quiz = studyQuizState.quiz;
-                const score = quiz.questions.filter((q,i) => studyQuizState.answers[i] === q.correctIndex).length;
+                const graded = quiz.questions.filter(q => q.correctIndex >= 0 && q.correctIndex < q.options.length).length;
+                const score = quiz.questions.filter((q,i) => q.correctIndex >= 0 && studyQuizState.answers[i] === q.correctIndex).length;
                 body.innerHTML = '<h3 class="font-bold text-lg">' + escapeHtml(quiz.title) + '</h3><p class="my-3">' +
-                    studyQuizText('Kết quả', 'Score') + ' ' + score + '/' + quiz.questions.length + '</p>' +
-                    '<button type="button" data-study-action="restart" class="study-quiz-primary">' + studyQuizText('Làm lại', 'Try again') + '</button>';
+                    studyQuizText('Kết quả', 'Score') + ' ' + score + '/' + graded + '</p><p>' +
+                    studyQuizText('Câu chưa chấm tự động', 'Not automatically graded') + ' ' + (quiz.questions.length - graded) +
+                    '</p><button type="button" data-study-action="restart" class="study-quiz-primary">' +
+                    studyQuizText('Làm lại', 'Try again') + '</button>';
                 return;
             }
-            const quiz = studyQuizState.quiz, i = studyQuizState.index, q = quiz?.questions?.[i]; if (!q) return;
+            const i = studyQuizState.index, q = quiz.questions[i]; if (!q) return;
+            const options = Array.isArray(q.options) ? q.options : [];
             const answered = studyQuizState.answers[i] !== undefined;
-            const options = q.options.map((option, n) => {
-                const cls = answered ? (n === q.correctIndex ? 'correct' : (n === studyQuizState.answers[i] ? 'incorrect' : '')) : '';
+            const graded = q.correctIndex >= 0 && q.correctIndex < options.length;
+            const choices = options.map((option, n) => {
+                const cls = answered && graded ? (n === q.correctIndex ? 'correct' : (n === studyQuizState.answers[i] ? 'incorrect' : '')) : '';
                 return '<button type="button" class="study-quiz-option ' + cls + '" data-study-action="answer" data-index="' + n + '"' +
-                    (answered ? ' disabled' : '') + '>' + 'ABCD'[n] + '. ' + escapeHtml(option) + '</button>';
+                    (answered ? ' disabled' : '') + '>' + String.fromCharCode(65+n) + '. ' + escapeHtml(option) + '</button>';
             }).join('');
+            const open = options.length < 2;
+            const reveal = open && !answered ? '<button type="button" class="study-quiz-primary" data-study-action="reveal">' +
+                studyQuizText('Xem đáp án', 'Reveal answer') + '</button>' : '';
+            const answer = answered && q.answer ? '<p class="study-quiz-explanation">' + escapeHtml(q.answer) + '</p>' : '';
+            const explanation = answered && q.explanation ? '<p class="study-quiz-explanation">' + escapeHtml(q.explanation) + '</p>' : '';
+            const unknown = answered && !graded && !q.answer ? '<p class="study-quiz-explanation">' +
+                studyQuizText('Tài liệu chưa có đáp án xác định.', 'No answer was identified in the document.') + '</p>' : '';
             body.innerHTML = '<p class="text-xs text-slate-500">' + escapeHtml(quiz.title) + ' · ' + (i+1) + '/' + quiz.questions.length +
-                '</p><h3 class="font-bold my-3">' + escapeHtml(q.question) + '</h3><div class="study-quiz-options">' + options + '</div>' +
-                (answered ? '<p class="study-quiz-explanation">' + escapeHtml(q.explanation || '') + '</p>' : '') +
-                '<div class="study-quiz-actions"><button type="button" data-study-action="prev"' + (i === 0 ? ' disabled' : '') + '>' + studyQuizText('Câu trước', 'Previous') +
-                '</button><button type="button" data-study-action="next"' + (!answered ? ' disabled' : '') + '>' +
-                (i === quiz.questions.length - 1 ? studyQuizText('Xem kết quả', 'View result') : studyQuizText('Câu tiếp', 'Next')) + '</button></div>';
+                '</p><h3 class="font-bold my-3">' + escapeHtml(q.question) + '</h3><div class="study-quiz-options">' +
+                (open ? reveal : choices) + '</div>' + answer + explanation + unknown +
+                '<div class="study-quiz-actions"><button type="button" data-study-action="prev"' + (i === 0 ? ' disabled' : '') + '>' +
+                studyQuizText('Câu trước', 'Previous') + '</button><button type="button" data-study-action="next"' +
+                (!answered ? ' disabled' : '') + '>' + (i === quiz.questions.length - 1 ?
+                studyQuizText('Xem kết quả', 'View result') : studyQuizText('Câu tiếp', 'Next')) + '</button></div>';
         }
+
         async function studyQuizLibrary() {
             studyQuizState.view = 'library'; studyQuizRenderView();
             const body = studyQuizEl('study-quiz-content');
@@ -6130,7 +6416,10 @@
             if (studyQuizState.busy) return;
             if (action === 'answer' && studyQuizState.view === 'player') {
                 const i = studyQuizState.index;
-                if (studyQuizState.answers[i] === undefined && Number.isInteger(value) && value >= 0 && value < 4) studyQuizState.answers[i] = value;
+                if (studyQuizState.answers[i] === undefined && Number.isInteger(value) && value >= 0 && value < studyQuizState.quiz.questions[i].options.length) studyQuizState.answers[i] = value;
+                studyQuizRenderView();
+            } else if (action === 'reveal' && studyQuizState.view === 'player') {
+                if (studyQuizState.answers[studyQuizState.index] === undefined) studyQuizState.answers[studyQuizState.index] = -2;
                 studyQuizRenderView();
             } else if (action === 'prev' && studyQuizState.index > 0) {
                 studyQuizState.index--; studyQuizRenderView();
@@ -6158,7 +6447,6 @@
             studyQuizEl('study-quiz-launch')?.addEventListener('click', window.openStudyQuizImporter);
             studyQuizEl('study-quiz-close')?.addEventListener('click', () => window.closeStudyQuizImporter());
             studyQuizEl('study-quiz-file')?.addEventListener('change', e => studyQuizSelectFile(e.target.files?.[0]));
-            studyQuizEl('study-quiz-count')?.addEventListener('change', () => { studyQuizState.requestId = ''; });
             studyQuizEl('study-quiz-generate')?.addEventListener('click', window.generateStudyQuiz);
             studyQuizEl('study-quiz-connect')?.addEventListener('click', window.connectStudyQuizGoogle);
             studyQuizEl('study-quiz-create-tab')?.addEventListener('click', () => {
