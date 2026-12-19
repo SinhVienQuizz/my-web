@@ -6276,7 +6276,7 @@
                 await loadForumDriveUploadConfig();
                 if (!active()) return;
                 const capability = await studyQuizApi('studyQuizCapabilities');
-                if (capability.studyImportVersion !== 3) throw new Error(studyQuizText('Hãy cập nhật bản triển khai Apps Script lên phiên bản mới.', 'Update the Apps Script deployment to the latest version.'));
+                if (capability.studyImportVersion !== 4) throw new Error(studyQuizText('Hãy cập nhật bản triển khai Apps Script lên phiên bản mới.', 'Update the Apps Script deployment to the latest version.'));
                 const id = await studyQuizDocumentId(file);
                 if (!active()) return;
                 if (studyQuizState.startedId !== id) {
