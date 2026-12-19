@@ -126,6 +126,48 @@
             }
             #floating-forum-panel #forum-messages-list { height: clamp(150px, 32dvh, 300px); }
         }
+            #study-quiz-launch[hidden], #study-quiz-dialog [hidden] { display: none !important; }
+        #study-quiz-launch { position: fixed; right: 14px; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); z-index: 41; display: flex; align-items: center; gap: 7px; padding: 10px 13px; border: 1px solid #6366f1; border-radius: 24px; background: #4f46e5; color: white; box-shadow: 0 5px 18px #0005; font-weight: 700; font-size: 13px; }
+        #study-quiz-launch svg { width: 23px; height: 23px; flex: none; }
+        #study-quiz-dialog { color: #e2e8f0; background: #141e2e; border: 1px solid #334155; border-radius: 20px; padding: 0; width: min(600px, calc(100vw - 28px)); max-width: none; max-height: calc(100dvh - 28px); margin: auto; box-shadow: 0 18px 60px #0007; }
+        #study-quiz-dialog::backdrop { background: #020617aa; }
+        .study-quiz-shell { display: flex; flex-direction: column; max-height: calc(100dvh - 30px); }
+        .study-quiz-header, .study-quiz-tabs, .study-quiz-scroll { padding: 16px 20px; }
+        .study-quiz-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid #334155; }
+        .study-quiz-header h2 { font-size: 19px; font-weight: 750; color: #fff; }
+        #study-quiz-close { font-size: 28px; line-height: 1; width: 38px; height: 38px; border-radius: 10px; color: #cbd5e1; }
+        .study-quiz-tabs { display: flex; gap: 8px; padding-bottom: 0; }
+        .study-quiz-tabs button, .study-quiz-actions button, .study-quiz-saved button { border: 1px solid #475569; background: #1e293b; border-radius: 10px; padding: 9px 13px; color: #e2e8f0; font-weight: 600; }
+        .study-quiz-tabs button[aria-pressed="true"] { background: #4f46e5; border-color: #6366f1; color: white; }
+        .study-quiz-scroll { overflow: auto; overscroll-behavior: contain; min-height: 0; }
+        .study-quiz-note, .study-quiz-explanation { color: #cbd5e1; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 12px; font-size: 13px; margin-bottom: 14px; }
+        #study-quiz-form { display: grid; gap: 9px; }
+        #study-quiz-form label { font-size: 14px; font-weight: 650; }
+        #study-quiz-file, #study-quiz-count { width: 100%; min-height: 42px; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; padding: 8px; border-radius: 10px; font-size: 16px; }
+        #study-quiz-filename, #study-quiz-status { overflow-wrap: anywhere; font-size: 13px; }
+        #study-quiz-status { margin: 12px 0; }
+        #study-quiz-status.text-rose-600 { color: #fda4af; }
+        #study-quiz-status.text-slate-500 { color: #94a3b8; }
+        .study-quiz-primary { background: #4f46e5; color: white; border-radius: 11px; padding: 12px 15px; font-weight: 700; min-height: 44px; }
+        #study-quiz-connect { margin-bottom: 10px; }
+        .study-quiz-options { display: grid; gap: 8px; margin: 12px 0; }
+        .study-quiz-option { text-align: left; background: #1e293b; border: 1px solid #475569; padding: 12px; border-radius: 12px; color: #e2e8f0; overflow-wrap: anywhere; min-height: 44px; }
+        .study-quiz-option.correct { border-color: #34d399; background: #064e3b; }
+        .study-quiz-option.incorrect { border-color: #fb7185; background: #4c0519; }
+        .study-quiz-actions, .study-quiz-saved { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+        .study-quiz-saved { padding: 12px 0; border-bottom: 1px solid #334155; }
+        .study-quiz-saved > div { flex: 1 1 150px; overflow-wrap: anywhere; }
+        .study-quiz-saved p { color: #94a3b8; font-size: 12px; }
+        #study-quiz-dialog button:disabled { opacity: .65; cursor: not-allowed; }
+        @media (max-width: 640px) {
+            #study-quiz-launch { right: 10px; bottom: calc(146px + env(safe-area-inset-bottom, 0px)); padding: 9px 11px; }
+            #study-quiz-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px - env(safe-area-inset-bottom, 0px)); border-radius: 16px; }
+            .study-quiz-shell { max-height: calc(100dvh - 18px - env(safe-area-inset-bottom, 0px)); }
+            .study-quiz-header, .study-quiz-tabs, .study-quiz-scroll { padding-left: 13px; padding-right: 13px; }
+            .study-quiz-tabs button, .study-quiz-actions button, .study-quiz-saved button { min-height: 44px; }
+            .study-quiz-primary { width: 100%; }
+        }
+
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
@@ -1030,6 +1072,37 @@
         </header>
         <div id="floating-forum-panel-body"></div>
     </section>
+
+    <button id="study-quiz-launch" type="button" hidden aria-label="Tạo trắc nghiệm / Create quiz" title="Tạo trắc nghiệm / Create quiz">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v6h5M9 13l1.5 1.5L13 12M9 18h6"/></svg>
+        <span data-ui-vi="Tạo trắc nghiệm" data-ui-en="Create quiz">Tạo trắc nghiệm</span>
+    </button>
+    <dialog id="study-quiz-dialog" aria-labelledby="study-quiz-title">
+        <div class="study-quiz-shell">
+            <header class="study-quiz-header">
+                <h2 id="study-quiz-title" data-ui-vi="Tạo trắc nghiệm từ tài liệu" data-ui-en="Create a quiz from a document">Tạo trắc nghiệm từ tài liệu</h2>
+                <button id="study-quiz-close" type="button" aria-label="Đóng / Close">×</button>
+            </header>
+            <nav class="study-quiz-tabs" aria-label="Trắc nghiệm / Quizzes">
+                <button id="study-quiz-create-tab" type="button" aria-pressed="true" data-ui-vi="Tạo bài" data-ui-en="Create">Tạo bài</button>
+                <button id="study-quiz-library-tab" type="button" aria-pressed="false" data-ui-vi="Bài đã lưu" data-ui-en="Saved quizzes">Bài đã lưu</button>
+            </nav>
+            <div class="study-quiz-scroll">
+                <p class="study-quiz-note" data-ui-vi="Tài liệu được gửi đến Gemini để tạo câu hỏi và lưu riêng trên Google Drive của hệ thống. Hãy kiểm tra đáp án do AI tạo và tránh tải tài liệu nhạy cảm." data-ui-en="Documents are sent to Gemini to generate questions and stored separately in the system's Google Drive. Review AI answers and avoid uploading sensitive documents.">Tài liệu được gửi đến Gemini để tạo câu hỏi và lưu riêng trên Google Drive của hệ thống. Hãy kiểm tra đáp án do AI tạo và tránh tải tài liệu nhạy cảm.</p>
+                <button id="study-quiz-connect" type="button" class="study-quiz-primary" data-ui-vi="Kết nối đúng Gmail Google" data-ui-en="Connect your Google account">Kết nối đúng Gmail Google</button>
+                <div id="study-quiz-form" hidden>
+                    <label for="study-quiz-file" data-ui-vi="Chọn PDF hoặc DOCX (tối đa 8 MB)" data-ui-en="Choose PDF or DOCX (up to 8 MB)">Chọn PDF hoặc DOCX (tối đa 8 MB)</label>
+                    <input id="study-quiz-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+                    <p id="study-quiz-filename"></p>
+                    <label for="study-quiz-count" data-ui-vi="Số câu mong muốn" data-ui-en="Desired question count">Số câu mong muốn</label>
+                    <select id="study-quiz-count"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select>
+                    <button id="study-quiz-generate" type="button" class="study-quiz-primary" data-ui-vi="Tạo và lưu trắc nghiệm" data-ui-en="Generate and save quiz">Tạo và lưu trắc nghiệm</button>
+                </div>
+                <p id="study-quiz-status" role="status" aria-live="polite"></p>
+                <section id="study-quiz-content"></section>
+            </div>
+        </div>
+    </dialog>
 
     <!-- Toast thông báo -->
     <div id="toast-container" class="fixed bottom-36 right-4 lg:bottom-24 lg:right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
@@ -2559,6 +2632,8 @@
             isSessionConflictLocked = false;
             const forumWidget = document.getElementById('floating-forum-widget');
             if (forumWidget) forumWidget.hidden = !currentUserEmail;
+            const studyLaunch = document.getElementById('study-quiz-launch');
+            if (studyLaunch) studyLaunch.hidden = !currentUserEmail;
             const overlay = document.getElementById('session-conflict-overlay');
             if (overlay) {
                 overlay.classList.add('hidden');
@@ -2570,6 +2645,9 @@
         function forceLockSessionConflict(reason, lockedForSharing = false) {
             if (isAdminEmail(currentUserEmail) || isAdminAuthenticated) return;
             isSessionConflictLocked = true;
+            window.closeStudyQuizImporter?.(true);
+            const studyLaunch = document.getElementById('study-quiz-launch');
+            if (studyLaunch) studyLaunch.hidden = true;
             window.closeFloatingForum?.(true);
             const forumWidget = document.getElementById('floating-forum-widget');
             if (forumWidget) forumWidget.hidden = true;
@@ -2763,6 +2841,9 @@
         function updateHeaderUserUI() {
             const forumWidget = document.getElementById('floating-forum-widget');
             if (forumWidget) forumWidget.hidden = !currentUserEmail || isSessionConflictLocked;
+            const studyLaunch = document.getElementById('study-quiz-launch');
+            if (studyLaunch) studyLaunch.hidden = !currentUserEmail || isSessionConflictLocked;
+            if (!currentUserEmail || isSessionConflictLocked) window.closeStudyQuizImporter?.(true);
             const pill = document.getElementById('header-user-pill');
             const frame = document.getElementById('header-account-frame');
             const avatar = document.getElementById('header-user-avatar');
@@ -3123,6 +3204,7 @@
         };
 
         window.logoutGoogleGate = async function () {
+            window.closeStudyQuizImporter?.(true);
             window.closeFloatingForum?.(true);
             if (paymentPollTimer) {
                 clearInterval(paymentPollTimer);
@@ -5859,6 +5941,250 @@
             });
         }
         enableFloatingForumDrag();
+
+        // Document-based quizzes are separate from the existing subject bank.
+        let studyQuizState = { view: 'create', file: null, quiz: null, answers: [], index: 0, busy: false, requestId: '', epoch: 0, controller: null };
+        const studyQuizEl = id => document.getElementById(id);
+        function studyQuizText(vi, en) { return forumText(vi, en); }
+        function studyQuizEndpoint() {
+            const value = forumDriveUploadUrl || getLocalStore('mln_forum_drive_upload_url', '');
+            try {
+                const url = new URL(value);
+                if (url.protocol === 'https:' && url.hostname === 'script.google.com' &&
+                    /^\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(url.pathname)) return url.href;
+            } catch (err) {}
+            throw new Error(studyQuizText('Admin cần cấu hình URL /exec của Apps Script trong phần Diễn đàn.', 'An admin must configure the Apps Script /exec URL in Forum settings.'));
+        }
+        function studyQuizConnected() { return isForumGoogleConnected(); }
+        function studyQuizStatus(message, error = false) {
+            const el = studyQuizEl('study-quiz-status');
+            if (el) { el.textContent = message || ''; el.classList.toggle('text-rose-600', error); el.classList.toggle('text-slate-500', !error); }
+        }
+        function studyQuizBusy(busy) {
+            studyQuizState.busy = busy;
+            for (const id of ['study-quiz-generate','study-quiz-file','study-quiz-count','study-quiz-close','study-quiz-create-tab','study-quiz-library-tab']) {
+                const el = studyQuizEl(id); if (el) el.disabled = busy;
+            }
+        }
+        async function studyQuizApi(action, extra = {}) {
+            if (!studyQuizConnected()) throw new Error(studyQuizText('Hãy kết nối Google bằng đúng Gmail đang dùng.', 'Connect the Google account used on this website.'));
+            const url = studyQuizEndpoint();
+            const idToken = await auth.currentUser.getIdToken();
+            const response = await fetch(url, {
+                method: 'POST', mode: 'cors', redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action, idToken, ...extra }), signal: studyQuizState.controller?.signal
+            });
+            let result;
+            try { result = await response.json(); } catch (err) { throw new Error(studyQuizText('Apps Script chưa trả dữ liệu hợp lệ. Kiểm tra bản triển khai.', 'Apps Script returned an invalid response. Check the deployment.')); }
+            if (!response.ok || !result?.ok) throw new Error(result?.error || studyQuizText('Không kết nối được Apps Script.', 'Could not reach Apps Script.'));
+            return result;
+        }
+        function studyQuizNewId() {
+            if (crypto.randomUUID) return crypto.randomUUID();
+            const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+            const h = Array.from(b, n => n.toString(16).padStart(2,'0')).join('');
+            return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');
+        }
+        function studyQuizReadFile(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || '').split(',')[1] || '');
+                reader.onerror = () => reject(new Error(studyQuizText('Không đọc được tệp.', 'Could not read the file.')));
+                reader.readAsDataURL(file);
+            });
+        }
+        function studyQuizRenderConnection() {
+            const connected = studyQuizConnected();
+            const button = studyQuizEl('study-quiz-connect');
+            if (button) button.hidden = connected;
+            const form = studyQuizEl('study-quiz-form');
+            if (form) form.hidden = !connected;
+        }
+        window.connectStudyQuizGoogle = async function () {
+            if (!auth || !currentUserEmail) return;
+            const provider = new GoogleAuthProvider(); provider.setCustomParameters({ prompt: 'select_account' });
+            try {
+                const result = await signInWithPopup(auth, provider);
+                if (String(result.user?.email || '').toLowerCase() !== currentUserEmail) {
+                    await signOut(auth); throw new Error(studyQuizText('Hãy chọn đúng Gmail đang dùng trên web.', 'Choose the Gmail currently used on the website.'));
+                }
+                await loadForumDriveUploadConfig();
+                studyQuizRenderConnection(); studyQuizRenderView(); studyQuizStatus('');
+                if (studyQuizState.view === 'library') await studyQuizLibrary();
+            } catch (err) {
+                if (['auth/popup-blocked','auth/operation-not-supported-in-this-environment'].includes(err?.code)) {
+                    try { await signInWithRedirect(auth, provider); return; } catch (redirectErr) { err = redirectErr; }
+                }
+                studyQuizStatus(firebaseAuthErrorMessage(err), true);
+            }
+        };
+        window.openStudyQuizImporter = async function () {
+            if (!currentUserEmail || isSessionConflictLocked) return;
+            const dialog = studyQuizEl('study-quiz-dialog'); if (!dialog || dialog.open) return;
+            dialog.showModal(); studyQuizState.controller = new AbortController();
+            studyQuizState.view = 'create'; studyQuizState.quiz = null;
+            studyQuizStatus(''); studyQuizRenderConnection(); studyQuizRenderView();
+            if (studyQuizConnected()) await loadForumDriveUploadConfig();
+        };
+        window.closeStudyQuizImporter = function (force = false) {
+            if (studyQuizState.busy && !force) return;
+            studyQuizState.epoch++;
+            studyQuizState.controller?.abort(); studyQuizState.controller = null;
+            const dialog = studyQuizEl('study-quiz-dialog'); if (dialog?.open) dialog.close();
+            studyQuizState.file = null; studyQuizState.quiz = null; studyQuizState.requestId = '';
+            const input = studyQuizEl('study-quiz-file'); if (input) input.value = '';
+            const name = studyQuizEl('study-quiz-filename'); if (name) name.textContent = '';
+            studyQuizBusy(false);
+        };
+        function studyQuizSelectFile(file) {
+            if (!file || !/\.(pdf|docx)$/i.test(file.name) || file.size <= 0 || file.size > 8 * 1024 * 1024) {
+                studyQuizState.file = null; studyQuizState.requestId = '';
+                const input = studyQuizEl('study-quiz-file'); if (input) input.value = '';
+                studyQuizEl('study-quiz-filename').textContent = '';
+                studyQuizStatus(studyQuizText('Chọn PDF hoặc DOCX không rỗng, tối đa 8 MB.', 'Choose a nonempty PDF or DOCX up to 8 MB.'), true);
+                return;
+            }
+            studyQuizState.file = file; studyQuizState.requestId = '';
+            studyQuizEl('study-quiz-filename').textContent = file.name;
+            studyQuizStatus('');
+        }
+        window.generateStudyQuiz = async function () {
+            if (studyQuizState.busy) return;
+            const file = studyQuizState.file;
+            if (!file) { studyQuizStatus(studyQuizText('Hãy chọn tệp trước.', 'Choose a file first.'), true); return; }
+            const count = Number(studyQuizEl('study-quiz-count').value);
+            if (!studyQuizState.requestId) studyQuizState.requestId = studyQuizNewId();
+            const epoch = studyQuizState.epoch;
+            studyQuizBusy(true);
+            studyQuizStatus(studyQuizText('Đang đọc tài liệu, tạo câu hỏi và lưu Drive. Có thể mất vài phút…', 'Reading the document, creating questions and saving to Drive. This may take a few minutes…'));
+            try {
+                const base64Data = await studyQuizReadFile(file);
+                if (epoch !== studyQuizState.epoch) return;
+                await loadForumDriveUploadConfig();
+                if (epoch !== studyQuizState.epoch) return;
+                const result = await studyQuizApi('generateStudyQuiz', { quizId: studyQuizState.requestId, count, fileName: file.name, base64Data });
+                if (epoch !== studyQuizState.epoch) return;
+                studyQuizStart(result.quiz);
+                studyQuizState.file = null; studyQuizState.requestId = '';
+                studyQuizEl('study-quiz-file').value = ''; studyQuizEl('study-quiz-filename').textContent = '';
+                studyQuizStatus(studyQuizText('Đã tạo và lưu vào Drive.', 'Created and saved to Drive.'));
+            } catch (err) {
+                if (epoch === studyQuizState.epoch) studyQuizStatus(err?.message || studyQuizText('Tạo bài thất bại.', 'Quiz creation failed.'), true);
+            } finally { if (epoch === studyQuizState.epoch) studyQuizBusy(false); }
+        };
+        function studyQuizStart(quiz) {
+            if (!quiz || !Array.isArray(quiz.questions) || !quiz.questions.length) throw new Error('Invalid quiz.');
+            studyQuizState.quiz = quiz; studyQuizState.answers = []; studyQuizState.index = 0; studyQuizState.view = 'player';
+            studyQuizRenderView();
+        }
+        function studyQuizRenderView() {
+            const body = studyQuizEl('study-quiz-content'); if (!body) return;
+            const view = studyQuizState.view;
+            studyQuizEl('study-quiz-form').hidden = view !== 'create' || !studyQuizConnected();
+            studyQuizEl('study-quiz-create-tab').setAttribute('aria-pressed', String(view === 'create'));
+            studyQuizEl('study-quiz-library-tab').setAttribute('aria-pressed', String(view === 'library'));
+            if (view === 'create') { body.replaceChildren(); return; }
+            if (view === 'library') return;
+            if (view === 'result') {
+                const quiz = studyQuizState.quiz;
+                const score = quiz.questions.filter((q,i) => studyQuizState.answers[i] === q.correctIndex).length;
+                body.innerHTML = '<h3 class="font-bold text-lg">' + escapeHtml(quiz.title) + '</h3><p class="my-3">' +
+                    studyQuizText('Kết quả', 'Score') + ' ' + score + '/' + quiz.questions.length + '</p>' +
+                    '<button type="button" data-study-action="restart" class="study-quiz-primary">' + studyQuizText('Làm lại', 'Try again') + '</button>';
+                return;
+            }
+            const quiz = studyQuizState.quiz, i = studyQuizState.index, q = quiz?.questions?.[i]; if (!q) return;
+            const answered = studyQuizState.answers[i] !== undefined;
+            const options = q.options.map((option, n) => {
+                const cls = answered ? (n === q.correctIndex ? 'correct' : (n === studyQuizState.answers[i] ? 'incorrect' : '')) : '';
+                return '<button type="button" class="study-quiz-option ' + cls + '" data-study-action="answer" data-index="' + n + '"' +
+                    (answered ? ' disabled' : '') + '>' + 'ABCD'[n] + '. ' + escapeHtml(option) + '</button>';
+            }).join('');
+            body.innerHTML = '<p class="text-xs text-slate-500">' + escapeHtml(quiz.title) + ' · ' + (i+1) + '/' + quiz.questions.length +
+                '</p><h3 class="font-bold my-3">' + escapeHtml(q.question) + '</h3><div class="study-quiz-options">' + options + '</div>' +
+                (answered ? '<p class="study-quiz-explanation">' + escapeHtml(q.explanation || '') + '</p>' : '') +
+                '<div class="study-quiz-actions"><button type="button" data-study-action="prev"' + (i === 0 ? ' disabled' : '') + '>' + studyQuizText('Câu trước', 'Previous') +
+                '</button><button type="button" data-study-action="next"' + (!answered ? ' disabled' : '') + '>' +
+                (i === quiz.questions.length - 1 ? studyQuizText('Xem kết quả', 'View result') : studyQuizText('Câu tiếp', 'Next')) + '</button></div>';
+        }
+        async function studyQuizLibrary() {
+            studyQuizState.view = 'library'; studyQuizRenderView();
+            const body = studyQuizEl('study-quiz-content');
+            if (!studyQuizConnected()) { body.textContent = studyQuizText('Kết nối Google để xem bài đã lưu.', 'Connect Google to view saved quizzes.'); return; }
+            const epoch = studyQuizState.epoch;
+            body.textContent = studyQuizText('Đang tải…', 'Loading…');
+            try {
+                await loadForumDriveUploadConfig();
+                const result = await studyQuizApi('listStudyQuizzes');
+                if (epoch !== studyQuizState.epoch || studyQuizState.view !== 'library') return;
+                body.innerHTML = (result.quizzes || []).map(q =>
+                    '<div class="study-quiz-saved"><div><strong>' + escapeHtml(q.title) + '</strong><p>' +
+                    escapeHtml(q.sourceName) + ' · ' + Number(q.count) + ' ' + studyQuizText('câu', 'questions') +
+                    '</p></div><button type="button" data-study-action="open" data-id="' + escapeHtml(q.id) + '">' + studyQuizText('Mở', 'Open') +
+                    '</button><button type="button" data-study-action="delete" data-id="' + escapeHtml(q.id) + '">' + studyQuizText('Xóa', 'Delete') + '</button></div>'
+                ).join('') || studyQuizText('Chưa có bài đã lưu.', 'No saved quizzes yet.');
+            } catch (err) { if (epoch === studyQuizState.epoch) body.textContent = err.message; }
+        }
+        async function studyQuizAction(action, value) {
+            if (studyQuizState.busy) return;
+            if (action === 'answer' && studyQuizState.view === 'player') {
+                const i = studyQuizState.index;
+                if (studyQuizState.answers[i] === undefined && Number.isInteger(value) && value >= 0 && value < 4) studyQuizState.answers[i] = value;
+                studyQuizRenderView();
+            } else if (action === 'prev' && studyQuizState.index > 0) {
+                studyQuizState.index--; studyQuizRenderView();
+            } else if (action === 'next' && studyQuizState.answers[studyQuizState.index] !== undefined) {
+                if (studyQuizState.index + 1 >= studyQuizState.quiz.questions.length) studyQuizState.view = 'result';
+                else studyQuizState.index++;
+                studyQuizRenderView();
+            } else if (action === 'restart') studyQuizStart(studyQuizState.quiz);
+            else if (action === 'open' || action === 'delete') {
+                if (!/^[0-9a-f-]{36}$/i.test(value)) return;
+                if (action === 'delete' && !window.confirm(studyQuizText('Chuyển bài và tệp nguồn vào thùng rác Drive?', 'Move this quiz and its source to Drive trash?'))) return;
+                const epoch = studyQuizState.epoch; studyQuizBusy(true);
+                try {
+                    const result = await studyQuizApi(action === 'open' ? 'getStudyQuiz' : 'deleteStudyQuiz', { quizId: value });
+                    if (epoch !== studyQuizState.epoch) return;
+                    if (action === 'open') studyQuizStart(result.quiz);
+                    else await studyQuizLibrary();
+                    studyQuizStatus('');
+                } catch (err) { if (epoch === studyQuizState.epoch) studyQuizStatus(err.message, true); }
+                finally { if (epoch === studyQuizState.epoch) studyQuizBusy(false); }
+            }
+        }
+        function initStudyQuizImporter() {
+            const dialog = studyQuizEl('study-quiz-dialog'); if (!dialog) return;
+            studyQuizEl('study-quiz-launch')?.addEventListener('click', window.openStudyQuizImporter);
+            studyQuizEl('study-quiz-close')?.addEventListener('click', () => window.closeStudyQuizImporter());
+            studyQuizEl('study-quiz-file')?.addEventListener('change', e => studyQuizSelectFile(e.target.files?.[0]));
+            studyQuizEl('study-quiz-count')?.addEventListener('change', () => { studyQuizState.requestId = ''; });
+            studyQuizEl('study-quiz-generate')?.addEventListener('click', window.generateStudyQuiz);
+            studyQuizEl('study-quiz-connect')?.addEventListener('click', window.connectStudyQuizGoogle);
+            studyQuizEl('study-quiz-create-tab')?.addEventListener('click', () => {
+                studyQuizState.view = 'create'; studyQuizStatus(''); studyQuizRenderView();
+            });
+            studyQuizEl('study-quiz-library-tab')?.addEventListener('click', () => { studyQuizStatus(''); studyQuizLibrary(); });
+            dialog.addEventListener('cancel', e => { e.preventDefault(); window.closeStudyQuizImporter(); });
+            dialog.addEventListener('click', e => {
+                const btn = e.target.closest('[data-study-action]');
+                if (btn) studyQuizAction(btn.dataset.studyAction, btn.dataset.id || Number(btn.dataset.index));
+            });
+            const launch = studyQuizEl('study-quiz-launch'), support = studyQuizEl('floating-support-widget');
+            function avoidSupport() {
+                if (!launch || !support || launch.hidden) return;
+                launch.style.bottom = '';
+                const a = launch.getBoundingClientRect(), b = support.getBoundingClientRect();
+                if (a.left < b.right + 8 && a.right > b.left - 8 && a.top < b.bottom + 8 && a.bottom > b.top - 8) {
+                    launch.style.bottom = Math.max(8, window.innerHeight - b.top + 12) + 'px';
+                }
+            }
+            if (support) new MutationObserver(avoidSupport).observe(support, { attributes: true, attributeFilter: ['style'] });
+            if (launch) new MutationObserver(avoidSupport).observe(launch, { attributes: true, attributeFilter: ['hidden'] });
+            window.addEventListener('resize', avoidSupport);
+            avoidSupport();
+        }
+        initStudyQuizImporter();
 
         // Cho phép di chuyển nút nổi hỗ trợ bằng chuột hoặc thao tác chạm; vị trí được nhớ trên thiết bị.
         function enableFloatingSupportDrag() {
