@@ -98,6 +98,34 @@
             #header-docs-button { display: none !important; }
             #header-account-frame #header-user-pill { padding-left: 0.3rem; padding-right: 0.3rem; }
         }
+
+        /* Floating forum, independent of the account and support buttons. */
+        #floating-forum-widget { position: fixed; left: 12px; bottom: 20px; z-index: 41; }
+        #floating-forum-widget[hidden], #floating-forum-panel[hidden] { display: none !important; }
+        #floating-forum-handle { touch-action: none; -webkit-user-select: none; user-select: none; }
+        #floating-forum-panel {
+            position: fixed; z-index: 45; display: flex; flex-direction: column;
+            width: min(440px, calc(100vw - 16px)); height: min(720px, calc(100dvh - 24px));
+            background: #fff; border: 1px solid #cbd5e1; border-radius: 20px;
+            box-shadow: 0 18px 55px rgba(15,23,42,.25); overflow: hidden;
+        }
+        .dark #floating-forum-panel { background: #0f172a; border-color: #334155; }
+        #floating-forum-panel-header { flex: none; }
+        #floating-forum-panel-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px; }
+        #floating-forum-panel #forum-page > header { display: none; }
+        #floating-forum-panel #forum-page > .grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+        #floating-forum-panel #forum-messages-list { height: clamp(160px, 30dvh, 340px); min-height: 140px; }
+        #floating-forum-panel #forum-page { padding-bottom: 0; }
+        @media (max-width: 1023px) {
+            #floating-forum-widget { bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+        }
+        @media (max-width: 639px) {
+            #floating-forum-panel {
+                inset: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom)) !important;
+                width: auto; height: auto; border-radius: 16px;
+            }
+            #floating-forum-panel #forum-messages-list { height: clamp(150px, 32dvh, 300px); }
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
@@ -803,10 +831,6 @@
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                     <div class="relative shrink-0">
                         <div id="header-account-frame" class="hidden items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
-                        <button type="button" id="header-forum-button" onclick="window.closeAccountSettings(); switchTab('forum')" aria-label="Diễn đàn" title="Diễn đàn" class="flex flex-col items-center justify-center min-w-11 min-h-10 px-1.5 rounded-lg text-[9px] leading-tight font-bold text-blue-600 dark:text-blue-400 hover:bg-blue-100 dark:hover:bg-blue-950/60 transition-colors">
-                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5.5 4V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 7a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 10Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z"/></svg>
-                            <span data-ui-vi="Diễn đàn" data-ui-en="Forum">Diễn đàn</span>
-                        </button>
                         <button type="button" id="header-user-pill" onclick="window.toggleAccountSettings()" aria-expanded="false" aria-controls="account-settings-menu" aria-label="Mở cài đặt tài khoản" title="Cài đặt tài khoản" class="hidden items-center gap-1.5 sm:gap-2 pl-1.5 sm:pl-2 pr-2 py-1 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                             <span id="header-user-avatar" class="w-6 h-6 rounded-full bg-primary-600 text-white text-xs font-bold flex items-center justify-center shrink-0">G</span>
                             <span id="header-user-email" class="hidden sm:inline text-xs font-semibold text-slate-700 dark:text-slate-200 max-w-[110px] lg:max-w-[130px] truncate"></span>
@@ -988,6 +1012,24 @@
             <span id="floating-support-dot" class="hidden absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-rose-500 ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>
         </button>
     </div>
+
+
+    <div id="floating-forum-widget" hidden>
+        <button type="button" id="floating-forum-handle" aria-controls="floating-forum-panel" aria-expanded="false"
+            aria-label="Diễn đàn" title="Kéo để di chuyển hoặc nhấn để mở diễn đàn"
+            data-ui-aria-vi="Diễn đàn" data-ui-aria-en="Forum"
+            class="flex flex-col items-center gap-0.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white shadow-xl px-2.5 py-2 cursor-grab active:cursor-grabbing">
+            <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 3h16a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-9l-5.5 4V18H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 7a1.6 1.6 0 1 0 0-3.2A1.6 1.6 0 0 0 8 10Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Zm4 0a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2Z"/></svg>
+            <span class="text-[10px] font-bold leading-none" data-ui-vi="Diễn đàn" data-ui-en="Forum">Diễn đàn</span>
+        </button>
+    </div>
+    <section id="floating-forum-panel" role="dialog" aria-labelledby="floating-forum-title" hidden>
+        <header id="floating-forum-panel-header" class="flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-200 dark:border-slate-700 bg-blue-600 text-white">
+            <h2 id="floating-forum-title" class="font-bold" data-ui-vi="Diễn đàn học tập" data-ui-en="Study forum">Diễn đàn học tập</h2>
+            <button type="button" id="floating-forum-close" class="w-10 h-10 rounded-xl hover:bg-blue-700 text-xl" aria-label="Đóng diễn đàn" data-ui-aria-vi="Đóng diễn đàn" data-ui-aria-en="Close forum">✕</button>
+        </header>
+        <div id="floating-forum-panel-body"></div>
+    </section>
 
     <!-- Toast thông báo -->
     <div id="toast-container" class="fixed bottom-36 right-4 lg:bottom-24 lg:right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
@@ -1439,6 +1481,9 @@
             document.querySelectorAll('[data-ui-vi][data-ui-en]').forEach(el => {
                 el.textContent = el.getAttribute(lang === 'en' ? 'data-ui-en' : 'data-ui-vi');
             });
+            document.querySelectorAll('[data-ui-aria-vi][data-ui-aria-en]').forEach(el => {
+                el.setAttribute('aria-label', el.getAttribute(lang === 'en' ? 'data-ui-aria-en' : 'data-ui-aria-vi'));
+            });
             document.querySelectorAll('[data-ui-placeholder-vi][data-ui-placeholder-en]').forEach(el => {
                 el.placeholder = el.getAttribute(lang === 'en' ? 'data-ui-placeholder-en' : 'data-ui-placeholder-vi');
             });
@@ -1622,6 +1667,7 @@
         }
 
         window.switchTab = function (tab) {
+            if (tab === 'forum') window.closeFloatingForum?.(true);
             if (currentTab === 'forum' && tab !== 'forum' && typeof window.stopForumMessagesListener === 'function') window.stopForumMessagesListener();
             currentTab = tab;
             const forumButton = document.getElementById('header-forum-button');
@@ -2336,7 +2382,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, writeBatch, collection, getDocs, onSnapshot, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, writeBatch, collection, getDocs, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
         // Cấu hình Firebase mặc định (Dự án nttuhoctap-35310)
         const EMBEDDED_FIREBASE_CONFIG = {
@@ -2511,6 +2557,8 @@
 
         function hideSessionConflictOverlay() {
             isSessionConflictLocked = false;
+            const forumWidget = document.getElementById('floating-forum-widget');
+            if (forumWidget) forumWidget.hidden = !currentUserEmail;
             const overlay = document.getElementById('session-conflict-overlay');
             if (overlay) {
                 overlay.classList.add('hidden');
@@ -2522,6 +2570,9 @@
         function forceLockSessionConflict(reason, lockedForSharing = false) {
             if (isAdminEmail(currentUserEmail) || isAdminAuthenticated) return;
             isSessionConflictLocked = true;
+            window.closeFloatingForum?.(true);
+            const forumWidget = document.getElementById('floating-forum-widget');
+            if (forumWidget) forumWidget.hidden = true;
             stopSessionGuards();
             if (typeof window.stopActiveExamTimer === 'function') window.stopActiveExamTimer();
 
@@ -2710,6 +2761,8 @@
         }
 
         function updateHeaderUserUI() {
+            const forumWidget = document.getElementById('floating-forum-widget');
+            if (forumWidget) forumWidget.hidden = !currentUserEmail || isSessionConflictLocked;
             const pill = document.getElementById('header-user-pill');
             const frame = document.getElementById('header-account-frame');
             const avatar = document.getElementById('header-user-avatar');
@@ -3070,6 +3123,7 @@
         };
 
         window.logoutGoogleGate = async function () {
+            window.closeFloatingForum?.(true);
             if (paymentPollTimer) {
                 clearInterval(paymentPollTimer);
                 paymentPollTimer = null;
@@ -4791,7 +4845,9 @@
                 }
                 forumCurrentSenderId = result.user.uid;
                 showToast(forumText('Đã kết nối Google cho diễn đàn.', 'Google connected to the forum.'), 'success');
-                if (currentTab === 'forum') window.renderForumTab(document.getElementById('app-content'));
+                if (!document.getElementById('floating-forum-panel')?.hidden) {
+                    window.renderForumTab(document.getElementById('floating-forum-panel-body'));
+                } else if (currentTab === 'forum') window.renderForumTab(document.getElementById('app-content'));
                 if (isAdminEmail(currentUserEmail)) { startForumAdminListener(); window.openForumAdminPanel(); }
             } catch (err) {
                 if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'].includes(err?.code)) {
@@ -4838,7 +4894,10 @@
                     const name = forumDisplayName(message);
                     const avatar = escapeHtml((name || '?').trim().charAt(0).toUpperCase());
                     const isOwn = Boolean(forumCurrentSenderId && message.senderId === forumCurrentSenderId);
-                    const image = forumImageUrl(message);
+                    const image = message.retracted ? '' : forumImageUrl(message);
+                    const recallControl = isOwn && !message.retracted
+                        ? '<button type="button" class="text-[11px] font-semibold text-rose-600 dark:text-rose-400 underline" data-message-id="' + safeId + '" onclick="window.recallForumMessage(event)">' + forumText('Thu hồi', 'Recall') + '</button>'
+                        : '';
                     const avatarControl = isOwn
                         ? `<div class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 font-bold flex items-center justify-center shrink-0" title="${escapeHtml(name)}">${avatar}</div>`
                         : `<button type="button" class="w-9 h-9 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-200 font-bold flex items-center justify-center shrink-0 select-none touch-none" data-message-id="${safeId}" onclick="window.handleForumAvatarClick(event)" onpointerdown="window.forumAvatarPointerDown(event)" onpointerup="window.forumAvatarPointerEnd(event)" onpointercancel="window.forumAvatarPointerEnd(event)" oncontextmenu="event.preventDefault()" aria-label="${forumText('Bấm chuột trái hoặc giữ để báo cáo', 'Click or press and hold to report')}">${avatar}</button>`;
@@ -4846,7 +4905,8 @@
                         ${avatarControl}
                         <div class="min-w-0 max-w-[88%] sm:max-w-[75%]">
                             <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 mb-1"><strong class="text-xs text-slate-700 dark:text-slate-200 break-all">${escapeHtml(name)}</strong><time class="text-[10px] text-slate-400">${escapeHtml(formatForumTime(message.createdAt))}</time>${isOwn ? `<span class="text-[10px] text-blue-600 dark:text-blue-400" data-ui-vi="Bạn" data-ui-en="You">${forumText('Bạn', 'You')}</span>` : ''}</div>
-                            <div class="rounded-2xl rounded-tl-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 break-words whitespace-pre-wrap">${message.body ? escapeHtml(message.body) : ''}${image ? `<a href="${escapeHtml(image)}" target="_blank" rel="noopener" class="block mt-2"><img src="${escapeHtml(image)}" alt="${forumText('Ảnh trong tin nhắn', 'Chat image')}" loading="lazy" class="max-h-72 max-w-full rounded-xl object-contain bg-slate-100 dark:bg-slate-800"></a>` : ''}</div>
+                            ${recallControl ? '<div class="mb-1">' + recallControl + '</div>' : ''}
+                            <div class="rounded-2xl rounded-tl-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm px-3.5 py-2.5 text-sm text-slate-800 dark:text-slate-100 break-words whitespace-pre-wrap">${message.retracted ? '<i>' + forumText('Tin nhắn đã được thu hồi', 'Message recalled') + '</i>' : (message.body ? escapeHtml(message.body) : '')}${image ? `<a href="${escapeHtml(image)}" target="_blank" rel="noopener" class="block mt-2"><img src="${escapeHtml(image)}" alt="${forumText('Ảnh trong tin nhắn', 'Chat image')}" loading="lazy" class="max-h-72 max-w-full rounded-xl object-contain bg-slate-100 dark:bg-slate-800"></a>` : ''}</div>
                         </div>
                     </article>`;
                 }).join('');
@@ -5619,6 +5679,186 @@
                 }
             );
         };
+
+
+        // Recall is limited to the authenticated author by Firestore rules.
+        const forumRecallPending = new Set();
+        async function trashForumImage(messageId) {
+            const url = forumDriveUploadUrl || getLocalStore('mln_forum_drive_upload_url', '');
+            if (!url || !isForumGoogleConnected()) throw new Error('Image service unavailable.');
+            const idToken = await auth.currentUser.getIdToken();
+            const response = await fetch(url, {
+                method: 'POST', mode: 'cors', redirect: 'follow',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'trashChatImage', messageId, idToken })
+            });
+            const result = await response.json();
+            if (!response.ok || !result?.ok) throw new Error('Image cleanup failed.');
+            return result.trashed === true;
+        }
+        window.recallForumMessage = async function (event) {
+            const button = event.currentTarget;
+            const id = button?.dataset?.messageId || '';
+            const message = forumMessages.find(item => item.id === id);
+            if (!message || message.retracted || !isForumGoogleConnected() ||
+                message.senderId !== auth.currentUser.uid || forumRecallPending.has(id)) return;
+            if (!window.confirm(forumText('Thu hồi tin nhắn này cho mọi người?', 'Recall this message for everyone?'))) return;
+            forumRecallPending.add(id);
+            button.disabled = true;
+            let imageTrashed = false;
+            try {
+                if (message.imageFileId) {
+                    try { imageTrashed = await trashForumImage(id); } catch (err) { imageTrashed = false; }
+                    if (!imageTrashed && !window.confirm(forumText(
+                        'Chưa xóa được ảnh trên Drive. Vẫn thu hồi khỏi diễn đàn? Ảnh có thể còn trên Drive.',
+                        'The image could not be removed from Drive. Recall it from the forum anyway? It may remain on Drive.'
+                    ))) return;
+                }
+                await updateDoc(doc(db, 'forum_messages', id), {
+                    body: '', imageFileId: '', imageUrl: '', imageName: '',
+                    retracted: true, retractedAt: serverTimestamp()
+                });
+                showToast(forumText('Đã thu hồi tin nhắn.', 'Message recalled.'), 'success');
+            } catch (err) {
+                showToast(imageTrashed
+                    ? forumText('Ảnh đã vào thùng rác nhưng chưa thu hồi được tin. Hãy thử lại.', 'The image was trashed but the message could not be recalled. Try again.')
+                    : forumText('Không thu hồi được tin nhắn. Kiểm tra quyền Firestore rồi thử lại.', 'Could not recall the message. Check Firestore permissions and try again.'), 'error');
+            } finally {
+                forumRecallPending.delete(id);
+                button.disabled = false;
+            }
+        };
+
+        let floatingForumOpen = false;
+        function positionFloatingForum() {
+            const widget = document.getElementById('floating-forum-widget');
+            const panel = document.getElementById('floating-forum-panel');
+            if (!widget || !panel || panel.hidden || window.innerWidth < 640) return;
+            const anchor = widget.getBoundingClientRect();
+            const rect = panel.getBoundingClientRect();
+            const clamp = (v, max) => Math.max(8, Math.min(v, Math.max(8, max)));
+            const right = anchor.right + 10;
+            const left = right + rect.width <= window.innerWidth - 8 ? right : anchor.left - rect.width - 10;
+            panel.style.left = clamp(left, window.innerWidth - rect.width - 8) + 'px';
+            panel.style.top = clamp(anchor.bottom - rect.height, window.innerHeight - rect.height - 8) + 'px';
+        }
+        window.openFloatingForum = function () {
+            if (!currentUserEmail || isSessionConflictLocked) return;
+            if (currentTab === 'forum') window.switchTab('dashboard');
+            const panel = document.getElementById('floating-forum-panel');
+            const body = document.getElementById('floating-forum-panel-body');
+            const handle = document.getElementById('floating-forum-handle');
+            if (!panel || !body) return;
+            if (floatingForumOpen) { window.closeFloatingForum(); return; }
+            floatingForumOpen = true;
+            panel.hidden = false;
+            handle?.setAttribute('aria-expanded', 'true');
+            if (!body.firstElementChild) window.renderForumTab(body);
+            else { startForumMessagesListener(); renderForumMessages(); }
+            positionFloatingForum();
+            document.getElementById('floating-forum-close')?.focus({ preventScroll: true });
+        };
+        window.closeFloatingForum = function (discard = false) {
+            const panel = document.getElementById('floating-forum-panel');
+            const body = document.getElementById('floating-forum-panel-body');
+            const handle = document.getElementById('floating-forum-handle');
+            const wasOpen = floatingForumOpen;
+            floatingForumOpen = false;
+            if (panel) panel.hidden = true;
+            handle?.setAttribute('aria-expanded', 'false');
+            if (wasOpen && currentTab !== 'forum') window.stopForumMessagesListener();
+            if (discard && body?.firstElementChild) {
+                window.clearForumImage();
+                body.replaceChildren();
+            }
+            if (wasOpen && !discard) handle?.focus({ preventScroll: true });
+        };
+        function enableFloatingForumDrag() {
+            const widget = document.getElementById('floating-forum-widget');
+            const handle = document.getElementById('floating-forum-handle');
+            if (!widget || !handle) return;
+            const clamp = (v, min, max) => Math.min(Math.max(v, min), Math.max(min, max));
+            function place(left, top, persist) {
+                const rect = widget.getBoundingClientRect();
+                const bottomGap = window.innerWidth < 1024 ? 80 : 8;
+                const maxX = window.innerWidth - rect.width - 8;
+                const maxY = window.innerHeight - rect.height - bottomGap;
+                let x = clamp(left, 8, maxX), y = clamp(top, 8, maxY);
+                const support = document.getElementById('floating-support-widget')?.getBoundingClientRect();
+                if (support && x < support.right + 8 && x + rect.width > support.left - 8 &&
+                    y < support.bottom + 8 && y + rect.height > support.top - 8) {
+                    const choices = [[support.left - rect.width - 10, y], [support.right + 10, y],
+                        [x, support.top - rect.height - 10], [x, support.bottom + 10]];
+                    const valid = choices.filter(([a,b]) => a >= 8 && a <= maxX && b >= 8 && b <= maxY);
+                    valid.sort((a,b) => Math.hypot(a[0]-x,a[1]-y) - Math.hypot(b[0]-x,b[1]-y));
+                    if (valid.length) [x,y] = valid[0];
+                }
+                widget.style.left = x + 'px'; widget.style.top = y + 'px'; widget.style.bottom = 'auto';
+                if (persist) {
+                    try { localStorage.setItem('mln_forum_widget_position', JSON.stringify({ left: x, top: y })); } catch (e) {}
+                }
+                positionFloatingForum();
+            }
+            try {
+                const saved = JSON.parse(localStorage.getItem('mln_forum_widget_position') || 'null');
+                if (Number.isFinite(saved?.left) && Number.isFinite(saved?.top)) {
+                    // The widget is initially hidden until login; restore its position on first display.
+                    widget.dataset.savedLeft = String(saved.left);
+                    widget.dataset.savedTop = String(saved.top);
+                }
+            } catch (e) {}
+            function restorePosition() {
+                if (widget.hidden || !widget.dataset.savedLeft) return;
+                place(Number(widget.dataset.savedLeft), Number(widget.dataset.savedTop), false);
+                delete widget.dataset.savedLeft; delete widget.dataset.savedTop;
+            }
+            new MutationObserver(restorePosition).observe(widget, { attributes: true, attributeFilter: ['hidden'] });
+            restorePosition();
+            let drag = null, suppressClick = false;
+            handle.addEventListener('pointerdown', e => {
+                if (e.button !== 0) return;
+                const rect = widget.getBoundingClientRect();
+                drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: rect.left, top: rect.top, moved: false };
+                suppressClick = false;
+                try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+            });
+            handle.addEventListener('pointermove', e => {
+                if (!drag || e.pointerId !== drag.id) return;
+                const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+                if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+                drag.moved = true;
+                place(drag.left + dx, drag.top + dy, false);
+                e.preventDefault();
+            });
+            const finish = e => {
+                if (!drag || e.pointerId !== drag.id) return;
+                if (drag.moved) {
+                    const rect = widget.getBoundingClientRect();
+                    place(rect.left, rect.top, true);
+                    suppressClick = true;
+                }
+                drag = null;
+                try { handle.releasePointerCapture(e.pointerId); } catch (err) {}
+            };
+            handle.addEventListener('pointerup', finish);
+            handle.addEventListener('pointercancel', finish);
+            handle.addEventListener('click', e => {
+                if (suppressClick && e.detail !== 0) { suppressClick = false; e.preventDefault(); return; }
+                suppressClick = false;
+                window.openFloatingForum();
+            });
+            document.getElementById('floating-forum-close')?.addEventListener('click', () => window.closeFloatingForum());
+            window.addEventListener('resize', () => {
+                if (!widget.hidden && widget.style.top) place(parseFloat(widget.style.left), parseFloat(widget.style.top), true);
+                positionFloatingForum();
+            });
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && floatingForumOpen && document.getElementById('forum-report-modal')?.classList.contains('hidden')) {
+                    window.closeFloatingForum();
+                }
+            });
+        }
+        enableFloatingForumDrag();
 
         // Cho phép di chuyển nút nổi hỗ trợ bằng chuột hoặc thao tác chạm; vị trí được nhớ trên thiết bị.
         function enableFloatingSupportDrag() {
