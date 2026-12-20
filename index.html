@@ -151,6 +151,13 @@
         #study-quiz-status { margin: 12px 0; }
         #study-quiz-status.text-rose-600 { color: #fda4af; }
         #study-quiz-status.text-slate-500 { color: #94a3b8; }
+        #study-quiz-mode, .study-review select, .study-review textarea { width: 100%; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 10px; padding: 10px; font-size: 16px; }
+        .study-review { display: grid; gap: 10px; }
+        .study-review h3 { font-weight: 700; font-size: 18px; }
+        .study-review label { display: grid; gap: 5px; font-size: 14px; }
+        .study-review textarea { min-height: 58px; resize: vertical; }
+        .study-review .study-quiz-actions { flex-wrap: wrap; }
+        .study-review .study-quiz-actions button { min-height: 44px; }
         .study-quiz-primary { background: #4f46e5; color: white; border-radius: 11px; padding: 12px 15px; font-weight: 700; min-height: 44px; }
         #study-quiz-connect { margin-bottom: 10px; }
         .study-quiz-options { display: grid; gap: 8px; margin: 12px 0; }
@@ -1091,17 +1098,22 @@
                 <button id="study-quiz-library-tab" type="button" aria-pressed="false" data-ui-vi="Bài đã lưu" data-ui-en="Saved quizzes">Bài đã lưu</button>
             </nav>
             <div class="study-quiz-scroll">
-                <p class="study-quiz-note" data-ui-vi="Nội dung được gửi đến Gemini để xử lý. AI có thể bỏ sót câu hoặc đọc sai đáp án. Hãy kiểm tra bài và tránh tải tài liệu nhạy cảm." data-ui-en="Content is sent to Gemini for processing. AI may miss questions or misread answers. Review the quiz and avoid sensitive documents.">Nội dung được gửi đến Gemini để xử lý. AI có thể bỏ sót câu hoặc đọc sai đáp án. Hãy kiểm tra bài và tránh tải tài liệu nhạy cảm.</p>
+                <p class="study-quiz-note" data-ui-vi="Đọc tài liệu trên thiết bị. Hãy kiểm tra câu hỏi và đáp án trước khi lưu vào Drive." data-ui-en="Documents are read on your device. Review questions and answers before saving to Drive.">Đọc tài liệu trên thiết bị. Hãy kiểm tra câu hỏi và đáp án trước khi lưu vào Drive.</p>
                 <button id="study-quiz-connect" type="button" class="study-quiz-primary" data-ui-vi="Kết nối đúng Gmail Google" data-ui-en="Connect your Google account">Kết nối đúng Gmail Google</button>
                 <div id="study-quiz-form" hidden>
                     <label for="study-quiz-file" data-ui-vi="Chọn PDF hoặc DOCX (tối đa 8 MB)" data-ui-en="Choose PDF or DOCX (up to 8 MB)">Chọn PDF hoặc DOCX (tối đa 8 MB)</label>
                     <input id="study-quiz-file" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
                     <p id="study-quiz-filename"></p>
                     <p class="study-quiz-note" data-ui-vi="Mặc định ưu tiên chữ, tự đọc ảnh lớn trong PDF và ảnh ở trang ít chữ. Bật tùy chọn bên dưới nếu câu hỏi, đáp án hoặc công thức nằm trong hình nhỏ hay trong hình DOCX." data-ui-en="Text is prioritized by default. Large PDF images and image-only pages are read automatically. Enable image reading for small images or DOCX images containing questions, answers or formulas.">Mặc định ưu tiên chữ, tự đọc ảnh lớn trong PDF và ảnh ở trang ít chữ. Bật tùy chọn bên dưới nếu câu hỏi, đáp án hoặc công thức nằm trong hình nhỏ hay trong hình DOCX.</p>
-                    <label class="study-quiz-image-option"><input id="study-quiz-read-images" type="checkbox"> <span data-ui-vi="Đọc cả hình ảnh trên trang có chữ (nên bật nếu câu hỏi có hình hoặc công thức trong ảnh)" data-ui-en="Read images on text pages (enable for questions with diagrams or image formulas)">Đọc cả hình ảnh trên trang có chữ (nên bật nếu câu hỏi có hình hoặc công thức trong ảnh)</span></label>
+                    <label for="study-quiz-mode" data-ui-vi="Cách xử lý" data-ui-en="Processing mode">Cách xử lý</label>
+                    <select id="study-quiz-mode">
+                        <option value="extract" data-ui-vi="Tách câu hỏi có sẵn" data-ui-en="Extract existing questions">Tách câu hỏi có sẵn</option>
+                        <option value="templates" data-ui-vi="Tạo câu từ thuật ngữ và định nghĩa" data-ui-en="Create questions from terms and definitions">Tạo câu từ thuật ngữ và định nghĩa</option>
+                    </select>
+                    <label class="study-quiz-image-option"><input id="study-quiz-read-images" type="checkbox"> <span data-ui-vi="Đọc thêm chữ trong ảnh trên trang có chữ hoặc trong DOCX (OCR có thể chậm)" data-ui-en="Also read text in images on text pages or in DOCX (OCR may be slow)">Đọc thêm chữ trong ảnh trên trang có chữ hoặc trong DOCX (OCR có thể chậm)</span></label>
                     <progress id="study-quiz-progress" max="1" value="0" hidden aria-label="Tiến độ xử lý" data-ui-vi-aria-label="Tiến độ xử lý" data-ui-en-aria-label="Processing progress"></progress>
-                <p class="study-quiz-note" data-ui-vi="Hệ thống đọc tất cả câu có trong tài liệu. Tệp PDF/DOCX gốc và bài trắc nghiệm đã nén được lưu riêng trên Drive." data-ui-en="All questions in the document are read. The original PDF/DOCX and the compressed quiz are saved separately to Drive.">Hệ thống đọc tất cả câu có trong tài liệu. Tệp PDF/DOCX gốc và bài trắc nghiệm đã nén được lưu riêng trên Drive.</p>
-                    <button id="study-quiz-generate" type="button" class="study-quiz-primary" data-ui-vi="Tạo và lưu trắc nghiệm" data-ui-en="Generate and save quiz">Tạo và lưu trắc nghiệm</button>
+                <p class="study-quiz-note" data-ui-vi="Không giới hạn số câu theo lựa chọn. Ảnh quét được đọc bằng OCR khi cần. Tệp gốc được lưu nguyên định dạng khi bạn lưu bài." data-ui-en="No preset question count. Scanned pages use OCR when needed. The original file is saved unchanged when you save the quiz.">Không giới hạn số câu theo lựa chọn. Ảnh quét được đọc bằng OCR khi cần. Tệp gốc được lưu nguyên định dạng khi bạn lưu bài.</p>
+                    <button id="study-quiz-generate" type="button" class="study-quiz-primary" data-ui-vi="Đọc và kiểm tra" data-ui-en="Read and review">Đọc và kiểm tra</button>
                 </div>
                 <p id="study-quiz-status" role="status" aria-live="polite"></p>
                 <section id="study-quiz-content"></section>
@@ -5985,28 +5997,9 @@
             if (/unsupported action/i.test(result?.error || '')) throw new Error(studyQuizText('Apps Script đang dùng bản cũ hoặc sai URL. Admin hãy cập nhật ForumChatDrive.gs và triển khai Phiên bản mới tại URL /exec đã lưu trong Admin → Diễn đàn.', 'The Apps Script deployment is outdated or the URL is incorrect. Update ForumChatDrive.gs and deploy a new version at the /exec URL saved in Admin → Forum.'));
             if (!response.ok || !result?.ok) {
                 const error = new Error(result?.error || studyQuizText('Không kết nối được Apps Script.', 'Could not reach Apps Script.'));
-                if (result?.rateLimit) error.studyRateLimit = result.rateLimit;
                 throw error;
             }
             return result;
-        }
-        // Read documents locally. Only text or a page image is sent for processing.
-        function studyQuizTextParts(text) {
-            const parts = [];
-            let start = 0;
-            while (start < text.length) {
-                let end = Math.min(start + 10000, text.length);
-                if (end < text.length) {
-                    const newline = text.lastIndexOf('\n', end);
-                    if (newline > start + 5500) end = newline + 1;
-                }
-                const value = text.slice(start, end).trim();
-                if (value) parts.push({ text: value, image: '' });
-                if (end === text.length) break;
-                const overlap = text.indexOf('\n', Math.max(start + 1, end - 1200));
-                start = overlap >= 0 && overlap < end ? overlap + 1 : Math.max(start + 1, end - 1200);
-            }
-            return parts;
         }
         function studyQuizZipEntries(bytes) {
             const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -6068,17 +6061,6 @@
                 return text;
             }).join('\n');
         }
-        async function studyQuizImagePart(blob) {
-            const bitmap = await createImageBitmap(blob);
-            try {
-                const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
-                const canvas = document.createElement('canvas');
-                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-                canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-                return { text: '', image: canvas.toDataURL('image/jpeg', .82).split(',')[1] };
-            } finally { bitmap.close(); }
-        }
         async function studyQuizOpenPdf(bytes) {
             let pdfjs;
             try {
@@ -6131,191 +6113,247 @@
             }
             return false;
         }
-        // Read text once when the chosen mode does not require image recognition.
-        async function studyQuizPrepareText(file, readImages, signal) {
-            const bytes = new Uint8Array(await file.arrayBuffer());
-            if (/\.docx$/i.test(file.name)) {
-                const entries = studyQuizZipEntries(bytes);
-                if (!entries.has('word/document.xml')) throw new Error('Tệp không phải DOCX hợp lệ.');
-                let text = '';
-                for (const name of ['word/document.xml', 'word/footnotes.xml', 'word/endnotes.xml']) {
-                    if (entries.has(name)) text += studyQuizDocxText(new TextDecoder().decode(await studyQuizZipRead(bytes, entries.get(name)))) + '\n';
-                }
-                const images = [...entries.keys()].some(n => /^word\/media\/.*\.(png|jpe?g|webp)$/i.test(n));
-                return images && (readImages || text.trim().length < 80) ? null : text;
-            }
-            const { pdfjs, task, pdf } = await studyQuizOpenPdf(bytes);
-            try {
-                let text = '';
-                for (let n = 1; n <= pdf.numPages; n++) {
-                    if (signal?.aborted) throw new Error('Đã hủy.');
-                    if (signal && (n === 1 || n % 10 === 0)) {
-                        studyQuizStatus(studyQuizText('Đang đọc trang ', 'Reading page ') + n + '/' + pdf.numPages);
-                        const progress = studyQuizEl('study-quiz-progress');
-                        if (progress) { progress.hidden = false; progress.max = pdf.numPages; progress.value = n; }
-                    }
-                    const page = await pdf.getPage(n), pageText = await studyQuizPdfText(page);
-                    if (await studyQuizPdfNeedsImage(page, pdfjs, pageText, readImages)) {
-                        page.cleanup(); return null;
-                    }
-                    text += '\n' + pageText; page.cleanup();
-                    if (text.length > 2000000) return null;
-                }
-                return text;
-            } finally { await task.destroy(); }
+        // Local document reading and review. No document content is sent to an AI service.
+        const studyLocalNormalize = s => String(s || '').normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+        function studyLocalCheck(signal) {
+            if (signal?.aborted) throw new Error(studyQuizText('Đã hủy.', 'Canceled.'));
         }
-        // Accept only explicitly numbered questions, sequential options and known answers.
-        // Unrecognized layouts go through the existing Gemini reader.
-        function studyQuizParseLocal(text) {
-            if (!text || text.length > 2000000) return null;
-            const lines = text.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-            const questions = [], keys = new Map();
-            let current = null, inKeys = false, explaining = false;
-            const setAnswer = (q, letter) => {
-                const i = letter.toUpperCase().charCodeAt(0) - 65;
-                if (q.correctIndex >= 0 && q.correctIndex !== i) return false;
-                q.correctIndex = i; return true;
+        function studyLocalAwait(promise, signal) {
+            if (!signal) return promise;
+            return new Promise((resolve, reject) => {
+                const abort = () => reject(new Error(studyQuizText('Đã hủy.', 'Canceled.')));
+                if (signal.aborted) { abort(); return; }
+                signal.addEventListener('abort', abort, { once: true });
+                Promise.resolve(promise).then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+            });
+        }
+        function studyLocalProgress(label, n, total) {
+            studyQuizStatus(label + (total ? ' ' + n + '/' + total : ''));
+            const bar = studyQuizEl('study-quiz-progress');
+            if (bar) {
+                bar.hidden = false;
+                if (total) { bar.max = total; bar.value = n; } else bar.removeAttribute('value');
+            }
+        }
+        let studyOcrScriptPromise;
+        function studyLocalLoadOcr() {
+            if (window.Tesseract) return Promise.resolve(window.Tesseract);
+            if (!studyOcrScriptPromise) {
+                studyOcrScriptPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = new URL('./ocr-tools/tesseract.min.js', document.baseURI).href;
+                    script.onload = () => window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR unavailable.'));
+                    script.onerror = () => reject(new Error(studyQuizText('Không tải được OCR. Kiểm tra thư mục ocr-tools trên website.', 'Could not load OCR. Check the ocr-tools folder on the website.')));
+                    document.head.appendChild(script);
+                }).catch(err => { studyOcrScriptPromise = null; throw err; });
+            }
+            return studyOcrScriptPromise;
+        }
+        async function studyLocalReadDocument(file, readImages, signal) {
+            let worker = null, pending = null;
+            const stop = () => { if (worker) { worker.terminate().catch(() => {}); worker = null; } };
+            signal?.addEventListener('abort', stop, { once: true });
+            async function recognize(image) {
+                studyLocalCheck(signal);
+                if (!worker) {
+                    studyLocalProgress(studyQuizText('Đang tải bộ OCR trên website…', 'Loading website OCR…'));
+                    const api = await studyLocalLoadOcr();
+                    studyLocalCheck(signal);
+                    const base = new URL('./ocr-tools/', document.baseURI).href.replace(/\/$/, '');
+                    pending = api.createWorker('vie+eng', 1, {
+                        workerPath: base + '/worker.min.js', corePath: base, langPath: base,
+                        workerBlobURL: false, logger: () => {},
+                        errorHandler: () => {}
+                    });
+                    const initialization = pending.then(w => {
+                        if (signal?.aborted) { w.terminate().catch(() => {}); studyLocalCheck(signal); }
+                        return w;
+                    });
+                    worker = await studyLocalAwait(initialization, signal); pending = null;
+                    if (signal?.aborted) { stop(); studyLocalCheck(signal); }
+                }
+                const result = await studyLocalAwait(worker.recognize(image), signal);
+                studyLocalCheck(signal);
+                return String(result.data.text || '');
+            }
+            const chunks = []; let size = 0, ocrPages = 0;
+            function append(text) {
+                size += text.length;
+                if (size > 2000000) throw new Error(studyQuizText('Văn bản vượt giới hạn 2 triệu ký tự. Hãy chia tài liệu nhỏ hơn.', 'Text exceeds 2 million characters. Split the document into smaller files.'));
+                chunks.push(text);
+            }
+            try {
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                studyLocalCheck(signal);
+                if (/\.docx$/i.test(file.name)) {
+                    const entries = studyQuizZipEntries(bytes);
+                    if (!entries.has('word/document.xml')) throw new Error('Tệp không phải DOCX hợp lệ.');
+                    let text = '';
+                    for (const name of ['word/document.xml', 'word/footnotes.xml', 'word/endnotes.xml']) {
+                        if (entries.has(name)) text += studyQuizDocxText(new TextDecoder().decode(await studyQuizZipRead(bytes, entries.get(name)))) + '\n';
+                    }
+                    append(text);
+                    if (readImages || text.trim().length < 80) {
+                        const images = [...entries].filter(([name]) => /^word\/media\/.*\.(png|jpe?g|webp)$/i.test(name));
+                        for (let i = 0; i < images.length; i++) {
+                            studyLocalCheck(signal);
+                            studyLocalProgress(studyQuizText('Đang đọc ảnh DOCX', 'Reading DOCX image'), i + 1, images.length);
+                            const data = await studyQuizZipRead(bytes, images[i][1], 8000000);
+                            const bitmap = await createImageBitmap(new Blob([data]));
+                            const canvas = document.createElement('canvas');
+                            try {
+                                const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
+                                canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+                                canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+                                canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+                                append(await recognize(canvas)); ocrPages++;
+                            } finally { bitmap.close(); canvas.width = 0; canvas.height = 0; }
+                        }
+                    }
+                } else {
+                    const { pdfjs, task, pdf } = await studyQuizOpenPdf(bytes);
+                    try {
+                        for (let n = 1; n <= pdf.numPages; n++) {
+                            studyLocalCheck(signal);
+                            studyLocalProgress(studyQuizText('Đang đọc trang', 'Reading page'), n, pdf.numPages);
+                            const page = await pdf.getPage(n);
+                            try {
+                                const text = await studyQuizPdfText(page);
+                                const needsOcr = text.trim().length < 80
+                                    ? await studyQuizPdfNeedsImage(page, pdfjs, text, false)
+                                    : readImages && await studyQuizPdfHasImages(page, pdfjs, true);
+                                if (!needsOcr) { append(text); continue; }
+                                const base = page.getViewport({ scale: 1 });
+                                const viewport = page.getViewport({ scale: Math.min(2.5, 2000 / Math.max(base.width, base.height)) });
+                                const canvas = document.createElement('canvas');
+                                canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+                                try {
+                                    await page.render({ canvasContext: canvas.getContext('2d'), viewport, canvas }).promise;
+                                    const scanned = await recognize(canvas); ocrPages++;
+                                    if (text.trim().length < 80) append(scanned.trim() ? scanned : text);
+                                    else {
+                                        append(text);
+                                        const existing = new Set(text.split(/\n/).map(studyLocalNormalize));
+                                        append(scanned.split(/\n/).filter(line => !existing.has(studyLocalNormalize(line))).join('\n'));
+                                    }
+                                } finally { canvas.width = 0; canvas.height = 0; }
+                            } finally { page.cleanup(); }
+                        }
+                    } finally { await task.destroy(); }
+                }
+                return { text: chunks.join('\n'), ocrPages };
+            } finally {
+                signal?.removeEventListener('abort', stop);
+                if (worker) { await worker.terminate().catch(() => {}); worker = null; }
+            }
+        }
+        function studyLocalParse(text) {
+            const raw = String(text || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+            const lines = raw.flatMap(line => {
+                const marks = [...line.matchAll(/(?:^|\s)([A-H])[.)]\s+/g)];
+                if (marks.length < 2 || marks[0][1] !== 'A' || marks[1][1] !== 'B') return [line];
+                let start = 0; const result = [];
+                for (const m of marks) {
+                    const at = m.index + m[0].indexOf(m[1]);
+                    if (at > start) result.push(line.slice(start, at).trim());
+                    start = at;
+                }
+                result.push(line.slice(start).trim()); return result;
+            }).flatMap(line => {
+                const m = line.match(/^(.+?)\s+((?:Đáp án(?:\s+đúng)?|Correct answer|Answer)\s*[:：]\s*.+)$/iu);
+                return m ? [m[1], m[2]] : [line];
+            });
+            const questions = [], keys = new Map(), warnings = [];
+            let current = null, keyMode = false, field = 'question';
+            const mark = (q, letter) => {
+                const index = letter.toUpperCase().charCodeAt(0) - 65;
+                if (q.correctIndex >= 0 && q.correctIndex !== index) {
+                    q.correctIndex = -1; q.conflict = true;
+                    warnings.push(studyQuizText('Có đáp án mâu thuẫn, cần kiểm tra.', 'Conflicting answers need review.'));
+                } else if (!q.conflict) q.correctIndex = index;
             };
-            for (const line of lines) {
-                let m = line.match(/^(?:Câu|Question)\s*(\d+)\s*[.:)]\s*(.+)$/iu);
-                if (m && !inKeys) {
-                    if (Number(m[1]) !== questions.length + 1) return null;
-                    current = { number: m[1], question: m[2], options: [], correctIndex: -1, answer: '', explanation: '' };
-                    questions.push(current); explaining = false; continue;
+            for (const [lineIndex, line] of lines.entries()) {
+                let m;
+                if (keyMode && /^(?:Câu|Question|Q)\s*\d+\s*[.:)]/iu.test(line)) {
+                    keyMode = false;
                 }
-                if (/^(?:Đáp án|Answer key|Answers)\s*[:：]?$/iu.test(line) && questions.length) {
-                    inKeys = true; explaining = false; continue;
+                if (/^(?:Đáp án(?:\s+(?:đúng|tham khảo))?|Bảng đáp án|Answer key|Answers)\s*[:：]?$/iu.test(line) && questions.length) {
+                    keyMode = true; continue;
                 }
-                if (inKeys) {
-                    m = line.match(/^(\d+)\s*[.)：:]\s*([A-H])[.)]?$/iu);
-                    if (!m || keys.has(m[1])) return null;
-                    keys.set(m[1], m[2]); continue;
+                if (keyMode) {
+                    const matches = [...line.matchAll(/(?:^|\s)(\d+)(?:\s*[.)：:=-]\s*|\s*)([A-H])(?=\s|[.,;]|$)/giu)];
+                    for (const match of matches) {
+                        const n = Number(match[1]), letter = match[2].toUpperCase();
+                        if (keys.has(n) && keys.get(n) !== letter) keys.set(n, null);
+                        else if (!keys.has(n)) keys.set(n, letter);
+                    }
+                    if (!matches.length && /^(?:Câu|Question)\s*\d/iu.test(line))
+                        warnings.push(studyQuizText('Kiểm tra phần cuối tài liệu và số thứ tự câu.', 'Review the document ending and question numbering.'));
+                    continue;
                 }
-                if (!current) {
-                    if (/^(?:ĐỀ|BÀI|TRẮC NGHIỆM|QUIZ|TEST)(?:\s|$)/iu.test(line) && line.length < 120) continue;
-                    return null;
+                m = line.match(/^(?:(?:Câu|Question|Q)\s*(\d+)\s*[.:)]\s*|(\d+)\s*[.)]\s+)(.*)$/iu);
+                if (m && (m[1] || current || questions.length || /[?？]/.test(m[3]) || /^A[.)]\s*/i.test(lines[lineIndex + 1] || ''))) {
+                    current = { number: Number(m[1] || m[2]), question: m[3], options: [], correctIndex: -1, answer: '', explanation: '' };
+                    questions.push(current); field = 'question'; continue;
                 }
-                m = line.match(/^([A-H])[.)]\s+(.+)$/iu);
+                if (!current) continue;
+                m = line.match(/^(?:Đáp án(?:\s+đúng)?|Answer|Correct answer)\s*[:：]\s*(.+)$/iu);
                 if (m) {
-                    if (explaining || m[1].toUpperCase().charCodeAt(0) - 65 !== current.options.length) return null;
-                    if (/\s[A-H][.)]\s+/.test(m[2])) return null;
-                    current.options.push(m[2]); continue;
+                    const letter = m[1].match(/^([A-H])(?:[.)]?(?:\s|$))/iu);
+                    if (letter && current.options.length) mark(current, letter[1]);
+                    else current.answer = m[1];
+                    field = 'answer'; continue;
                 }
-                m = line.match(/^(?:Đáp án|Answer|Correct answer)\s*[:：]\s*([A-H])[.)]?$/iu);
-                if (m) { if (!setAnswer(current, m[1])) return null; continue; }
-                m = line.match(/^(?:Giải thích|Explanation)\s*[:：]\s*(.+)$/iu);
-                if (m) { current.explanation = m[1]; explaining = true; continue; }
-                if (explaining || current.options.length || current.correctIndex >= 0 || /^(?:Câu|Question)\s*\d/iu.test(line)) return null;
-                current.question += '\n' + line;
+                m = line.match(/^(?:Giải thích|Explanation)\s*[:：]\s*(.*)$/iu);
+                if (m) { current.explanation = m[1]; field = 'explanation'; continue; }
+                m = line.match(/^([A-H])[.)]\s*(.+)$/iu);
+                if (m && field !== 'explanation') {
+                    const index = m[1].toUpperCase().charCodeAt(0) - 65;
+                    if (index === current.options.length) {
+                        current.options.push(m[2]); field = 'option'; continue;
+                    }
+                    warnings.push(studyQuizText('Thứ tự lựa chọn có thể bị sai.', 'Option order may be incorrect.'));
+                }
+                if (field === 'option' && current.options.length) current.options[current.options.length - 1] += '\n' + line;
+                else if (field === 'answer') current.answer += '\n' + line;
+                else if (field === 'explanation') current.explanation += '\n' + line;
+                else current.question += '\n' + line;
             }
-            if (questions.length < 1) return null;
+            const counts = new Map();
+            questions.forEach(q => counts.set(q.number, (counts.get(q.number) || 0) + 1));
             for (const q of questions) {
-                if (keys.has(q.number) && !setAnswer(q, keys.get(q.number))) return null;
-                if (q.options.length < 2 || q.correctIndex < 0 || q.correctIndex >= q.options.length ||
-                    /\s[A-H][.)]\s+/.test(q.question)) return null;
+                if (counts.get(q.number) > 1) {
+                    warnings.push(studyQuizText('Có số câu trùng; đáp án cuối tài liệu cần kiểm tra.', 'Duplicate question numbers require review of the answer key.'));
+                } else if (keys.has(q.number)) {
+                    const letter = keys.get(q.number);
+                    if (letter) mark(q, letter); else { q.correctIndex = -1; q.conflict = true; }
+                }
+                if (q.correctIndex >= q.options.length) q.correctIndex = -1;
+                if (q.correctIndex < 0 && q.answer) {
+                    const match = q.options.findIndex(o => studyLocalNormalize(o) === studyLocalNormalize(q.answer));
+                    if (match >= 0 && !q.conflict) { q.correctIndex = match; q.answer = ''; }
+                }
             }
-            if ([...keys.keys()].some(n => !questions.some(q => q.number === n))) return null;
-            return questions;
+            return { questions, warnings: [...new Set(warnings)] };
         }
-        async function* studyQuizDocumentParts(file, readImages = false, preparedText = null, signal = studyQuizState.controller?.signal) {
-            if (preparedText !== null) {
-                for (const part of studyQuizTextParts(preparedText)) yield part;
-                return;
+        // Templates use only explicit term-definition pairs found in the source.
+        function studyLocalTemplates(text) {
+            const pairs = [], seen = new Set();
+            for (const line of String(text || '').split(/\r?\n/)) {
+                const m = line.trim().match(/^([^:=：]{2,100})\s*[:=：]\s*(.{4,500})$/u);
+                if (!m) continue;
+                const term = m[1].trim(), definition = m[2].trim(), key = studyLocalNormalize(term);
+                if (!key || seen.has(key) || /^(?:câu|question|đáp án|answer|giải thích|explanation)\b/iu.test(term)) continue;
+                seen.add(key); pairs.push({ term, definition });
             }
-            const bytes = new Uint8Array(await file.arrayBuffer());
-            if (/\.docx$/i.test(file.name)) {
-                const entries = studyQuizZipEntries(bytes);
-                if (!entries.has('word/document.xml')) throw new Error('Tệp không phải DOCX hợp lệ.');
-                let text = '';
-                for (const name of ['word/document.xml', 'word/footnotes.xml', 'word/endnotes.xml']) {
-                    if (entries.has(name)) text += studyQuizDocxText(new TextDecoder().decode(await studyQuizZipRead(bytes, entries.get(name)))) + '\n';
-                }
-                for (const part of studyQuizTextParts(text)) yield part;
-                if (!readImages && text.trim().length >= 80) return;
-                for (const [name, entry] of entries) {
-                    if (!/^word\/media\/.*\.(png|jpe?g|webp)$/i.test(name)) continue;
-                    const image = await studyQuizZipRead(bytes, entry, 8000000);
-                    yield await studyQuizImagePart(new Blob([image]));
-                }
-                return;
-            }
-            const { pdfjs, task, pdf } = await studyQuizOpenPdf(bytes);
-            try {
-                let text = '';
-                for (let n = 1; n <= pdf.numPages; n++) {
-                    if (signal?.aborted) throw new Error('Đã hủy.');
-                    const page = await pdf.getPage(n);
-                    const pageText = await studyQuizPdfText(page);
-                    const needsImage = await studyQuizPdfNeedsImage(page, pdfjs, pageText, readImages);
-                    if (needsImage) {
-                        for (const part of studyQuizTextParts(text)) yield part;
-                        text = '';
-                        if (pageText.length > 8000) {
-                            for (const part of studyQuizTextParts(pageText)) yield part;
-                        }
-                        const base = page.getViewport({ scale: 1 });
-                        const viewport = page.getViewport({ scale: Math.min(2, 1600 / Math.max(base.width, base.height)) });
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
-                        await page.render({ canvasContext: canvas.getContext('2d'), viewport, canvas }).promise;
-                        const image = canvas.toDataURL('image/jpeg', .82).split(',')[1];
-                        canvas.width = 0; canvas.height = 0;
-                        yield { text: pageText.length > 8000 ? '' : pageText, image };
-                    } else text += '\n' + pageText;
-                    page.cleanup();
-                    if (text.length > 16000) {
-                        // Keep a tail so questions crossing the next page remain visible.
-                        const cut = text.lastIndexOf('\n', text.length - 1200);
-                        if (cut > 8000) {
-                            for (const part of studyQuizTextParts(text.slice(0, cut + 1))) yield part;
-                            text = text.slice(Math.max(0, cut - 1200));
-                        }
-                    }
-                }
-                for (const part of studyQuizTextParts(text)) yield part;
-            } finally { await task.destroy(); }
-        }
-        function studyQuizMergeParts(parts) {
-            const questions = [], byText = new Map(), numbers = new Map(), keys = new Map();
-            const normalize = s => String(s || '').toLowerCase().normalize('NFKC').replace(/\s+/g, ' ').trim();
-            const numberKey = s => String(s || '').trim().replace(/^[^0-9]*/, '').replace(/[^0-9].*$/, '');
-            for (const part of parts) {
-                for (const k of part.keys || []) {
-                    const n = numberKey(k.number), a = String(k.answer || '').trim();
-                    if (!n || !a) continue;
-                    if (!keys.has(n)) keys.set(n, a);
-                    else if (keys.get(n) !== a) keys.set(n, null);
-                }
-                for (const q of part.questions || []) {
-                    const question = normalize(q.question), n = numberKey(q.number);
-                    if (!question) throw new Error('Có câu hỏi không hợp lệ. Hãy thử lại.');
-                    const key = n + '|' + question + '|' + (q.options || []).map(normalize).join('|');
-                    if (byText.has(key)) {
-                        const previous = byText.get(key);
-                        if (previous.correctIndex < 0 && q.correctIndex >= 0) previous.correctIndex = q.correctIndex;
-                        if (!previous.answer && q.answer) previous.answer = q.answer;
-                        continue;
-                    }
-                    const item = { ...q, number: n }; byText.set(key, item); questions.push(item);
-                    if (n) numbers.set(n, (numbers.get(n) || 0) + 1);
-                }
-            }
-            for (const q of questions) {
-                q.options = Array.isArray(q.options) ? q.options : [];
-                if (!Number.isInteger(q.correctIndex) || q.correctIndex < 0 || q.correctIndex >= q.options.length) q.correctIndex = -1;
-                const answer = q.answer || (q.number && numbers.get(q.number) === 1 ? keys.get(q.number) : '');
-                if (answer && q.correctIndex < 0) {
-                    const letter = answer.match(/^\s*([A-H])(?:[\s.、):]|$)/i);
-                    if (letter && letter[1].toUpperCase().charCodeAt(0) - 65 < q.options.length)
-                        q.correctIndex = letter[1].toUpperCase().charCodeAt(0) - 65;
-                    else {
-                        const index = q.options.findIndex(o => normalize(o) === normalize(answer));
-                        if (index >= 0) q.correctIndex = index;
-                        else if (!q.answer) q.answer = answer;
-                    }
-                }
-            }
-            return questions;
+            if (pairs.length < 4) return [];
+            return pairs.map((p, i) => {
+                const options = [p.term, ...[1,2,3].map(offset => pairs[(i + offset) % pairs.length].term)];
+                const shift = i % 4;
+                if (shift) options.push(...options.splice(0, shift));
+                return { question: studyQuizText('Khái niệm nào phù hợp với định nghĩa sau?\n', 'Which term matches this definition?\n') + p.definition,
+                    options, correctIndex: options.indexOf(p.term), answer: '', explanation: '' };
+            });
         }
 
         function studyQuizRenderConnection() {
@@ -6352,11 +6390,12 @@
             if (studyQuizConnected()) await loadForumDriveUploadConfig();
         };
         window.closeStudyQuizImporter = function (force = false) {
+            if (!force && ['review', 'text-review'].includes(studyQuizState.view) && !confirm(studyQuizText('Đóng và bỏ bản đang sửa?', 'Close and discard the draft?'))) return;
             studyQuizState.epoch++;
             studyQuizState.controller?.abort(); studyQuizState.controller = null;
             const dialog = studyQuizEl('study-quiz-dialog'); if (dialog?.open) dialog.close();
-            studyQuizState.file = null; studyQuizState.quiz = null; studyQuizState.requestId = ''; studyQuizState.startedId = ''; studyQuizState.partCache = new Map();
-            studyQuizState.prepared = null;
+            studyQuizState.file = null; studyQuizState.quiz = null; studyQuizState.requestId = '';
+            studyQuizState.draft = null; studyQuizState.sourceText = '';
             const progress = studyQuizEl('study-quiz-progress'); if (progress) progress.hidden = true;
             const input = studyQuizEl('study-quiz-file'); if (input) input.value = '';
             const name = studyQuizEl('study-quiz-filename'); if (name) name.textContent = '';
@@ -6370,8 +6409,7 @@
                 studyQuizStatus(studyQuizText('Chọn PDF hoặc DOCX không rỗng, tối đa 8 MB.', 'Choose a nonempty PDF or DOCX up to 8 MB.'), true);
                 return;
             }
-            studyQuizState.file = file; studyQuizState.requestId = ''; studyQuizState.startedId = ''; studyQuizState.partCache = new Map();
-            studyQuizState.prepared = null;
+            studyQuizState.file = file; studyQuizState.requestId = '';
             studyQuizEl('study-quiz-filename').textContent = file.name;
             studyQuizStatus('');
         }
@@ -6388,155 +6426,157 @@
                 reader.readAsDataURL(file);
             });
         }
-        function studyQuizWait(ms) {
-            const signal = studyQuizState.controller?.signal;
-            return new Promise((resolve, reject) => {
-                if (signal?.aborted) { reject(new Error('Đã hủy.')); return; }
-                const abort = () => { clearTimeout(timer); reject(new Error('Đã hủy.')); };
-                const timer = setTimeout(() => { signal?.removeEventListener('abort', abort); resolve(); }, ms);
-                signal?.addEventListener('abort', abort, { once: true });
-            });
+        function studyReviewEmpty() {
+            return { question: '', options: ['', '', '', ''], correctIndex: -1, answer: '', explanation: '' };
         }
-        async function studyQuizRequestPart(input, mode, id) {
-            for (let attempt = 0; ; attempt++) {
-                try { return await studyQuizApi('extractStudyQuizPart', { quizId: id, ...input, mode }); }
-                catch (err) {
-                    const rate = err.studyRateLimit, delay = Number(rate?.retryAfterMs);
-                    if (rate?.daily) throw new Error(studyQuizText('Gemini đã chạm hạn mức ngày. Hãy thử lại khi hạn mức được đặt lại.', 'Gemini reached its daily limit. Try again after the quota resets.'));
-                    if (rate && delay > 60000) throw new Error(studyQuizText('Gemini yêu cầu chờ khoảng ', 'Gemini requests a wait of about ') + Math.ceil(delay / 1000) + studyQuizText(' giây. Bạn có thể thử lại sau.', ' seconds. Try again later.'));
-                    if (!rate || attempt >= 1 || !Number.isFinite(delay) || delay <= 0) throw err;
-                    const seconds = Math.ceil(delay / 1000) + 1;
-                    studyQuizStatus(studyQuizText('Gemini giới hạn tốc độ. Chờ ', 'Gemini rate limit. Waiting ') + seconds + studyQuizText(' giây rồi thử lại…', ' seconds before retrying…'));
-                    await studyQuizWait(seconds * 1000);
-                }
-            }
+        function studyReviewOpen(questions, warnings) {
+            studyQuizState.draft = questions.length ? questions.map(q => ({
+                question: q.question || '', options: [...(q.options || [])],
+                correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : -1,
+                answer: q.answer || '', explanation: q.explanation || ''
+            })) : [studyReviewEmpty()];
+            studyQuizState.reviewIndex = 0;
+            studyQuizState.reviewWarnings = warnings;
+            studyQuizState.view = 'review';
+            const bar = studyQuizEl('study-quiz-progress'); if (bar) bar.hidden = true;
+            studyQuizStatus('');
+            studyQuizRenderView();
         }
-        async function studyQuizExtractInput(input, mode, id) {
-            try {
-                const result = await studyQuizRequestPart(input, mode, id);
-                if (!result.part || !Array.isArray(result.part.questions) || !Array.isArray(result.part.keys))
-                    throw new Error('Dữ liệu Gemini chưa hợp lệ.');
-                return result.part;
-            } catch (err) {
-                if (!input.image && input.text.length > 1600 && /Gemini (chưa đọc xong|trả dữ liệu chưa hợp lệ)/.test(err.message || '')) {
-                    const mid = Math.floor(input.text.length / 2);
-                    const cut = input.text.lastIndexOf('\n', mid);
-                    const at = cut > mid / 2 ? cut : mid;
-                    const a = await studyQuizExtractInput({ text: input.text.slice(0, at + 700), image: '' }, mode, id);
-                    const b = await studyQuizExtractInput({ text: input.text.slice(Math.max(0, at - 700)), image: '' }, mode, id);
-                    return { questions: a.questions.concat(b.questions), keys: a.keys.concat(b.keys) };
-                }
-                throw err;
+        function studyReviewFromText(text, mode, ocrPages) {
+            studyQuizState.sourceText = text;
+            studyQuizState.localMode = mode;
+            studyQuizState.ocrPages = ocrPages;
+            const parsed = mode === 'templates' ? { questions: studyLocalTemplates(text), warnings: [] } : studyLocalParse(text);
+            const warnings = [...parsed.warnings];
+            if (ocrPages) warnings.push(studyQuizText('Có nội dung OCR. Hãy đối chiếu với tệp gốc, đặc biệt công thức và hình ảnh.', 'OCR was used. Compare with the original, especially formulas and images.'));
+            if (mode === 'templates') warnings.push(studyQuizText('Câu được tạo từ các cặp thuật ngữ và định nghĩa có dấu hai chấm hoặc dấu bằng.', 'Questions use explicit term-definition pairs separated by a colon or equals sign.'));
+            if (!parsed.questions.length) warnings.push(studyQuizText('Không tìm thấy cấu trúc phù hợp. Bạn có thể nhập câu và đáp án thủ công bên dưới.', 'No matching structure was found. You can enter questions and answers below.'));
+            studyReviewOpen(parsed.questions, warnings);
+        }
+        function studyReviewTextRender(body) {
+            body.innerHTML = '<div class="study-review"><h3>' + studyQuizText('Sửa văn bản đã đọc', 'Edit extracted text') + '</h3>' +
+                '<p class="study-quiz-note">' + studyQuizText('Sửa lỗi OCR hoặc định dạng rồi đọc lại. Áp dụng sẽ thay bản câu hỏi đang sửa.', 'Correct OCR or formatting, then parse again. Applying replaces the current question draft.') + '</p>' +
+                '<label>' + studyQuizText('Văn bản', 'Text') + '<textarea id="study-review-source" rows="12">' + escapeHtml(studyQuizState.sourceText || '') + '</textarea></label>' +
+                '<div class="study-quiz-actions"><button type="button" data-study-action="review-text-cancel">' + studyQuizText('Quay lại', 'Back') +
+                '</button><button type="button" data-study-action="review-text-apply">' + studyQuizText('Đọc lại', 'Parse again') + '</button></div></div>';
+        }
+        function studyReviewCapture() {
+            const q = studyQuizState.draft?.[studyQuizState.reviewIndex];
+            if (!q || !studyQuizEl('study-review-question')) return;
+            q.question = studyQuizEl('study-review-question').value.trim();
+            q.options = [...document.querySelectorAll('.study-review-option')].map(el => el.value.trim());
+            q.correctIndex = Number(studyQuizEl('study-review-correct').value);
+            q.answer = studyQuizEl('study-review-answer').value.trim();
+            q.explanation = studyQuizEl('study-review-explanation').value.trim();
+        }
+        function studyReviewRender(body) {
+            const draft = studyQuizState.draft, i = studyQuizState.reviewIndex, q = draft[i];
+            const t = studyQuizText, esc = escapeHtml;
+            const action = (id, label, disabled = false) => '<button type="button" data-study-action="' + id + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
+            const field = (id, label, value, max, cls = '') => '<label>' + label + '<textarea id="' + id + '" class="' + cls +
+                '" maxlength="' + max + '" rows="2">' + esc(value) + '</textarea></label>';
+            body.innerHTML = '<div class="study-review"><h3>' + t('Kiểm tra trước khi lưu', 'Review before saving') + '</h3>' +
+                '<p class="study-quiz-note">' + t('Đã tìm thấy hoặc tạo ', 'Found or created ') + draft.length +
+                t(' câu. Kiểm tra nội dung, lựa chọn và đáp án từng câu. Có thể thêm câu bị sót.', ' questions. Check each question, its options and answer. Add any missed questions.') + '</p>' +
+                (studyQuizState.reviewWarnings || []).map(w => '<p class="study-quiz-note">' + esc(w) + '</p>').join('') +
+                '<button type="button" data-study-action="review-text">' + t('Sửa văn bản đã đọc', 'Edit extracted text') + '</button>' +
+                '<p><strong>' + t('Câu ', 'Question ') + (i + 1) + '/' + draft.length + '</strong></p>' +
+                field('study-review-question', t('Nội dung câu hỏi', 'Question text'), q.question, 2000) +
+                q.options.map((o, n) => '<label>' + String.fromCharCode(65+n) + '.' +
+                    '<textarea class="study-review-option" maxlength="1000" rows="2">' + esc(o) + '</textarea></label>').join('') +
+                '<div class="study-quiz-actions">' + action('review-add-option', t('Thêm lựa chọn', 'Add option'), q.options.length >= 8) +
+                action('review-remove-option', t('Bớt lựa chọn cuối', 'Remove last option'), !q.options.length) + '</div>' +
+                '<label>' + t('Đáp án đúng', 'Correct option') + '<select id="study-review-correct"><option value="-1">' +
+                t('Chưa xác định', 'Unknown') + '</option>' + q.options.map((_, n) => '<option value="' + n + '"' +
+                (q.correctIndex === n ? ' selected' : '') + '>' + String.fromCharCode(65+n) + '</option>').join('') + '</select></label>' +
+                field('study-review-answer', t('Đáp án tự luận hoặc ghi chú đáp án (nếu có)', 'Written answer or answer notes (optional)'), q.answer, 2000) +
+                field('study-review-explanation', t('Giải thích (nếu có)', 'Explanation (optional)'), q.explanation, 1500) +
+                '<div class="study-quiz-actions">' + action('review-prev', t('Trước', 'Previous'), i === 0) +
+                action('review-next', t('Tiếp', 'Next'), i === draft.length - 1) + '</div>' +
+                '<div class="study-quiz-actions">' + action('review-add', t('Thêm câu', 'Add question')) +
+                action('review-remove', t('Xóa câu này', 'Remove question'), draft.length === 1) + '</div>' +
+                '<button type="button" class="study-quiz-primary" data-study-action="review-save">' + t('Lưu bài vào Drive', 'Save quiz to Drive') + '</button></div>';
+        }
+        async function studyReviewAction(action) {
+            if (action === 'review-text-cancel') {
+                studyQuizState.view = 'review'; studyQuizRenderView(); return;
             }
+            if (action === 'review-text-apply') {
+                const text = studyQuizEl('study-review-source').value;
+                if (!confirm(studyQuizText('Thay bản câu hỏi đang sửa bằng kết quả mới?', 'Replace the current draft with the new result?'))) return;
+                studyReviewFromText(text, studyQuizState.localMode, studyQuizState.ocrPages); return;
+            }
+            studyReviewCapture();
+            const draft = studyQuizState.draft, i = studyQuizState.reviewIndex;
+            if (!draft) return;
+            const q = draft[i];
+            if (action === 'review-text') { studyQuizState.view = 'text-review'; studyQuizRenderView(); return; }
+            if (action === 'review-prev' && i > 0) studyQuizState.reviewIndex--;
+            else if (action === 'review-next' && i < draft.length - 1) studyQuizState.reviewIndex++;
+            else if (action === 'review-add') { draft.splice(i + 1, 0, studyReviewEmpty()); studyQuizState.reviewIndex++; }
+            else if (action === 'review-remove' && draft.length > 1) {
+                if (!confirm(studyQuizText('Xóa câu đang sửa?', 'Remove this question?'))) return;
+                draft.splice(i, 1); studyQuizState.reviewIndex = Math.min(i, draft.length - 1);
+            } else if (action === 'review-add-option' && q.options.length < 8) q.options.push('');
+            else if (action === 'review-remove-option' && q.options.length) {
+                q.options.pop(); if (q.correctIndex >= q.options.length) q.correctIndex = -1;
+            } else if (action === 'review-save') {
+                const invalid = draft.findIndex(x => !x.question || x.question.length > 2000 || x.options.length === 1 ||
+                    x.options.length > 8 || x.options.some(o => !o || o.length > 1000) ||
+                    x.answer.length > 2000 || x.explanation.length > 1500 || x.correctIndex >= x.options.length);
+                if (invalid >= 0) {
+                    studyQuizState.reviewIndex = invalid; studyQuizRenderView();
+                    studyQuizStatus(studyQuizText('Kiểm tra nội dung, tối đa 8 lựa chọn và độ dài các ô. Câu tự luận cần xóa hết lựa chọn.', 'Check the text, up to 8 options and field lengths. Written questions should have no options.'), true); return;
+                }
+                const unknown = draft.filter(x => x.correctIndex < 0 && !x.answer).length;
+                if (unknown && !confirm(studyQuizText('Có câu chưa có đáp án. Vẫn lưu để ôn tập không chấm tự động?', 'Some questions have no answer. Save without automatic grading for those questions?'))) return;
+                const file = studyQuizState.file, epoch = studyQuizState.epoch;
+                if (!file) return;
+                studyQuizBusy(true);
+                try {
+                    const capability = await studyQuizApi('studyQuizCapabilities');
+                    if (capability.studyImportVersion !== 6) throw new Error(studyQuizText('Hãy cập nhật bản triển khai Apps Script lên phiên bản mới.', 'Update the Apps Script deployment to the latest version.'));
+                    const id = await studyQuizDocumentId(file);
+                    const base64Data = await studyQuizOriginalData(file);
+                    if (epoch !== studyQuizState.epoch) return;
+                    studyQuizStatus(studyQuizText('Đang lưu tệp gốc và bài trắc nghiệm vào Drive…', 'Saving original and quiz to Drive…'));
+                    const start = await studyQuizApi('beginStudyImport', { quizId: id, fileName: file.name, base64Data });
+                    if (epoch !== studyQuizState.epoch) return;
+                    const result = start.quiz ? start : await studyQuizApi('saveStudyQuiz', {
+                        quizId: id, fileName: file.name, title: file.name.replace(/\.(pdf|docx)$/i, ''), questions: draft
+                    });
+                    if (epoch !== studyQuizState.epoch) return;
+                    studyQuizStart(result.quiz);
+                    studyQuizState.file = null; studyQuizState.draft = null;
+                    studyQuizEl('study-quiz-file').value = ''; studyQuizEl('study-quiz-filename').textContent = '';
+                    studyQuizStatus(start.quiz ? studyQuizText('Tài liệu này đã có trong Bài đã lưu. Đã mở bản cũ.', 'This document was already saved. Opened the existing quiz.') :
+                        studyQuizText('Đã lưu bài và tệp gốc vào Drive.', 'Quiz and original file saved to Drive.'));
+                } catch (err) {
+                    if (epoch === studyQuizState.epoch) studyQuizStatus(err.message, true);
+                } finally { if (epoch === studyQuizState.epoch) studyQuizBusy(false); }
+                return;
+            } else return;
+            studyQuizStatus(''); studyQuizRenderView();
         }
         window.generateStudyQuiz = async function () {
             if (studyQuizState.busy) return;
             const file = studyQuizState.file;
             if (!file) { studyQuizStatus(studyQuizText('Hãy chọn tệp trước.', 'Choose a file first.'), true); return; }
-            const epoch = studyQuizState.epoch;
-            const active = () => epoch === studyQuizState.epoch;
+            const epoch = studyQuizState.epoch, signal = studyQuizState.controller?.signal;
             studyQuizBusy(true);
             try {
-                await loadForumDriveUploadConfig();
-                if (!active()) return;
-                const capability = await studyQuizApi('studyQuizCapabilities');
-                if (capability.studyImportVersion !== 5) throw new Error(studyQuizText('Hãy cập nhật bản triển khai Apps Script lên phiên bản mới.', 'Update the Apps Script deployment to the latest version.'));
-                const id = await studyQuizDocumentId(file);
-                if (!active()) return;
-                if (studyQuizState.startedId !== id) {
-                    studyQuizStatus(studyQuizText('Đang lưu tệp gốc vào Drive…', 'Saving the original file to Drive…'));
-                    const base64Data = await studyQuizOriginalData(file);
-                    if (!active()) return;
-                    const start = await studyQuizApi('beginStudyImport', { quizId: id, fileName: file.name, base64Data });
-                    if (!active()) return;
-                    if (start.quiz) {
-                        studyQuizStart(start.quiz);
-                        studyQuizStatus(studyQuizText('Tài liệu này đã có trong Bài đã lưu.', 'This document is already in Saved quizzes.'));
-                        return;
-                    }
-                    studyQuizState.startedId = id; studyQuizState.partCache = new Map();
-                }
-                const readImages = !!studyQuizEl('study-quiz-read-images')?.checked;
-                if (!studyQuizState.prepared || studyQuizState.prepared.readImages !== readImages) {
-                    studyQuizStatus(studyQuizText('Đang đọc chữ trên thiết bị…', 'Reading text on this device…'));
-                    const text = await studyQuizPrepareText(file, readImages, studyQuizState.controller?.signal);
-                    if (!active()) return;
-                    studyQuizState.prepared = { text, readImages };
-                    studyQuizState.partCache = new Map();
-                }
-                const preparedText = studyQuizState.prepared.text;
-                const progress = studyQuizEl('study-quiz-progress');
-                const local = studyQuizParseLocal(preparedText);
-                if (local) {
-                    studyQuizStatus(studyQuizText('Đã tách câu hỏi và đáp án trực tiếp. Đang lưu…', 'Questions and answers extracted locally. Saving…'));
-                    const result = await studyQuizApi('saveStudyQuiz', { quizId: id, fileName: file.name,
-                        title: file.name.replace(/\.(pdf|docx)$/i, ''), questions: local });
-                    if (!active()) return;
-                    studyQuizStart(result.quiz);
-                    studyQuizState.file = null; studyQuizState.startedId = ''; studyQuizState.prepared = null; studyQuizState.partCache = new Map();
-                    studyQuizEl('study-quiz-file').value = ''; studyQuizEl('study-quiz-filename').textContent = '';
-                    if (progress) progress.hidden = true;
-                    studyQuizStatus(studyQuizText('Đã lưu ', 'Saved ') + local.length + studyQuizText(' câu vào Drive.', ' questions to Drive.'));
-                    return;
-                }
-                const sourceNumbers = new Set();
-                const total = preparedText === null ? 0 : studyQuizTextParts(preparedText).length;
-                const process = async mode => {
-                    const parts = []; let n = 0;
-                    for await (const input of studyQuizDocumentParts(file, readImages, preparedText)) {
-                        if (!active()) return [];
-                        if (mode === 'extract') {
-                            for (const match of input.text.matchAll(/(?:^|\n)\s*(?:câu|question)\s*(\d+)\s*[.:)]/giu)) sourceNumbers.add(match[1]);
-                        }
-                        if (progress) {
-                            progress.hidden = false;
-                            if (total) { progress.max = total; progress.value = n; }
-                            else progress.removeAttribute('value');
-                        }
-                        const cacheKey = mode + ':' + n;
-                        studyQuizStatus(studyQuizText('Đang xử lý phần ', 'Processing part ') + (n + 1) +
-                            studyQuizText('… Giữ trang này mở.', '… Keep this page open.'));
-                        let part = studyQuizState.partCache.get(cacheKey);
-                        if (!part) {
-                            part = await studyQuizExtractInput(input, mode, id);
-                            if (!active()) return [];
-                            if (!part || !Array.isArray(part.questions) || !Array.isArray(part.keys)) throw new Error('Dữ liệu Gemini chưa hợp lệ.');
-                            studyQuizState.partCache.set(cacheKey, part);
-                        }
-                        parts.push(part); n++;
-                    }
-                    if (progress && total) progress.value = total;
-                    return parts;
-                };
-                let parts = await process('extract');
-                if (!active()) return;
-                let questions = studyQuizMergeParts(parts);
-                const foundNumbers = new Set(questions.map(q => q.number).filter(Boolean));
-                const missing = [...sourceNumbers].filter(n => !foundNumbers.has(n));
-                if (missing.length) {
-                    studyQuizState.partCache.clear();
-                    throw new Error(studyQuizText('Có thể bỏ sót câu ', 'Questions may be missing: ') +
-                        missing.slice(0, 12).join(', ') + studyQuizText('. Hãy thử lại hoặc chia tài liệu nhỏ hơn.', '. Retry or split the document.'));
-                }
-                if (!questions.length) {
-                    studyQuizStatus(studyQuizText('Không thấy câu hỏi có sẵn. Đang tạo câu ôn tập từ nội dung…', 'No existing questions found. Creating questions from the content…'));
-                    parts = await process('generate');
-                    if (!active()) return;
-                    questions = studyQuizMergeParts(parts);
-                }
-                if (!questions.length) throw new Error(studyQuizText('Không đọc được câu hỏi từ tài liệu.', 'No questions could be read from this document.'));
-                studyQuizStatus(studyQuizText('Đang nén và lưu bài vào Drive…', 'Compressing and saving the quiz to Drive…'));
-                const result = await studyQuizApi('saveStudyQuiz', { quizId: id, fileName: file.name,
-                    title: file.name.replace(/\.(pdf|docx)$/i, ''), questions });
-                if (!active()) return;
-                studyQuizStart(result.quiz);
-                studyQuizState.file = null; studyQuizState.startedId = ''; studyQuizState.partCache = new Map(); studyQuizState.prepared = null;
-                if (progress) progress.hidden = true;
-                studyQuizEl('study-quiz-file').value = ''; studyQuizEl('study-quiz-filename').textContent = '';
-                studyQuizStatus(studyQuizText('Đã lưu ' , 'Saved ') + questions.length + studyQuizText(' câu vào Drive.', ' questions to Drive.'));
+                const data = await studyLocalReadDocument(file, !!studyQuizEl('study-quiz-read-images')?.checked, signal);
+                if (epoch !== studyQuizState.epoch) return;
+                const mode = studyQuizEl('study-quiz-mode')?.value || 'extract';
+                studyReviewFromText(data.text, mode, data.ocrPages);
             } catch (err) {
-                if (active()) studyQuizStatus(err?.message || studyQuizText('Xử lý thất bại.', 'Processing failed.'), true);
-            } finally { if (active()) studyQuizBusy(false); }
+                if (epoch === studyQuizState.epoch) studyQuizStatus(err.message || studyQuizText('Không đọc được tài liệu.', 'Could not read document.'), true);
+            } finally {
+                if (epoch === studyQuizState.epoch) {
+                    studyQuizBusy(false);
+                    const bar = studyQuizEl('study-quiz-progress'); if (bar) bar.hidden = true;
+                }
+            }
         };
 
         function studyQuizStart(quiz) {
@@ -6552,6 +6592,8 @@
             studyQuizEl('study-quiz-library-tab').setAttribute('aria-pressed', String(view === 'library'));
             if (view === 'create') { body.replaceChildren(); return; }
             if (view === 'library') return;
+            if (view === 'review') { studyReviewRender(body); return; }
+            if (view === 'text-review') { studyReviewTextRender(body); return; }
             const quiz = studyQuizState.quiz;
             if (!quiz) return;
             if (view === 'result') {
@@ -6609,6 +6651,7 @@
         }
         async function studyQuizAction(action, value) {
             if (studyQuizState.busy) return;
+            if (action.startsWith('review-') && ['review', 'text-review'].includes(studyQuizState.view)) { await studyReviewAction(action); return; }
             if (action === 'answer' && studyQuizState.view === 'player') {
                 const i = studyQuizState.index;
                 if (studyQuizState.answers[i] === undefined && Number.isInteger(value) && value >= 0 && value < studyQuizState.quiz.questions[i].options.length) studyQuizState.answers[i] = value;
@@ -6645,9 +6688,13 @@
             studyQuizEl('study-quiz-generate')?.addEventListener('click', window.generateStudyQuiz);
             studyQuizEl('study-quiz-connect')?.addEventListener('click', window.connectStudyQuizGoogle);
             studyQuizEl('study-quiz-create-tab')?.addEventListener('click', () => {
-                studyQuizState.view = 'create'; studyQuizStatus(''); studyQuizRenderView();
+                if (['review', 'text-review'].includes(studyQuizState.view) && !confirm(studyQuizText('Bỏ bản đang sửa?', 'Discard this draft?'))) return;
+                studyQuizState.draft = null; studyQuizState.view = 'create'; studyQuizStatus(''); studyQuizRenderView();
             });
-            studyQuizEl('study-quiz-library-tab')?.addEventListener('click', () => { studyQuizStatus(''); studyQuizLibrary(); });
+            studyQuizEl('study-quiz-library-tab')?.addEventListener('click', () => {
+                if (['review', 'text-review'].includes(studyQuizState.view) && !confirm(studyQuizText('Bỏ bản đang sửa?', 'Discard this draft?'))) return;
+                studyQuizState.draft = null; studyQuizStatus(''); studyQuizLibrary();
+            });
             dialog.addEventListener('cancel', e => { e.preventDefault(); window.closeStudyQuizImporter(); });
             dialog.addEventListener('click', e => {
                 const btn = e.target.closest('[data-study-action]');
