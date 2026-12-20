@@ -153,6 +153,16 @@
         #study-quiz-status.text-slate-500 { color: #94a3b8; }
         #study-quiz-mode, .study-review select, .study-review textarea { width: 100%; background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 10px; padding: 10px; font-size: 16px; }
         .study-review { display: grid; gap: 10px; }
+        .study-check-toolbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 0; background: #141e2e; }
+        #study-review-check-toggle, .study-check-grid button { border: 2px solid transparent; border-radius: 10px; color: #fff; font-weight: 700; min-height: 44px; }
+        #study-review-check-toggle { padding: 8px 12px; white-space: nowrap; }
+        #study-review-check-toggle.is-ready, .study-check-grid button.is-ready { background: #047857; }
+        #study-review-check-toggle.needs-review, .study-check-grid button.needs-review { background: #be123c; }
+        .study-check-panel { border: 1px solid #475569; border-radius: 12px; padding: 12px; background: #1e293b; }
+        .study-check-panel p { font-size: 13px; color: #e2e8f0; margin-bottom: 8px; }
+        .study-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 7px; max-height: min(35dvh, 280px); overflow: auto; padding: 3px; }
+        .study-check-grid button[aria-current="true"] { outline: 2px solid #c4b5fd; outline-offset: 1px; }
+        .study-check-grid button:focus-visible, #study-review-check-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
         .study-review h3 { font-weight: 700; font-size: 18px; }
         .study-review label { display: grid; gap: 5px; font-size: 14px; }
         .study-review textarea { min-height: 58px; resize: vertical; }
@@ -6485,13 +6495,52 @@
         function studyReviewEmpty() {
             return { question: '', options: ['', '', '', ''], correctIndex: -1, answer: '', explanation: '' };
         }
+        function studyReviewCheckReady(q) {
+            if (!q || !String(q.question || '').trim()) return false;
+            const options = Array.isArray(q.options) ? q.options : [];
+            if (!options.length) return !!String(q.answer || '').trim();
+            return options.length >= 2 && options.length <= 8 && options.every(o => String(o || '').trim()) &&
+                Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < options.length;
+        }
+        function studyReviewCheckRefresh() {
+            const draft = studyQuizState.draft || [];
+            const ready = draft.filter(studyReviewCheckReady).length;
+            const toggle = studyQuizEl('study-review-check-toggle');
+            if (toggle) {
+                toggle.classList.toggle('is-ready', ready === draft.length && draft.length > 0);
+                toggle.classList.toggle('needs-review', ready !== draft.length || !draft.length);
+                toggle.setAttribute('aria-expanded', String(!!studyQuizState.checkOpen));
+                toggle.querySelector('span').textContent = 'Check · ' + ready + '/' + draft.length;
+            }
+            const panel = studyQuizEl('study-review-check-panel');
+            if (panel) {
+                panel.hidden = !studyQuizState.checkOpen;
+                for (const button of panel.querySelectorAll('[data-study-action="review-check-jump"]')) {
+                    const i = Number(button.dataset.index), ok = studyReviewCheckReady(draft[i]);
+                    button.classList.toggle('is-ready', ok);
+                    button.classList.toggle('needs-review', !ok);
+                    button.setAttribute('aria-label', studyQuizText('Câu ', 'Question ') + (i + 1) +
+                        (ok ? studyQuizText(' đã có đáp án', ' has an answer') : studyQuizText(' thiếu đáp án hoặc nội dung', ' needs review')));
+                    button.setAttribute('aria-current', i === studyQuizState.reviewIndex ? 'true' : 'false');
+                }
+            }
+        }
+        function studyReviewCheckToolbar(draft) {
+            const t = studyQuizText;
+            return '<div class="study-check-toolbar"><h3>' + t('Kiểm tra trước khi lưu', 'Review before saving') +
+                '</h3><button type="button" id="study-review-check-toggle" data-study-action="review-check-toggle" aria-controls="study-review-check-panel" aria-expanded="false"><span>Check</span></button></div>' +
+                '<div id="study-review-check-panel" class="study-check-panel" hidden><p>' +
+                t('Xanh là đã có đáp án. Đỏ là cần kiểm tra. Bấm số để mở câu.', 'Green means an answer is present. Red needs review. Select a number to open it.') +
+                '</p><div class="study-check-grid">' + draft.map((_, i) =>
+                    '<button type="button" data-study-action="review-check-jump" data-index="' + i + '">' + (i + 1) + '</button>').join('') + '</div></div>';
+        }
         function studyReviewOpen(questions, warnings) {
             studyQuizState.draft = questions.length ? questions.map(q => ({
                 question: q.question || '', options: [...(q.options || [])],
                 correctIndex: Number.isInteger(q.correctIndex) ? q.correctIndex : -1,
                 answer: q.answer || '', explanation: q.explanation || ''
             })) : [studyReviewEmpty()];
-            studyQuizState.reviewIndex = 0;
+            studyQuizState.reviewIndex = 0; studyQuizState.checkOpen = false;
             studyQuizState.reviewWarnings = warnings;
             studyQuizState.view = 'review';
             const bar = studyQuizEl('study-quiz-progress'); if (bar) bar.hidden = true;
@@ -6543,7 +6592,7 @@
             const action = (id, label, disabled = false) => '<button type="button" data-study-action="' + id + '"' + (disabled ? ' disabled' : '') + '>' + label + '</button>';
             const field = (id, label, value, max, cls = '') => '<label>' + label + '<textarea id="' + id + '" class="' + cls +
                 '" maxlength="' + max + '" rows="2">' + esc(value) + '</textarea></label>';
-            body.innerHTML = '<div class="study-review"><h3>' + t('Kiểm tra trước khi lưu', 'Review before saving') + '</h3>' +
+            body.innerHTML = '<div class="study-review">' + studyReviewCheckToolbar(draft) +
                 '<p class="study-quiz-note">' + t('Đã tìm thấy hoặc tạo ', 'Found or created ') + draft.length +
                 t(' câu. Kiểm tra nội dung, lựa chọn và đáp án từng câu. Có thể thêm câu bị sót.', ' questions. Check each question, its options and answer. Add any missed questions.') + '</p>' +
                 (studyQuizState.reviewWarnings || []).map(w => '<p class="study-quiz-note">' + esc(w) + '</p>').join('') +
@@ -6564,8 +6613,9 @@
                 '<div class="study-quiz-actions">' + action('review-add', t('Thêm câu', 'Add question')) +
                 action('review-remove', t('Xóa câu này', 'Remove question'), draft.length === 1) + '</div>' +
                 '<button type="button" class="study-quiz-primary" data-study-action="review-save">' + t('Lưu bài vào Drive', 'Save quiz to Drive') + '</button></div>';
+            studyReviewCheckRefresh();
         }
-        async function studyReviewAction(action) {
+        async function studyReviewAction(action, value) {
             if (action === 'review-text-cancel') {
                 studyQuizState.view = 'review'; studyQuizRenderView(); return;
             }
@@ -6578,6 +6628,20 @@
             const draft = studyQuizState.draft, i = studyQuizState.reviewIndex;
             if (!draft) return;
             const q = draft[i];
+            if (action === 'review-check-toggle') {
+                studyQuizState.checkOpen = !studyQuizState.checkOpen;
+                studyQuizRenderView();
+                const scroll = document.querySelector('#study-quiz-dialog .study-quiz-scroll');
+                if (scroll) scroll.scrollTop = 0;
+                return;
+            }
+            if (action === 'review-check-jump' && Number.isInteger(value) && value >= 0 && value < draft.length) {
+                studyQuizState.reviewIndex = value; studyQuizState.checkOpen = false;
+                studyQuizRenderView();
+                const scroll = document.querySelector('#study-quiz-dialog .study-quiz-scroll');
+                if (scroll) scroll.scrollTop = 0;
+                return;
+            }
             if (action === 'review-text') { studyQuizState.view = 'text-review'; studyQuizRenderView(); return; }
             if (action === 'review-prev' && i > 0) studyQuizState.reviewIndex--;
             else if (action === 'review-next' && i < draft.length - 1) studyQuizState.reviewIndex++;
@@ -6596,7 +6660,7 @@
                     studyQuizState.reviewIndex = invalid; studyQuizRenderView();
                     studyQuizStatus(studyQuizText('Kiểm tra nội dung, tối đa 8 lựa chọn và độ dài các ô. Câu tự luận cần xóa hết lựa chọn.', 'Check the text, up to 8 options and field lengths. Written questions should have no options.'), true); return;
                 }
-                const unknown = draft.filter(x => x.correctIndex < 0 && !x.answer).length;
+                const unknown = draft.filter(x => !studyReviewCheckReady(x)).length;
                 if (unknown && !confirm(studyQuizText('Có câu chưa có đáp án. Vẫn lưu để ôn tập không chấm tự động?', 'Some questions have no answer. Save without automatic grading for those questions?'))) return;
                 const file = studyQuizState.file, epoch = studyQuizState.epoch;
                 if (!file) return;
@@ -6719,7 +6783,7 @@
         }
         async function studyQuizAction(action, value) {
             if (studyQuizState.busy) return;
-            if (action.startsWith('review-') && ['review', 'text-review'].includes(studyQuizState.view)) { await studyReviewAction(action); return; }
+            if (action.startsWith('review-') && ['review', 'text-review'].includes(studyQuizState.view)) { await studyReviewAction(action, value); return; }
             if (action === 'answer' && studyQuizState.view === 'player') {
                 const i = studyQuizState.index;
                 if (studyQuizState.answers[i] === undefined && Number.isInteger(value) && value >= 0 && value < studyQuizState.quiz.questions[i].options.length) studyQuizState.answers[i] = value;
@@ -6763,6 +6827,14 @@
                 if (['review', 'text-review'].includes(studyQuizState.view) && !confirm(studyQuizText('Bỏ bản đang sửa?', 'Discard this draft?'))) return;
                 studyQuizState.draft = null; studyQuizStatus(''); studyQuizLibrary();
             });
+            const refreshReviewCheck = e => {
+                if (studyQuizState.view === 'review' && e.target.closest('.study-review') &&
+                    e.target.matches('textarea, select')) {
+                    studyReviewCapture(); studyReviewCheckRefresh();
+                }
+            };
+            dialog.addEventListener('input', refreshReviewCheck);
+            dialog.addEventListener('change', refreshReviewCheck);
             dialog.addEventListener('cancel', e => { e.preventDefault(); window.closeStudyQuizImporter(); });
             dialog.addEventListener('click', e => {
                 const btn = e.target.closest('[data-study-action]');
