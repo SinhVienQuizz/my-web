@@ -408,6 +408,44 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 }
 
 </style>
+<style>
+#study-quiz-dialog .ws-study-card-modes, #study-quiz-dialog .ws-study-nav { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+#study-quiz-dialog .ws-study-card-modes { border-top: 1px solid #334155; padding-top: 12px; }
+#study-quiz-dialog .ws-study-nav button, #study-quiz-dialog .ws-study-card-modes button,
+#study-quiz-dialog .ws-study-box button:not(.study-quiz-option), #study-quiz-dialog .ws-search-result + button {
+  min-height: 42px; padding: 8px 13px; border: 1px solid #475569; border-radius: 10px; background: #1e293b; color: #e2e8f0; font-weight: 600;
+}
+#study-quiz-dialog .ws-study-nav button[aria-pressed="true"] { background: #4f46e5; border-color: #818cf8; color: white; }
+#study-quiz-dialog button.ws-reset { color: #34d399; background: #102b2b; border-color: #087b62; }
+#study-quiz-dialog .ws-study-heading { margin: 4px 0 12px; overflow-wrap: anywhere; }
+#study-quiz-dialog .ws-study-heading h2 { font-size: clamp(22px, 3vw, 32px); color: #f8fafc; font-weight: 750; }
+#study-quiz-dialog .ws-study-heading p, #study-quiz-dialog .ws-stat-grid p, #study-quiz-dialog .ws-search-count { color: #a9b8cc; }
+#study-quiz-dialog .ws-stat-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin: 18px 0; }
+#study-quiz-dialog .ws-stat-grid > div, #study-quiz-dialog .ws-study-box, #study-quiz-dialog .ws-search-result {
+  background: #141e2e; border: 1px solid #334155; border-radius: 16px; padding: 16px;
+}
+#study-quiz-dialog .ws-stat-grid strong { color: #a5b4fc; font-size: 26px; }
+#study-quiz-dialog .ws-study-box { margin-top: 18px; max-width: 850px; }
+#study-quiz-dialog .ws-study-box h3, #study-quiz-dialog .ws-question { font-weight: 700; font-size: 19px; color: #f8fafc; margin: 10px 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+#study-quiz-dialog .ws-study-box label { display: grid; gap: 6px; margin: 12px 0; }
+#study-quiz-dialog .ws-study-box select, #study-quiz-dialog .ws-study-box textarea {
+  border: 1px solid #475569; border-radius: 10px; background: #1e293b; color: #e2e8f0; padding: 10px; font-size: 16px; width: 100%;
+}
+#study-quiz-dialog .study-quiz-option.selected { border-color: #818cf8; background: #312e81; }
+#study-quiz-dialog .ws-question-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(40px,1fr)); gap: 6px; margin-top: 16px; }
+#study-quiz-dialog .ws-question-grid button { padding: 5px; min-height: 40px; }
+#study-quiz-dialog .ws-question-grid button.done { background: #065f46; border-color: #059669; }
+#study-quiz-dialog .ws-question-grid button[aria-current="true"] { outline: 2px solid #a5b4fc; }
+#study-quiz-dialog .ws-search-result { margin: 10px 0; overflow-wrap: anywhere; }
+#study-quiz-dialog .ws-search-result summary { cursor: pointer; font-weight: 650; }
+#study-quiz-dialog .ws-search-result p { margin: 6px 0; color: #cbd5e1; }
+@media (max-width: 640px) {
+  #study-quiz-dialog .ws-stat-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+  #study-quiz-dialog .ws-study-nav button, #study-quiz-dialog .ws-study-card-modes button { min-height: 44px; }
+  #study-quiz-dialog .ws-study-box { padding: 12px; }
+}
+
+</style>
 </head>
 <body class="lp-open bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
 <section id="public-landing" aria-label="Trang chủ Ôn Luyện">
@@ -6870,6 +6908,8 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
         };
         window.closeStudyQuizImporter = function (force = false) {
             if (!force && ['review', 'text-review'].includes(studyQuizState.view) && !confirm(studyQuizText('Đóng và bỏ bản đang sửa?', 'Close and discard the draft?'))) return;
+            if (!force && window.wsStudyLeave && !window.wsStudyLeave()) return;
+            window.wsStudyStop?.();
             studyQuizState.epoch++;
             studyQuizState.controller?.abort(); studyQuizState.controller = null;
             const dialog = studyQuizEl('study-quiz-dialog');
@@ -7132,10 +7172,9 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             }
         };
 
-        function studyQuizStart(quiz) {
+        function studyQuizStart(quiz, scope) {
             if (!quiz || !Array.isArray(quiz.questions) || !quiz.questions.length) throw new Error('Invalid quiz.');
-            studyQuizState.quiz = quiz; studyQuizState.answers = []; studyQuizState.index = 0; studyQuizState.view = 'player';
-            studyQuizRenderView();
+            wsStudyStart(quiz, scope);
         }
         function studyQuizRenderView() {
             const body = studyQuizEl('study-quiz-content'); if (!body) return;
@@ -7148,6 +7187,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             studyQuizEl('study-quiz-library-tab').setAttribute('aria-pressed', String(view === 'library'));
             if (view === 'create') { body.replaceChildren(); return; }
             if (view === 'library') return;
+            if (view === 'ws-study') { wsStudyRender(); return; }
             if (view === 'join') { workspaceRenderJoin(); return; }
             if (view === 'review') { studyReviewRender(body); return; }
             if (view === 'text-review') { studyReviewTextRender(body); return; }
@@ -7190,6 +7230,8 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 
         async function studyQuizAction(action, value) {
             if (studyQuizState.busy) return;
+            if (action.startsWith('ws-mode-')) { await wsStudyOpenCard(value, action.slice('ws-mode-'.length)); return; }
+            if (action.startsWith('ws-study-')) { wsStudyAction(action, value); return; }
             if (action.startsWith('ws-')) { await workspaceAction(action, value); return; }
             if (studyQuizState.busy) return;
             if (action.startsWith('review-') && ['review', 'text-review'].includes(studyQuizState.view)) { await studyReviewAction(action, value); return; }
@@ -7296,7 +7338,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 '</h3><p>' + Number(q.count || 0) + ' ' + t('câu hỏi', 'questions') + (code ? ' · ' + t('Đang chia sẻ', 'Shared') : ' · ' + t('Riêng tư', 'Private')) +
                 '</p></div>' + button('star', q.starred ? '★' : '☆', 'aria-label="' + t('Ghim bài', 'Pin quiz') + '" aria-pressed="' + !!q.starred + '" class="ws-star"') +
                 '</div><div class="ws-card-actions">' + '<button type="button" data-study-action="open" data-id="' + id + '">' + t('Mở bài', 'Open') + '</button>' +
-                button('rename', t('Đổi tên', 'Rename')) + button('share', t('Chia sẻ', 'Share')) + button('delete', t('Xóa', 'Delete'), 'class="ws-danger"') + '</div>' + edit + share + '</article>';
+                button('rename', t('Đổi tên', 'Rename')) + button('share', t('Chia sẻ', 'Share')) + button('delete', t('Xóa', 'Delete'), 'class="ws-danger"') + '</div>' + wsStudyCardButtons(q.id, q.count) + edit + share + '</article>';
         }
         function workspaceRenderList() {
             const body = studyQuizEl('study-quiz-content'); if (!body || studyQuizState.view !== 'library') return;
@@ -7332,7 +7374,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             try {
                 const result = await studyQuizApi('workspaceGetShared', { code });
                 if (epoch !== studyQuizState.epoch) return;
-                studyQuizStart(result.quiz); studyQuizStatus('');
+                studyQuizStart(result.quiz, 'shared:' + code); studyQuizStatus('');
             } catch (err) { if (epoch === studyQuizState.epoch) studyQuizStatus(err.message, true); }
             finally { if (epoch === studyQuizState.epoch) studyQuizBusy(false); }
         }
@@ -7367,7 +7409,10 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             const epoch = studyQuizState.epoch; studyQuizBusy(true); studyQuizStatus(wsT('Đang lưu…', 'Saving…'));
             try {
                 const result = await studyQuizApi(api, extra); if (epoch !== studyQuizState.epoch) return;
-                if (api === 'workspaceDelete') workspaceItems = workspaceItems.filter(q => q.id !== id);
+                if (api === 'workspaceDelete') {
+                    workspaceItems = workspaceItems.filter(q => q.id !== id);
+                    try { localStorage.removeItem(wsStudyKey('own:' + id)); } catch (_) {}
+                }
                 else workspaceItems = workspaceItems.map(q => q.id === id ? result.item : q);
                 workspaceEditing = ''; workspaceSharing = api === 'workspaceShare' ? id : '';
                 workspaceRenderList(); studyQuizStatus(wsT('Đã cập nhật.', 'Updated.'));
@@ -7401,6 +7446,276 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             }
         });
 
+        // Study modes for a personal or explicitly shared quiz.
+        let wsStudyScope = '', wsStudyMode = 'dashboard', wsStudySession = null, wsStudyTimer = null, wsStudySearchLimit = 100;
+        const wsModes = [
+            ['practice', 'Ôn luyện', 'Practice'], ['exam', 'Thi thử', 'Mock exam'],
+            ['wrong', 'Ôn câu sai', 'Review mistakes'], ['search', 'Tra cứu', 'Search']
+        ];
+        function wsStudyKey(scope = wsStudyScope) {
+            const uid = auth?.currentUser?.uid;
+            return uid && scope ? 'mln_quiz_study_v15:' + encodeURIComponent(uid) + ':' + encodeURIComponent(scope) : '';
+        }
+        function wsStudyProgress(scope = wsStudyScope) {
+            const empty = () => ({ answers: {}, wrong: [], exams: [] });
+            try {
+                const key = wsStudyKey(scope), p = key && JSON.parse(localStorage.getItem(key) || 'null');
+                return p && p.answers && Array.isArray(p.wrong) && Array.isArray(p.exams) ? p : empty();
+            } catch (_) { return empty(); }
+        }
+        function wsStudySave(p) {
+            try {
+                const key = wsStudyKey();
+                if (!key) throw new Error('No account');
+                localStorage.setItem(key, JSON.stringify(p));
+            } catch (_) { studyQuizStatus(wsT('Không lưu được tiến độ trên thiết bị này.', 'Could not save progress on this device.'), true); }
+        }
+        function wsStudyStop() { if (wsStudyTimer) clearInterval(wsStudyTimer); wsStudyTimer = null; wsStudySession = null; }
+        function wsStudyCanLeave() {
+            if (wsStudySession?.mode === 'exam' && !wsStudySession.submitted &&
+                !confirm(wsT('Bỏ lượt thi đang làm?', 'Discard the current exam attempt?'))) return false;
+            wsStudyStop(); return true;
+        }
+        function wsStudyGraded(q) {
+            return Array.isArray(q?.options) && Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < q.options.length;
+        }
+        function wsStudyStats(quiz, p) {
+            const qs = quiz.questions || [];
+            const answered = qs.filter((_, i) => Object.prototype.hasOwnProperty.call(p.answers, i)).length;
+            const correct = qs.filter((q, i) => wsStudyGraded(q) && p.answers[i] === q.correctIndex).length;
+            const wrong = p.wrong.filter(i => Number.isInteger(i) && i >= 0 && i < qs.length).length;
+            return { answered, correct, wrong, total: qs.length };
+        }
+        function wsStudyNav() {
+            return '<div class="ws-study-nav"><button type="button" data-study-action="ws-study-mode-dashboard" aria-pressed="' + (wsStudyMode === 'dashboard') + '">' + wsT('Tổng quan','Overview') + '</button>' + wsModes.map(([id,vi,en]) =>
+                '<button type="button" data-study-action="ws-study-mode-' + id + '" aria-pressed="' + (wsStudyMode === id) + '">' + wsT(vi,en) + '</button>').join('') +
+                '<button type="button" data-study-action="ws-study-reset" class="ws-reset">↻ Reset</button></div>';
+        }
+        function wsStudyCardButtons(id, total) {
+            const progress=wsStudyProgress('own:'+id), done=Object.keys(progress.answers).length;
+            return '<p class="ws-study-card-progress">'+wsT('Đã ôn','Practiced')+' '+done+'/'+Number(total||0)+'</p><div class="ws-study-card-modes">' + wsModes.map(([mode,vi,en]) =>
+                '<button type="button" data-study-action="ws-mode-' + mode + '" data-id="' + wsEsc(id) + '">' + wsT(vi,en) + '</button>').join('') +
+                '<button type="button" class="ws-reset" data-study-action="ws-study-reset-card" data-id="' + wsEsc(id) + '">↻ Reset</button></div>';
+        }
+        function wsStudyReset(scope) {
+            if (!wsStudyKey(scope)) return;
+            if (!confirm(wsT('Đặt lại tiến độ ôn và lịch sử thi của đề này trên thiết bị?', 'Reset this quiz’s practice progress and exam history on this device?'))) return;
+            if (scope === wsStudyScope) wsStudyStop();
+            try { localStorage.removeItem(wsStudyKey(scope)); } catch (_) { return; }
+            studyQuizStatus(wsT('Đã đặt lại tiến độ.', 'Progress reset.'));
+            if (studyQuizState.view === 'library') workspaceRenderList();
+            else { wsStudyMode = 'dashboard'; wsStudyRender(); }
+        }
+        function wsStudyStart(quiz, scope) {
+            wsStudyStop();
+            wsStudyScope = scope || 'own:' + quiz.id;
+            wsStudyMode = 'dashboard';
+            studyQuizState.quiz = quiz; studyQuizState.answers = []; studyQuizState.index = 0;
+            studyQuizState.view = 'ws-study'; studyQuizRenderView();
+        }
+        function wsStudyShuffle(a) {
+            a = [...a];
+            for (let i=a.length-1; i>0; i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+            return a;
+        }
+        function wsStudyChoose(mode) {
+            if (!wsStudyCanLeave()) return;
+            wsStudyMode = mode;
+            const quiz = studyQuizState.quiz, p = wsStudyProgress();
+            if (mode === 'practice' || mode === 'wrong') {
+                let ids = mode === 'wrong' ? [...p.wrong] : quiz.questions.map((_,i)=>i);
+                ids = ids.filter(i => Number.isInteger(i) && i >= 0 && i < quiz.questions.length);
+                let index = mode === 'practice' ? ids.findIndex(i => !Object.prototype.hasOwnProperty.call(p.answers,i)) : 0;
+                wsStudySession = { mode, ids, index: Math.max(0,index), revealed: false };
+            }
+            wsStudyRender();
+        }
+        function wsStudyAnswer(index, answer, self = false) {
+            const s = wsStudySession, quiz = studyQuizState.quiz;
+            if (!s || !['practice','wrong'].includes(s.mode) || !quiz?.questions[index]) return;
+            const q = quiz.questions[index], p = wsStudyProgress();
+            if (self) {
+                p.answers[index] = -2;
+                p.wrong = p.wrong.filter(i => i !== index);
+                if (answer === 0) p.wrong.push(index);
+            } else {
+                p.answers[index] = answer;
+                p.wrong = p.wrong.filter(i => i !== index);
+                if (wsStudyGraded(q) && answer !== q.correctIndex) p.wrong.push(index);
+            }
+            s.revealed = true; wsStudySave(p); wsStudyRender();
+        }
+        function wsStudySubmit() {
+            const s = wsStudySession, quiz = studyQuizState.quiz;
+            if (!s || s.mode !== 'exam' || s.submitted) return;
+            s.submitted = true;
+            if (wsStudyTimer) clearInterval(wsStudyTimer); wsStudyTimer = null;
+            const p = wsStudyProgress();
+            let graded = 0, correct = 0;
+            for (const i of s.ids) {
+                const q = quiz.questions[i], ans = s.answers[i];
+                if (!wsStudyGraded(q)) continue;
+                graded++;
+                if (ans === q.correctIndex) correct++;
+                else if (ans !== undefined && !p.wrong.includes(i)) p.wrong.push(i);
+            }
+            s.result = { correct, graded };
+            p.exams.unshift({ at: Date.now(), correct, graded, total: s.ids.length });
+            p.exams = p.exams.slice(0, 50); wsStudySave(p); wsStudyRender();
+        }
+        function wsStudyBeginExam() {
+            const quiz = studyQuizState.quiz, count = Number(studyQuizEl('ws-exam-count')?.value || 0);
+            const minutes = Number(studyQuizEl('ws-exam-minutes')?.value || 0);
+            const ids = wsStudyShuffle(quiz.questions.map((_,i)=>i)).slice(0, count > 0 ? count : quiz.questions.length);
+            if (!ids.length) return;
+            wsStudyStop();
+            wsStudySession = { mode:'exam', ids, index:0, answers:{}, deadline: minutes ? Date.now()+minutes*60000 : 0, submitted:false };
+            if (minutes) wsStudyTimer = setInterval(() => {
+                const s=wsStudySession;
+                if (!s || s.mode !== 'exam' || s.submitted) return;
+                if (Date.now() >= s.deadline) { wsStudySubmit(); return; }
+                const el=studyQuizEl('ws-exam-clock'); if (el) el.textContent=wsStudyTime(s.deadline-Date.now());
+            }, 500);
+            wsStudyRender();
+        }
+        function wsStudyTime(ms) {
+            const seconds=Math.max(0,Math.ceil(ms/1000));
+            return Math.floor(seconds/60).toString().padStart(2,'0') + ':' + (seconds%60).toString().padStart(2,'0');
+        }
+        function wsStudyQuestion(q, i, exam) {
+            const s=wsStudySession, p=wsStudyProgress();
+            const answer=exam ? s.answers[i] : p.answers[i];
+            const revealed=exam ? s.submitted : !!s.revealed;
+            const graded=wsStudyGraded(q), opts=Array.isArray(q.options) ? q.options : [];
+            const choices=opts.map((o,n) => {
+                const cls=revealed && graded ? (n === q.correctIndex ? 'correct' : (n === answer ? 'incorrect' : '')) : (exam && n === answer ? 'selected' : '');
+                return '<button type="button" class="study-quiz-option '+cls+'" data-study-action="ws-study-answer" data-index="'+n+'"'+(revealed ? ' disabled' : '')+'>'+String.fromCharCode(65+n)+'. '+wsEsc(o)+'</button>';
+            }).join('');
+            const written=!opts.length ? '<label>'+wsT('Câu trả lời của bạn','Your answer')+
+                '<textarea id="ws-written" rows="3" '+(revealed?'disabled':'')+'>'+wsEsc((exam ? answer : s?.written?.[i]) ?? '')+'</textarea></label>' : '';
+            const reveal=!exam && !revealed && (!opts.length || !graded) ? '<button type="button" data-study-action="ws-study-reveal">'+wsT('Xem đáp án','Reveal answer')+'</button>' : '';
+            const notes=revealed ? '<div class="study-quiz-explanation">'+
+                (graded ? wsT('Đáp án đúng ','Correct answer ') + String.fromCharCode(65+q.correctIndex) : wsT('Tự đối chiếu đáp án','Compare your answer'))+
+                (q.answer ? '<p>'+wsEsc(q.answer)+'</p>' : '')+(q.explanation ? '<p>'+wsEsc(q.explanation)+'</p>' : '')+'</div>' : '';
+            const self=!exam && revealed && !graded ? '<div class="ws-study-nav"><button data-study-action="ws-study-self" data-index="1">'+wsT('Đã nhớ','Remembered')+'</button><button data-study-action="ws-study-self" data-index="0">'+wsT('Cần ôn lại','Review again')+'</button></div>' : '';
+            return '<h3 class="ws-question">'+wsEsc(q.question)+'</h3><div class="study-quiz-options">'+choices+'</div>'+written+reveal+notes+self;
+        }
+        function wsStudyRender() {
+            const body=studyQuizEl('study-quiz-content'), quiz=studyQuizState.quiz;
+            if (!body || !quiz) return;
+            const p=wsStudyProgress(), stats=wsStudyStats(quiz,p), t=wsT, s=wsStudySession;
+            const head='<div class="ws-study-heading"><h2>'+wsEsc(quiz.title)+'</h2><p>'+t('Không gian ôn tập','Study workspace')+'</p></div>'+wsStudyNav();
+            if (wsStudyMode === 'dashboard') {
+                const pct=stats.total ? Math.round(stats.answered*100/stats.total) : 0;
+                body.innerHTML=head+'<div class="ws-stat-grid">'+[
+                    [t('Tổng câu hỏi','Questions'),stats.total],[t('Đã ôn','Practiced'),stats.answered+' ('+pct+'%)'],
+                    [t('Trả lời đúng','Correct'),stats.correct],[t('Cần ôn lại','To review'),stats.wrong]
+                ].map(([label,value])=>'<div><p>'+label+'</p><strong>'+value+'</strong></div>').join('')+'</div>'+
+                '<button type="button" data-study-action="ws-study-mode-practice" class="study-quiz-primary">'+t('Bắt đầu ôn luyện','Start practice')+'</button>'+
+                (p.exams.length ? '<h3 class="ws-question">'+t('Lượt thi gần đây','Recent exams')+'</h3>'+p.exams.slice(0,5).map(e=>
+                    '<p>'+wsEsc(new Date(e.at).toLocaleString())+' · '+e.correct+'/'+e.graded+'</p>').join('') : '');
+                return;
+            }
+            if (wsStudyMode === 'search') {
+                body.innerHTML=head+'<label class="ws-search-label">'+t('Tìm câu hỏi','Search questions')+'<input id="ws-study-search" type="search" placeholder="'+t('Nhập từ khóa…','Enter keywords…')+'"></label><div id="ws-study-results"></div>';
+                const input=studyQuizEl('ws-study-search'); input.addEventListener('input',()=>{wsStudySearchLimit=100; wsStudySearch(input.value);}); wsStudySearch(''); return;
+            }
+            if (wsStudyMode === 'exam' && !s) {
+                const counts=[10,20,40].filter(n=>n<stats.total).map(n=>'<option value="'+n+'">'+n+'</option>').join('');
+                body.innerHTML=head+'<div class="ws-study-box"><h3>'+t('Cấu hình thi thử','Exam settings')+'</h3><label>'+t('Số câu','Questions')+
+                    '<select id="ws-exam-count">'+counts+'<option value="0" selected>'+t('Tất cả','All')+' ('+stats.total+')</option></select></label><label>'+t('Thời gian','Duration')+
+                    '<select id="ws-exam-minutes"><option value="0">'+t('Không giới hạn','No limit')+'</option>'+[10,20,30,45,60].map(n=>'<option value="'+n+'" '+(n===30?'selected':'')+'>'+n+' '+t('phút','minutes')+'</option>').join('')+
+                    '</select></label><button type="button" class="study-quiz-primary" data-study-action="ws-study-exam-start">'+t('Bắt đầu thi','Start exam')+'</button></div>'; return;
+            }
+            if (wsStudyMode === 'exam' && s?.submitted) {
+                body.innerHTML=head+'<div class="ws-study-box"><h3>'+t('Kết quả thi','Exam result')+'</h3><p>'+t('Đúng','Correct')+' '+s.result.correct+'/'+s.result.graded+
+                    '</p><p>'+t('Câu chưa có đáp án tự chấm','Questions without automatic grading')+' '+(s.ids.length-s.result.graded)+'</p>'+
+                    '<button type="button" data-study-action="ws-study-mode-exam">'+t('Thi lại','New exam')+'</button></div>'; return;
+            }
+            if (!s || !s.ids.length) {
+                body.innerHTML=head+'<div class="ws-empty">'+t('Chưa có câu cần ôn lại.','No mistakes to review yet.')+'</div>'; return;
+            }
+            const i=s.ids[s.index], q=quiz.questions[i], exam=s.mode === 'exam';
+            body.innerHTML=head+'<div class="ws-study-box"><p>'+t('Câu ','Question ')+(s.index+1)+'/'+s.ids.length+
+                (exam && s.deadline ? ' · <strong id="ws-exam-clock">'+wsStudyTime(s.deadline-Date.now())+'</strong>' : '')+'</p>'+
+                wsStudyQuestion(q,i,exam)+'<div class="ws-study-nav">'+
+                '<button type="button" data-study-action="ws-study-prev" '+(s.index===0?'disabled':'')+'>'+t('Câu trước','Previous')+'</button>'+
+                '<button type="button" data-study-action="ws-study-next" '+(s.index===s.ids.length-1?'disabled':'')+'>'+t('Câu tiếp','Next')+'</button>'+
+                (exam?'<button type="button" data-study-action="ws-study-submit">'+t('Nộp bài','Submit')+'</button>':'')+'</div>'+
+                wsStudyJumpGrid(s)+'</div>';
+        }
+        function wsStudySearch(raw) {
+            const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().trim();
+            const term=norm(raw), qs=studyQuizState.quiz.questions, target=studyQuizEl('ws-study-results');
+            if (!target) return;
+            const matches=qs.map((q,i)=>({q,i})).filter(({q})=>!term || norm([q.question,...(q.options||[]),q.answer].join(' ')).includes(term));
+            target.innerHTML='<p class="ws-search-count">'+matches.length+' '+wsT('kết quả','results')+'</p>'+matches.slice(0,wsStudySearchLimit).map(({q,i})=>
+                '<details class="ws-search-result"><summary>'+(i+1)+'. '+wsEsc(q.question)+'</summary>'+
+                (q.options||[]).map((o,n)=>'<p>'+String.fromCharCode(65+n)+'. '+wsEsc(o)+'</p>').join('')+
+                '<p>'+wsT('Đáp án','Answer')+' '+(wsStudyGraded(q)?String.fromCharCode(65+q.correctIndex):'')+' '+wsEsc(q.answer||'')+'</p>'+
+                (q.explanation?'<p>'+wsEsc(q.explanation)+'</p>':'')+'</details>').join('')+
+                (matches.length>wsStudySearchLimit?'<button type="button" data-study-action="ws-study-more">'+wsT('Xem thêm','Show more')+'</button>':'');
+        }
+        function wsStudyJumpGrid(s) {
+            const start=Math.floor(s.index/50)*50;
+            const progress=s.mode==='exam' ? null : wsStudyProgress();
+            return '<div class="ws-question-grid">'+s.ids.slice(start,start+50).map((id,n)=>{
+                const answered=s.mode==='exam' ? s.answers[id] !== undefined : Object.prototype.hasOwnProperty.call(progress.answers,id);
+                return '<button type="button" class="'+(answered?'done':'')+'" aria-current="'+(start+n===s.index)+'" data-study-action="ws-study-jump" data-index="'+(start+n)+'">'+(start+n+1)+'</button>';
+            }).join('')+'</div>';
+        }
+        async function wsStudyOpenCard(id, mode) {
+            if (!/^[0-9a-f-]{36}$/i.test(id) || !wsStudyCanLeave()) return;
+            const epoch=studyQuizState.epoch; studyQuizBusy(true);
+            try {
+                const r=await studyQuizApi('getStudyQuiz',{quizId:id});
+                if (epoch!==studyQuizState.epoch) return;
+                wsStudyStart(r.quiz,'own:'+id); wsStudyChoose(mode);
+            } catch (err) { if (epoch===studyQuizState.epoch) studyQuizStatus(err.message,true); }
+            finally { if (epoch===studyQuizState.epoch) studyQuizBusy(false); }
+        }
+        function wsStudyAction(action, value) {
+            if (action==='ws-study-reset') { wsStudyReset(wsStudyScope); return; }
+            if (action==='ws-study-reset-card') { wsStudyReset('own:'+value); return; }
+            if (action==='ws-study-more') { wsStudySearchLimit+=100; wsStudySearch(studyQuizEl('ws-study-search')?.value); return; }
+            if (action.startsWith('ws-study-mode-')) { wsStudyChoose(action.slice('ws-study-mode-'.length)); return; }
+            if (action==='ws-study-exam-start') { wsStudyBeginExam(); return; }
+            const s=wsStudySession, quiz=studyQuizState.quiz;
+            if (!s || !quiz || s.submitted) return;
+            const i=s.ids[s.index], q=quiz.questions[i];
+            if (s.mode==='exam' && s.deadline && Date.now()>=s.deadline) { wsStudySubmit(); return; }
+            if (action==='ws-study-answer' && Number.isInteger(value) && value>=0 && value<(q.options||[]).length) {
+                if (s.mode==='exam') { s.answers[i]=value; wsStudyRender(); }
+                else if (!s.revealed) wsStudyAnswer(i,value);
+            } else if (action==='ws-study-reveal' && s.mode!=='exam') {
+                s.revealed=true; wsStudyRender();
+            } else if (action==='ws-study-self' && s.mode!=='exam') wsStudyAnswer(i,value,true);
+            else if (action==='ws-study-submit' && s.mode==='exam') {
+                if (confirm(wsT('Nộp bài thi ngay?', 'Submit this exam now?'))) wsStudySubmit();
+            } else if (action==='ws-study-prev' || action==='ws-study-next' || action==='ws-study-jump') {
+                const next=action==='ws-study-prev' ? s.index-1 : action==='ws-study-next' ? s.index+1 : value;
+                if (Number.isInteger(next) && next>=0 && next<s.ids.length) { s.index=next; s.revealed=false; wsStudyRender(); }
+            }
+        }
+        function wsStudyInstall() {
+            const dialog=studyQuizEl('study-quiz-dialog');
+            window.wsStudyLeave=wsStudyCanLeave; window.wsStudyStop=wsStudyStop;
+            dialog.addEventListener('cancel',e=>{
+                if (!wsStudyCanLeave()) { e.preventDefault(); e.stopImmediatePropagation(); }
+            },true);
+            dialog.addEventListener('click',e=>{
+                if (!e.target.closest('#study-quiz-create-tab, #study-quiz-library-tab, #study-quiz-join-tab, #study-quiz-close')) return;
+                if (!wsStudyCanLeave()) { e.preventDefault(); e.stopImmediatePropagation(); }
+            },true);
+            dialog.addEventListener('input',e=>{
+                if (e.target.id!=='ws-written' || !wsStudySession) return;
+                const s=wsStudySession, i=s.ids[s.index];
+                if (s.mode==='exam') s.answers[i]=e.target.value;
+                else { s.written ||= {}; s.written[i]=e.target.value; }
+            });
+        }
+
+        wsStudyInstall();
         initStudyQuizImporter();
 
         // Cho phép di chuyển nút nổi hỗ trợ bằng chuột hoặc thao tác chạm; vị trí được nhớ trên thiết bị.
