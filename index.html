@@ -6069,7 +6069,7 @@
             } catch (err) {
                 throw new Error('Không tải được bộ đọc PDF. Kiểm tra thư mục pdf-tools trên GitHub.');
             }
-            const task = pdfjs.getDocument({ data: bytes, isEvalSupported: false,
+            const task = pdfjs.getDocument({ data: bytes, isEvalSupported: false, fontExtraProperties: true,
                 standardFontDataUrl: new URL('./pdf-tools/standard_fonts/', document.baseURI).href,
                 wasmUrl: new URL('./pdf-tools/wasm/', document.baseURI).href });
             try { return { pdfjs, task, pdf: await task.promise }; }
@@ -6077,8 +6077,63 @@
         }
         async function studyQuizPdfText(page) {
             const content = await page.getTextContent();
-            return content.items.filter(x => typeof x.str === 'string')
-                .map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('');
+            // PDF font subsets can split a Vietnamese word into multiple text items.
+            // Join adjacent items using their positions and retain actual spaces.
+            await page.getOperatorList();
+            const lines = [];
+            let line = '', previous = null, bold = 0, regular = 0;
+            function flush() {
+                if (line.trim()) lines.push({ text: line.trim().normalize('NFC'), bold, regular });
+                line = ''; previous = null; bold = 0; regular = 0;
+            }
+            for (const item of content.items) {
+                if (typeof item.str !== 'string' || !item.transform) continue;
+                const value = item.str, t = item.transform;
+                const size = Math.max(Math.hypot(t[0], t[1]), Math.hypot(t[2], t[3]), 1);
+                if (value) {
+                    const horizontal = Math.abs(t[1]) < size * .15;
+                    if (previous && horizontal && Math.abs(t[5] - previous.y) > size * .65) flush();
+                    if (previous && horizontal && line && !/\s$/.test(line) && !/^\s/.test(value) &&
+                        t[4] - previous.end > size * .2) line += ' ';
+                    line += value;
+                    let font;
+                    try { if (page.commonObjs.has(item.fontName)) font = page.commonObjs.get(item.fontName); } catch (err) {}
+                    const weight = /bold|black|demi|heavy/i.test(String(font?.name || ''));
+                    const count = value.replace(/\s/g, '').length;
+                    if (weight) bold += count; else regular += count;
+                    previous = { end: t[4] + item.width, y: t[5] };
+                }
+                if (item.hasEOL) flush();
+            }
+            flush();
+            return { text: lines.map(x => x.text).join('\n'), lines };
+        }
+        function studyLocalPdfBoldHints(lines) {
+            const records = new Map(), duplicate = new Set();
+            let current = null;
+            for (const line of lines) {
+                const q = line.text.match(/^(?:(?:Câu|Question|Q)\s*)?(\d+)\s*[.:)]\s+/iu);
+                if (q) {
+                    const number = Number(q[1]);
+                    if (records.has(number)) { duplicate.add(number); current = null; }
+                    else { current = []; records.set(number, current); }
+                    continue;
+                }
+                const option = line.text.match(/^([a-h])[.)]\s+/iu);
+                if (option && current) {
+                    const total = line.bold + line.regular;
+                    current.push({ index: option[1].toUpperCase().charCodeAt(0) - 65,
+                        weight: total ? line.bold / total : 0 });
+                }
+            }
+            const hints = new Map();
+            for (const [number, options] of records) {
+                if (duplicate.has(number) || options.length < 3) continue;
+                const strong = options.filter(o => o.weight >= .75);
+                const plain = options.filter(o => o.weight <= .25);
+                if (strong.length === 1 && plain.length >= 2) hints.set(number, strong[0].index);
+            }
+            return hints;
         }
         async function studyQuizPdfHasImages(page, pdfjs, includeVectors = false) {
             const ops = await page.getOperatorList();
@@ -6176,7 +6231,7 @@
                 studyLocalCheck(signal);
                 return String(result.data.text || '');
             }
-            const chunks = []; let size = 0, ocrPages = 0;
+            const chunks = [], pdfLines = []; let size = 0, ocrPages = 0;
             function append(text) {
                 size += text.length;
                 if (size > 2000000) throw new Error(studyQuizText('Văn bản vượt giới hạn 2 triệu ký tự. Hãy chia tài liệu nhỏ hơn.', 'Text exceeds 2 million characters. Split the document into smaller files.'));
@@ -6218,7 +6273,8 @@
                             studyLocalProgress(studyQuizText('Đang đọc trang', 'Reading page'), n, pdf.numPages);
                             const page = await pdf.getPage(n);
                             try {
-                                const text = await studyQuizPdfText(page);
+                                const extracted = await studyQuizPdfText(page);
+                                const text = extracted.text; pdfLines.push(...extracted.lines);
                                 const needsOcr = text.trim().length < 80
                                     ? await studyQuizPdfNeedsImage(page, pdfjs, text, false)
                                     : readImages && await studyQuizPdfHasImages(page, pdfjs, true);
@@ -6241,7 +6297,7 @@
                         }
                     } finally { await task.destroy(); }
                 }
-                return { text: chunks.join('\n'), ocrPages };
+                return { text: chunks.join('\n'), ocrPages, pdfBoldHints: studyLocalPdfBoldHints(pdfLines) };
             } finally {
                 signal?.removeEventListener('abort', stop);
                 if (worker) { await worker.terminate().catch(() => {}); worker = null; }
@@ -6442,12 +6498,24 @@
             studyQuizStatus('');
             studyQuizRenderView();
         }
-        function studyReviewFromText(text, mode, ocrPages) {
+        function studyReviewFromText(text, mode, ocrPages, pdfBoldHints = null) {
             studyQuizState.sourceText = text;
             studyQuizState.localMode = mode;
             studyQuizState.ocrPages = ocrPages;
             const parsed = mode === 'templates' ? { questions: studyLocalTemplates(text), warnings: [] } : studyLocalParse(text);
             const warnings = [...parsed.warnings];
+            if (mode !== 'templates' && pdfBoldHints?.size) {
+                const counts = new Map(); let used = 0, conflicts = 0;
+                parsed.questions.forEach(q => counts.set(q.number, (counts.get(q.number) || 0) + 1));
+                for (const q of parsed.questions) {
+                    const hint = pdfBoldHints.get(q.number);
+                    if (counts.get(q.number) !== 1 || !Number.isInteger(hint) || hint >= q.options.length || q.conflict) continue;
+                    if (q.correctIndex >= 0) { if (q.correctIndex !== hint) conflicts++; continue; }
+                    if (!q.answer) { q.correctIndex = hint; used++; }
+                }
+                if (used) warnings.push(studyQuizText('Đã gợi ý đáp án từ phương án in đậm trong PDF. Hãy kiểm tra lại.', 'Answers were suggested from bold PDF options. Please verify them.'));
+                if (conflicts) warnings.push(studyQuizText('Có chữ in đậm khác đáp án ghi rõ. Hãy kiểm tra lại.', 'Some bold options conflict with explicit answers. Please review.'));
+            }
             if (ocrPages) warnings.push(studyQuizText('Có nội dung OCR. Hãy đối chiếu với tệp gốc, đặc biệt công thức và hình ảnh.', 'OCR was used. Compare with the original, especially formulas and images.'));
             if (mode === 'templates') warnings.push(studyQuizText('Câu được tạo từ các cặp thuật ngữ và định nghĩa có dấu hai chấm hoặc dấu bằng.', 'Questions use explicit term-definition pairs separated by a colon or equals sign.'));
             if (!parsed.questions.length) warnings.push(studyQuizText('Không tìm thấy cấu trúc phù hợp. Bạn có thể nhập câu và đáp án thủ công bên dưới.', 'No matching structure was found. You can enter questions and answers below.'));
@@ -6568,7 +6636,7 @@
                 const data = await studyLocalReadDocument(file, !!studyQuizEl('study-quiz-read-images')?.checked, signal);
                 if (epoch !== studyQuizState.epoch) return;
                 const mode = studyQuizEl('study-quiz-mode')?.value || 'extract';
-                studyReviewFromText(data.text, mode, data.ocrPages);
+                studyReviewFromText(data.text, mode, data.ocrPages, data.pdfBoldHints);
             } catch (err) {
                 if (epoch === studyQuizState.epoch) studyQuizStatus(err.message || studyQuizText('Không đọc được tài liệu.', 'Could not read document.'), true);
             } finally {
