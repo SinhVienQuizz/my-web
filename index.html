@@ -251,6 +251,10 @@
                 </p>
             </div>
 
+            <div id="gate-auth-status" class="hidden mb-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-amber-800 dark:text-amber-200" role="status" aria-live="polite">
+                <p id="gate-auth-status-text"></p>
+                <button type="button" id="gate-auth-redirect" onclick="window.handleGoogleRedirectLogin()" class="hidden mt-2 font-semibold underline">Thử đăng nhập bằng chuyển trang</button>
+            </div>
             <!-- Trạng thái đang tải -->
             <div id="gate-loading" class="hidden py-8 text-center">
                 <div class="w-8 h-8 border-4 border-primary-600 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
@@ -2923,6 +2927,8 @@
             try {
                 await window.subjectDataReadyPromise;
             } catch (error) {
+                showGateStep('login');
+                setGateAuthStatus('Chưa tải được dữ liệu môn học. Hãy kiểm tra mạng và tải lại trang.');
                 showToast('Không thể mở phần học vì chưa tải được dữ liệu môn học.', 'error');
                 return;
             }
@@ -3174,10 +3180,10 @@
             showGateStep('loading');
             if (!isVerifiedGoogleUser(cleanEmail)) {
                 showGateStep('login');
+                setGateAuthStatus('Google chưa xác minh được tài khoản. Vui lòng thử đăng nhập lại.');
                 showToast('Vui lòng đăng nhập Google để xác minh tài khoản.', 'warning');
                 return;
             }
-            await refreshAdminAccessSettings();
             if (attempt !== activationAttempt) return;
             localStorage.setItem('mln_last_user_email', cleanEmail);
             localStorage.removeItem('mln_unlocked_' + cleanEmail);
@@ -3189,6 +3195,7 @@
                     forceLockSessionConflict(result.reason, true);
                     return;
                 }
+                setGateAuthStatus('');
                 if (!result.valid) { showLicenseGate(cleanEmail); return; }
                 verifiedLicenseKey = result.key;
                 await unlockAppForUser();
@@ -3196,64 +3203,95 @@
                 if (attempt !== activationAttempt) return;
                 console.warn('License verification failed:', err);
                 showLicenseGate(cleanEmail, 'Không xác minh được Key với Firebase. Kiểm tra kết nối và quyền Firestore rồi thử lại.');
+                setGateAuthStatus('Đã đăng nhập Google, nhưng chưa kiểm tra được Key. Mã lỗi ' + (err?.code || 'unknown') + '.');
             }
         }
 
         // ==========================================
         // ĐĂNG NHẬP GOOGLE / NHẬP GMAIL & ĐĂNG XUẤT
         // ==========================================
-        window.handleGoogleLogin = async function () {
-            if (!isFirebaseReady || !auth) {
-                showToast('Hệ thống Google Auth chưa sẵn sàng. Bạn có thể nhập Gmail ở ô bên dưới!', 'warning');
-                return;
-            }
+        let googleExpectedEmail = '';
+        function setGateAuthStatus(message, offerRedirect = false) {
+            const box = document.getElementById('gate-auth-status');
+            const text = document.getElementById('gate-auth-status-text');
+            const redirect = document.getElementById('gate-auth-redirect');
+            if (text) text.textContent = message || '';
+            if (box) box.classList.toggle('hidden', !message);
+            if (redirect) redirect.classList.toggle('hidden', !offerRedirect);
+        }
+        function googleProviderForLogin() {
             const provider = new GoogleAuthProvider();
             provider.setCustomParameters({ prompt: 'select_account' });
-
-            if (window.location.protocol === 'file:') {
-                showToast('Đăng nhập Google chỉ chạy trên đường dẫn web (https://...). Hãy mở trên GitHub/Netlify hoặc nhập Gmail bên dưới!', 'warning');
+            return provider;
+        }
+        function readRedirectAttempt() {
+            try { return JSON.parse(sessionStorage.getItem('mln_google_redirect_attempt') || 'null'); }
+            catch (e) { return null; }
+        }
+        function clearRedirectAttempt() {
+            try { sessionStorage.removeItem('mln_google_redirect_attempt'); } catch (e) {}
+        }
+        async function acceptGoogleLogin(user, expectedEmail = '') {
+            if (!user?.email || !isVerifiedGoogleUser(user.email)) {
+                showGateStep('login');
+                setGateAuthStatus('Google chưa trả về tài khoản đã xác minh. Hãy thử đăng nhập lại.', true);
                 return;
             }
-
+            if (expectedEmail && String(user.email).toLowerCase() !== expectedEmail.toLowerCase()) {
+                await signOut(auth);
+                showGateStep('login');
+                setGateAuthStatus('Gmail Google đã chọn khác Gmail bạn nhập. Vui lòng chọn lại đúng tài khoản.');
+                return;
+            }
+            currentUserName = user.displayName || '';
+            setGateAuthStatus('');
+            await checkUserActivationStatus(user.email);
+        }
+        window.handleGoogleLogin = async function (expectedEmail = '') {
+            googleExpectedEmail = typeof expectedEmail === 'string' ? expectedEmail.trim().toLowerCase() : '';
+            clearRedirectAttempt();
+            if (!isFirebaseReady || !auth || window.location.protocol === 'file:') {
+                setGateAuthStatus('Hãy mở website qua HTTPS và kiểm tra kết nối Firebase.');
+                return;
+            }
+            setGateAuthStatus('');
+            showGateStep('loading');
+            let result;
             try {
-                showGateStep('loading');
-                const isMobileBrowser = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-                if (isMobileBrowser) {
-                    await signInWithRedirect(auth, provider);
-                    return;
-                }
-                const res = await signInWithPopup(auth, provider);
-                if (res && res.user && res.user.email) {
-                    currentUserName = res.user.displayName || '';
-                    await checkUserActivationStatus(res.user.email);
-                } else {
-                    showGateStep('login');
-                }
+                // Popup is started directly from the click, including on phones.
+                result = await signInWithPopup(auth, googleProviderForLogin());
             } catch (err) {
-                console.warn('Google Popup Login Error:', err?.code, err?.message);
-                const code = err?.code || '';
-                if (code === 'auth/popup-blocked' || code === 'auth/cancelled-popup-request' || code === 'auth/operation-not-supported-in-this-environment') {
-                    try {
-                        showToast('Đang chuyển hướng sang trang đăng nhập Google...', 'info');
-                        await signInWithRedirect(auth, provider);
-                        return;
-                    } catch (redirectErr) {
-                        showGateStep('login');
-                        showToast('Trình duyệt chặn đăng nhập Google. Bạn hãy nhập Gmail trực tiếp bên dưới nhé!', 'warning');
-                    }
-                } else if (code === 'auth/invalid-api-key') {
-                    showGateStep('login');
-                    showToast(firebaseAuthErrorMessage(err), 'error');
-                } else if (code === 'auth/unauthorized-domain') {
-                    showGateStep('login');
-                    showToast(`Tên miền "${window.location.hostname}" chưa được thêm vào Authorized Domains trong Firebase Authentication!`, 'error');
-                } else if (code === 'auth/popup-closed-by-user') {
-                    showGateStep('login');
-                    showToast('Bạn đã đóng cửa sổ đăng nhập Google.', 'info');
+                console.warn('Google sign-in:', err?.code, err?.message);
+                showGateStep('login');
+                const code = err?.code || 'unknown';
+                if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment',
+                     'auth/web-storage-unsupported'].includes(code)) {
+                    setGateAuthStatus('Trình duyệt chặn cửa sổ Google. Hãy mở trang bằng Chrome hoặc Safari, hoặc thử chuyển trang bên dưới. Nếu chuyển trang quay lại màn hình này, Admin cần kiểm tra tên miền xác thực Firebase. (' + code + ')', true);
+                } else if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+                    setGateAuthStatus('Cửa sổ Google đã đóng trước khi hoàn tất. Bạn có thể thử lại.');
                 } else {
-                    showGateStep('login');
-                    showToast('Không thể đăng nhập Google lúc này. Bạn hãy nhập trực tiếp Gmail ở ô bên dưới nhé!', 'warning');
+                    setGateAuthStatus('Đăng nhập Google thất bại. Mã lỗi ' + code + '. Hãy gửi mã này cho Admin.');
                 }
+                return;
+            }
+            try { await acceptGoogleLogin(result?.user, googleExpectedEmail); }
+            catch (err) {
+                console.warn('Post-login:', err);
+                showGateStep('login');
+                setGateAuthStatus('Không hoàn tất được bước sau đăng nhập. Mã lỗi ' + (err?.code || 'unknown') + '.');
+            }
+        };
+        window.handleGoogleRedirectLogin = async function () {
+            if (!auth || !isFirebaseReady) return;
+            try {
+                sessionStorage.setItem('mln_google_redirect_attempt', JSON.stringify({ email: googleExpectedEmail, at: Date.now() }));
+                showGateStep('loading');
+                setGateAuthStatus('Đang chuyển sang Google...');
+                await signInWithRedirect(auth, googleProviderForLogin());
+            } catch (err) {
+                clearRedirectAttempt();
+                showGateStep('login');
+                setGateAuthStatus('Không chuyển được sang Google. Mã lỗi ' + (err?.code || 'unknown') + '.');
             }
         };
 
@@ -3268,7 +3306,7 @@
             if (isVerifiedGoogleUser(val)) await checkUserActivationStatus(val);
             else {
                 showToast('Hãy chọn đúng tài khoản này khi đăng nhập Google.', 'info');
-                await window.handleGoogleLogin();
+                await window.handleGoogleLogin(val);
             }
         };
 
@@ -6901,33 +6939,43 @@
 
         window.refreshDocsFromCloud();
         (async function bootstrapAuth() {
-            if (isFirebaseReady && auth) {
-                try {
-                    const redirectRes = await getRedirectResult(auth);
-                    if (redirectRes && redirectRes.user && redirectRes.user.email) {
-                        currentUserName = redirectRes.user.displayName || '';
-                        await checkUserActivationStatus(redirectRes.user.email);
-                        return;
-                    }
-                } catch (e) {
-                    console.warn('Redirect result check:', e);
-                    if (e?.code === 'auth/invalid-api-key' || e?.code === 'auth/unauthorized-domain') {
-                        showToast(firebaseAuthErrorMessage(e), 'error');
-                    }
-                }
+            const pending = readRedirectAttempt();
+            if (!isFirebaseReady || !auth) {
+                showGateStep('login');
+                setGateAuthStatus('Firebase chưa sẵn sàng. Hãy kiểm tra kết nối và tải lại trang.');
+                return;
             }
-
-            if (isFirebaseReady && auth) {
-                await auth.authStateReady();
-                const user = auth.currentUser;
-                if (user?.email && isVerifiedGoogleUser(user.email)) {
-                    currentUserName = user.displayName || '';
-                    await checkUserActivationStatus(user.email);
+            showGateStep('loading');
+            try {
+                const redirectRes = await getRedirectResult(auth);
+                if (redirectRes?.user) {
+                    clearRedirectAttempt();
+                    await acceptGoogleLogin(redirectRes.user, pending?.email || '');
                     return;
                 }
+                if (typeof auth.authStateReady === 'function') await auth.authStateReady();
+                else await new Promise(resolve => {
+                    const unsubscribe = onAuthStateChanged(auth, () => { unsubscribe(); resolve(); });
+                });
+                if (pending) {
+                    clearRedirectAttempt();
+                    showGateStep('login');
+                    setGateAuthStatus('Google chưa trả về phiên đăng nhập sau khi chuyển trang. Hãy thử nút Google một lần nữa hoặc mở bằng trình duyệt khác. Nếu vẫn lỗi, Admin cần kiểm tra tên miền xác thực Firebase.');
+                    return;
+                }
+                const user = auth.currentUser;
+                if (user?.email && isVerifiedGoogleUser(user.email)) {
+                    await acceptGoogleLogin(user);
+                    return;
+                }
+                localStorage.removeItem('mln_last_user_email');
+                showGateStep('login');
+            } catch (err) {
+                clearRedirectAttempt();
+                console.warn('Google session restore:', err);
+                showGateStep('login');
+                setGateAuthStatus('Không khôi phục được phiên Google. Mã lỗi ' + (err?.code || 'unknown') + '. Hãy thử đăng nhập lại.');
             }
-            localStorage.removeItem('mln_last_user_email');
-            showGateStep('login');
         })();
     </script>
 </body>
