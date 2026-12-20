@@ -1864,9 +1864,20 @@
                             <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                                 <div class="h-full bg-primary-600 rounded-full transition-all" style="width:${chPct}%"></div>
                             </div>
-                            <button onclick="window.startPracticeChapter('${chKey}')" class="w-full py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-primary-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">
-                                Ôn chương này →
-                            </button>
+                            <div class="flex items-stretch gap-2">
+                                <button type="button" data-chapter="${escapeHtml(chKey)}" onclick="window.startPracticeChapter(this.dataset.chapter)" class="flex-1 min-w-0 min-h-[44px] px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-primary-600 hover:text-white text-xs font-bold text-slate-700 dark:text-slate-200 transition-colors">
+                                    <span data-ui-vi="Ôn chương này →" data-ui-en="Practice chapter →">Ôn chương này →</span>
+                                </button>
+                                <button type="button" data-chapter="${escapeHtml(chKey)}" onclick="window.resetChapterProgress(this.dataset.chapter)"
+                                    aria-label="Đặt lại tiến độ Chương ${escapeHtml(chKey)}" data-ui-aria-vi="Đặt lại tiến độ Chương ${escapeHtml(chKey)}" data-ui-aria-en="Reset chapter ${escapeHtml(chKey)} progress" title="Reset"
+                                    class="shrink-0 min-h-[44px] px-3 rounded-xl inline-flex items-center justify-center gap-1.5 border border-emerald-500/40 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-400 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 focus-visible:outline-2 focus-visible:outline-emerald-500 text-xs font-bold transition-colors">
+                                    <svg aria-hidden="true" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 11a8 8 0 1 0-2.3 6.7"/>
+                                        <path d="M20 5v6h-6"/>
+                                    </svg>
+                                    <span>Reset</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
@@ -1920,7 +1931,6 @@
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Ôn tập theo từng chương</h3>
-                            <button onclick="window.resetSubjectProgress()" class="text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">Đặt lại tiến độ môn này</button>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
                             ${chapterCards}
@@ -1937,12 +1947,28 @@
             switchTab('practice');
         };
 
-        window.resetSubjectProgress = function () {
-            showConfirmModal('Đặt lại tiến độ?', 'Toàn bộ lịch sử làm bài và danh sách câu sai của môn hiện tại sẽ được xóa để làm lại từ đầu.', () => {
-                allProgress[currentSubjectId] = { answered: {}, wrongIds: [], examHistory: [] };
+        window.resetChapterProgress = function (chapter) {
+            const subjectId = currentSubjectId;
+            const subject = SUBJECTS[subjectId];
+            const chapterId = String(chapter);
+            if (!subject || !Object.prototype.hasOwnProperty.call(subject.chapters, chapterId)) return;
+            const language = localStorage.getItem('mln_ui_language') || 'vi';
+            const isEnglish = language === 'en';
+            const title = isEnglish ? 'Reset chapter progress?' : 'Đặt lại tiến độ chương?';
+            const message = isEnglish
+                ? `Answers and incorrect-question progress for chapter ${chapterId} will be cleared. Other chapters will stay unchanged.`
+                : `Tiến độ trả lời và danh sách câu sai của Chương ${chapterId} sẽ được xóa. Các chương khác được giữ nguyên.`;
+            showConfirmModal(title, message, () => {
+                const progress = allProgress[subjectId];
+                if (!progress) return;
+                const questionIds = new Set(subject.questions
+                    .filter(q => String(q.ch) === chapterId)
+                    .map(q => String(q.id)));
+                questionIds.forEach(id => { delete progress.answered[id]; });
+                progress.wrongIds = progress.wrongIds.filter(id => !questionIds.has(String(id)));
                 saveProgress();
                 renderCurrentTab();
-                showToast('Đã đặt lại tiến độ môn học!', 'success');
+                showToast(isEnglish ? 'Chapter progress reset.' : 'Đã đặt lại tiến độ chương.', 'success');
             });
         };
 
