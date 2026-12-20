@@ -189,8 +189,396 @@
         }
 
     </style>
+<style>
+/* Public entrance. All visual rules are scoped to this page. */
+body.lp-open { overflow: hidden; padding-bottom: 0; }
+#public-landing[hidden] { display: none !important; }
+#public-landing {
+    --lp-bg: #0b1020;
+    --lp-panel: #141c30;
+    --lp-line: #28334b;
+    --lp-text: #f4f5ff;
+    --lp-muted: #a9b5ce;
+    --lp-accent: #a7a5ff;
+    position: fixed; inset: 0; z-index: 1000;
+    overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain;
+    background: var(--lp-bg); color: var(--lp-text);
+    font-family: Inter, system-ui, -apple-system, sans-serif;
+    text-align: left; color-scheme: dark;
+    scroll-behavior: smooth;
+}
+#public-landing * { box-sizing: border-box; }
+#public-landing h1, #public-landing h2, #public-landing h3, #public-landing p { margin: 0; }
+#public-landing a { color: inherit; text-decoration: none; }
+#public-landing button { font: inherit; cursor: pointer; }
+#public-landing :is(a, button):focus-visible { outline: 3px solid #a5b4fc; outline-offset: 4px; }
+#public-landing .lp-wrap { width: min(1192px, calc(100% - 64px)); margin-inline: auto; }
+#public-landing .lp-header {
+    position: sticky; top: 0; z-index: 2;
+    background: rgba(11, 16, 32, .92); border-bottom: 1px solid #222c43;
+    backdrop-filter: blur(14px);
+    padding-top: env(safe-area-inset-top);
+}
+#public-landing .lp-nav { height: 76px; display: flex; align-items: center; gap: 24px; }
+#public-landing .lp-brand { display: inline-flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 800; letter-spacing: -.045em; white-space: nowrap; }
+#public-landing .lp-brand-mark {
+    display: grid; place-items: center; width: 40px; height: 40px; border-radius: 13px;
+    background: linear-gradient(145deg,#7669ff,#4746d5); color: white;
+    box-shadow: 0 5px 20px rgba(86,75,235,.26);
+}
+#public-landing .lp-icon { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+#public-landing .lp-navlinks { display: flex; align-items: center; gap: 28px; margin-left: auto; color: var(--lp-muted); font-size: 14px; font-weight: 600; }
+#public-landing .lp-navlinks a:hover { color: white; }
+#public-landing .lp-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    min-height: 46px; border-radius: 13px; padding: 11px 19px;
+    font-size: 14px; font-weight: 700; line-height: 1.35; border: 1px solid transparent;
+    transition: background .18s, border-color .18s, transform .18s;
+}
+#public-landing .lp-btn:hover { transform: translateY(-1px); }
+#public-landing .lp-btn-primary { background: #6255ed; color: #fff; box-shadow: 0 6px 20px rgba(87,73,224,.25); }
+#public-landing .lp-btn-primary:hover { background: #7468ff; }
+#public-landing .lp-btn-quiet { background: #182238; border-color: #34405a; color: #e4e7ff; }
+#public-landing .lp-btn-quiet:hover { background: #222d47; border-color: #596587; }
+#public-landing .lp-nav .lp-btn { min-height: 40px; padding: 8px 16px; }
+#public-landing .lp-hero {
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 79% 40%,rgba(82,67,184,.18),transparent 48%),
+        radial-gradient(ellipse at 2% 0%,rgba(67,69,148,.10),transparent 45%);
+}
+#public-landing .lp-hero-grid { display: grid; grid-template-columns: 1.03fr .97fr; align-items: center; gap: 44px; padding-block: 72px 66px; }
+#public-landing .lp-hero-grid > * { min-width: 0; }
+#public-landing .lp-eyebrow {
+    display: inline-flex; align-items: center; gap: 9px; color: #c7c4ff;
+    background: #1c2242; border: 1px solid #38385f; border-radius: 999px;
+    padding: 7px 13px; font-size: 12px; font-weight: 700; letter-spacing: .025em;
+}
+#public-landing .lp-dot { width: 8px; height: 8px; border-radius: 50%; background: #a39cff; box-shadow: 0 0 12px #8b83ff; }
+#public-landing .lp-hero h1 { font-size: clamp(42px, 4.7vw, 64px); line-height: 1.12; letter-spacing: -.045em; font-weight: 800; margin-top: 22px; }
+#public-landing .lp-hero h1 span:last-child { color: #aaa5ff; }
+#public-landing .lp-lead { max-width: 550px; margin-top: 21px; color: var(--lp-muted); font-size: clamp(16px,1.4vw,18px); line-height: 1.7; }
+#public-landing .lp-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+#public-landing .lp-actions .lp-btn { min-height: 50px; }
+#public-landing .lp-trust { display: flex; align-items: center; flex-wrap: wrap; gap: 9px 16px; margin-top: 24px; color: #aab7d0; font-size: 12px; font-weight: 600; }
+#public-landing .lp-trust span { display: inline-flex; align-items: center; gap: 6px; }
+#public-landing .lp-trust .lp-icon { width: 16px; height: 16px; color: #83d9be; }
+#public-landing .lp-art { position: relative; min-width: 0; height: 408px; isolation: isolate; display: grid; place-items: center; }
+#public-landing .lp-art-grid {
+    position: absolute; inset: 0; z-index: -2; opacity: .55;
+    background-image: linear-gradient(#303451 1px,transparent 1px),linear-gradient(90deg,#303451 1px,transparent 1px);
+    background-size: 30px 30px; mask-image: radial-gradient(ellipse at center,#000 20%,transparent 72%);
+}
+#public-landing .lp-orbit { position: absolute; inset: 12% 5%; border: 1px solid #343956; border-radius: 50%; transform: rotate(-22deg); z-index: -1; }
+#public-landing .lp-orbit.lp-orbit-two { inset: 3% 14%; transform: rotate(26deg); opacity: .6; }
+#public-landing .lp-spark { position: absolute; color: #a89fff; font-size: 25px; line-height: 1; }
+#public-landing .lp-spark-one { top: 15%; right: 10%; }
+#public-landing .lp-spark-two { bottom: 17%; left: 6%; color: #73cdbd; font-size: 17px; }
+#public-landing .lp-stack { width: min(365px, 77%); position: relative; transform: rotate(-3deg); }
+#public-landing .lp-stack::before, #public-landing .lp-stack::after {
+    content: ""; position: absolute; inset: 0; border-radius: 21px; border: 1px solid #495081; z-index: -1;
+}
+#public-landing .lp-stack::before { background: #26264c; transform: translate(13px,-13px) rotate(7deg); }
+#public-landing .lp-stack::after { background: #21233d; transform: translate(7px,-6px) rotate(3deg); }
+#public-landing .lp-quiz-card {
+    background: linear-gradient(145deg,#202b45,#141c30); border: 1px solid #4a5577;
+    border-radius: 21px; padding: 22px; box-shadow: 0 22px 55px rgba(0,0,0,.38);
+}
+#public-landing .lp-quiz-head { display: flex; align-items: center; gap: 11px; }
+#public-landing .lp-art-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; color: #c9c5ff; background: #353465; }
+#public-landing .lp-quiz-head strong { font-size: 15px; display: block; }
+#public-landing .lp-quiz-head small { font-size: 11px; color: #acb8d2; display: block; margin-top: 2px; }
+#public-landing .lp-art-line { height: 1px; background: #34415b; margin: 17px 0; }
+#public-landing .lp-question { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+#public-landing .lp-option { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin-top: 7px; border: 1px solid #34405c; border-radius: 10px; color: #bbc6dc; font-size: 12px; }
+#public-landing .lp-option b { display: grid; place-items: center; width: 23px; height: 23px; border-radius: 7px; background: #2a3651; color: #d5dcf2; font-size: 11px; }
+#public-landing .lp-option.lp-selected { background: #30305c; border-color: #7770d4; color: #edeaff; }
+#public-landing .lp-selected b { background: #6558dc; color: white; }
+#public-landing .lp-selected .lp-icon { margin-left: auto; width: 16px; height: 16px; color: #bdb4ff; }
+#public-landing .lp-float {
+    position: absolute; display: flex; align-items: center; gap: 8px;
+    background: #172b31; color: #a4e7d0; border: 1px solid #305347;
+    border-radius: 13px; padding: 9px 12px; font-size: 12px; font-weight: 700;
+    box-shadow: 0 10px 22px #05091466;
+}
+#public-landing .lp-float .lp-icon { width: 17px; height: 17px; }
+#public-landing .lp-float-one { bottom: 8%; right: 0; transform: rotate(2deg); }
+#public-landing .lp-float-two { top: 10%; left: 0; background: #252346; border-color: #474279; color: #d0c9ff; transform: rotate(-2deg); }
+#public-landing .lp-section { padding-block: 46px; scroll-margin-top: 76px; }
+#public-landing .lp-section-border { border-top: 1px solid #252e43; }
+#public-landing .lp-kicker { color: #a7a4ff; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+#public-landing .lp-section h2 { font-size: clamp(25px,3vw,38px); line-height: 1.2; letter-spacing: -.045em; font-weight: 800; margin-top: 7px; }
+#public-landing .lp-section-intro { color: var(--lp-muted); font-size: 15px; line-height: 1.6; margin-top: 8px; }
+#public-landing .lp-features, #public-landing .lp-subjects { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-top: 22px; }
+#public-landing .lp-feature, #public-landing .lp-subject {
+    background: var(--lp-panel); border: 1px solid var(--lp-line); border-radius: 17px; padding: 19px;
+}
+#public-landing .lp-feature-icon { display: grid; place-items: center; width: 39px; height: 39px; border-radius: 12px; background: #29284e; color: #bdb7ff; margin-bottom: 12px; }
+#public-landing .lp-feature:nth-child(2) .lp-feature-icon { background: #203946; color: #85d6e5; }
+#public-landing .lp-feature:nth-child(3) .lp-feature-icon { background: #1d3732; color: #8cdec1; }
+#public-landing .lp-feature h3, #public-landing .lp-subject h3 { font-size: 16px; font-weight: 750; line-height: 1.35; }
+#public-landing .lp-feature p, #public-landing .lp-subject p { color: var(--lp-muted); font-size: 14px; line-height: 1.55; margin-top: 6px; }
+#public-landing .lp-subject { display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; color: var(--lp-text); }
+#public-landing button.lp-subject:hover { border-color: #7771d7; background: #1b2340; }
+#public-landing .lp-subject .lp-icon { color: #a7a4ff; }
+#public-landing .lp-footer { padding: 22px 0 max(24px,env(safe-area-inset-bottom)); border-top: 1px solid #252e43; color: var(--lp-muted); font-size: 12px; }
+#public-landing .lp-footer .lp-wrap { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+#public-landing .lp-language { margin-left: 0; border: 1px solid #34405a; background: transparent; color: #c2cbe0; border-radius: 10px; min-height: 40px; padding: 5px 9px; font-size: 12px; font-weight: 700; }
+@media (max-width: 850px) {
+    #public-landing .lp-hero-grid { gap: 20px; padding-block: 48px; }
+    #public-landing .lp-art { height: 350px; }
+    #public-landing .lp-quiz-card { padding: 15px; }
+    #public-landing .lp-float-two { top: 4%; }
+}
+@media (max-width: 700px) {
+    #public-landing .lp-wrap { width: calc(100% - 32px); }
+    #public-landing .lp-nav { height: 62px; gap: 8px; }
+    #public-landing .lp-brand { font-size: 17px; gap: 8px; margin-right: auto; }
+    #public-landing .lp-brand-mark { width: 34px; height: 34px; border-radius: 10px; }
+    #public-landing .lp-navlinks { display: none; }
+    #public-landing .lp-nav .lp-btn { min-height: 40px; padding-inline: 11px; font-size: 13px; }
+    #public-landing .lp-hero-grid { grid-template-columns: minmax(0,1fr); padding-block: 34px 26px; gap: 20px; }
+    #public-landing .lp-hero h1 { font-size: clamp(38px, 10vw, 54px); }
+    #public-landing .lp-lead { margin-top: 15px; font-size: 16px; }
+    #public-landing .lp-actions { margin-top: 20px; }
+    #public-landing .lp-actions .lp-btn { flex: 1 1 auto; }
+    #public-landing .lp-trust { margin-top: 16px; }
+    #public-landing .lp-art { height: 295px; }
+    #public-landing .lp-stack { width: min(300px, 77%); }
+    #public-landing .lp-quiz-card { padding: 13px; }
+    #public-landing .lp-art-line { margin-block: 10px; }
+    #public-landing .lp-option { padding: 5px 8px; margin-top: 5px; }
+    #public-landing .lp-float { padding: 6px 8px; font-size: 10px; }
+    #public-landing .lp-section { padding-block: 30px; scroll-margin-top: 62px; }
+    #public-landing .lp-features, #public-landing .lp-subjects { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+    #public-landing .lp-feature, #public-landing .lp-subject { padding: 15px; }
+}
+@media (max-width: 360px) {
+    #public-landing .lp-language { display: none; }
+    #public-landing .lp-actions { flex-direction: column; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #public-landing { scroll-behavior: auto; }
+    #public-landing .lp-btn { transition: none; }
+}
+
+</style>
 </head>
-<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
+<body class="lp-open bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
+<section id="public-landing" aria-label="Trang chủ Ôn Luyện">
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+        <symbol id="lp-book" viewBox="0 0 24 24"><path d="M3 5.5c3-1 6-.8 9 1.2 3-2 6-2.2 9-1.2v13c-3-1-6-.8-9 1.2-3-2-6-2.2-9-1.2zM12 7v12"/></symbol>
+        <symbol id="lp-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+        <symbol id="lp-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+        <symbol id="lp-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+        <symbol id="lp-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+        <symbol id="lp-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+        <symbol id="lp-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+        <symbol id="lp-chart" viewBox="0 0 24 24"><path d="M4 19h16M7 15v-4m5 4V6m5 9V9"/></symbol>
+        <symbol id="lp-list" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6m-6 4h6m-6 4h4"/></symbol>
+    </svg>
+    <header class="lp-header">
+        <div class="lp-wrap lp-nav">
+            <a class="lp-brand" href="#lp-top" aria-label="Ôn Luyện">
+                <span class="lp-brand-mark"><svg class="lp-icon" aria-hidden="true"><use href="#lp-book"/></svg></span>
+                <span data-ui-vi="Ôn Luyện" data-ui-en="Study Space">Ôn Luyện</span>
+            </a>
+            <nav class="lp-navlinks" aria-label="Điều hướng trang chủ">
+                <a href="#lp-features" data-ui-vi="Tính năng" data-ui-en="Features">Tính năng</a>
+                <a href="#lp-subjects" data-ui-vi="Môn học" data-ui-en="Subjects">Môn học</a>
+            </nav>
+            <button type="button" class="lp-language" onclick="window.setLandingLanguage()" aria-label="Đổi ngôn ngữ / Change language">VI / EN</button>
+            <button type="button" class="lp-btn lp-btn-quiet" onclick="window.enterPublicSite()" data-ui-vi="Đăng nhập" data-ui-en="Sign in">Đăng nhập</button>
+        </div>
+    </header>
+    <main id="lp-top">
+        <section class="lp-hero">
+            <div class="lp-wrap lp-hero-grid">
+                <div>
+                    <div class="lp-eyebrow"><span class="lp-dot"></span><span data-ui-vi="Không gian ôn luyện trắc nghiệm" data-ui-en="Multiple-choice study space">Không gian ôn luyện trắc nghiệm</span></div>
+                    <h1><span data-ui-vi="Ôn tập hiệu quả." data-ui-en="Study effectively.">Ôn tập hiệu quả.</span><br><span data-ui-vi="Tự tin vào kỳ thi." data-ui-en="Enter exams with confidence.">Tự tin vào kỳ thi.</span></h1>
+                    <p class="lp-lead" data-ui-vi="Luyện câu hỏi theo từng chương, thử sức với đề có giới hạn thời gian và theo dõi tiến độ học tập trong một không gian gọn gàng." data-ui-en="Practice by chapter, try timed exams and track your study progress in one focused workspace.">Luyện câu hỏi theo từng chương, thử sức với đề có giới hạn thời gian và theo dõi tiến độ học tập trong một không gian gọn gàng.</p>
+                    <div class="lp-actions">
+                        <button type="button" class="lp-btn lp-btn-primary" onclick="window.enterPublicSite()">
+                            <span data-ui-vi="Bắt đầu ôn luyện" data-ui-en="Start practicing">Bắt đầu ôn luyện</span>
+                            <svg class="lp-icon" aria-hidden="true"><use href="#lp-arrow"/></svg>
+                        </button>
+                        <a class="lp-btn lp-btn-quiet" href="#lp-features" data-ui-vi="Khám phá tính năng" data-ui-en="Explore features">Khám phá tính năng</a>
+                    </div>
+                    <div class="lp-trust">
+                        <span><svg class="lp-icon" aria-hidden="true"><use href="#lp-check"/></svg><span data-ui-vi="Ôn theo chương" data-ui-en="Chapter practice">Ôn theo chương</span></span>
+                        <span><svg class="lp-icon" aria-hidden="true"><use href="#lp-check"/></svg><span data-ui-vi="Lưu tiến độ" data-ui-en="Saved progress">Lưu tiến độ</span></span>
+                        <span><svg class="lp-icon" aria-hidden="true"><use href="#lp-check"/></svg><span data-ui-vi="Dùng trên điện thoại" data-ui-en="Mobile friendly">Dùng trên điện thoại</span></span>
+                    </div>
+                </div>
+                <div class="lp-art" aria-hidden="true">
+                    <div class="lp-art-grid"></div><div class="lp-orbit"></div><div class="lp-orbit lp-orbit-two"></div>
+                    <span class="lp-spark lp-spark-one">✦</span><span class="lp-spark lp-spark-two">✦</span>
+                    <div class="lp-stack">
+                        <div class="lp-quiz-card">
+                            <div class="lp-quiz-head">
+                                <span class="lp-art-icon"><svg class="lp-icon"><use href="#lp-list"/></svg></span>
+                                <div><strong data-ui-vi="Phiên ôn luyện" data-ui-en="Practice session">Phiên ôn luyện</strong><small data-ui-vi="Trắc nghiệm theo chương" data-ui-en="Chapter quiz">Trắc nghiệm theo chương</small></div>
+                            </div>
+                            <div class="lp-art-line"></div>
+                            <p class="lp-question" data-ui-vi="Chọn một phương án" data-ui-en="Choose an option">Chọn một phương án</p>
+                            <div class="lp-option"><b>A</b><span data-ui-vi="Phương án A" data-ui-en="Option A">Phương án A</span></div>
+                            <div class="lp-option lp-selected"><b>B</b><span data-ui-vi="Phương án B" data-ui-en="Option B">Phương án B</span><svg class="lp-icon"><use href="#lp-check"/></svg></div>
+                            <div class="lp-option"><b>C</b><span data-ui-vi="Phương án C" data-ui-en="Option C">Phương án C</span></div>
+                        </div>
+                    </div>
+                    <div class="lp-float lp-float-two"><svg class="lp-icon"><use href="#lp-layers"/></svg><span data-ui-vi="Theo chương" data-ui-en="By chapter">Theo chương</span></div>
+                    <div class="lp-float lp-float-one"><svg class="lp-icon"><use href="#lp-check"/></svg><span data-ui-vi="Lưu tiến độ" data-ui-en="Save progress">Lưu tiến độ</span></div>
+                </div>
+            </div>
+        </section>
+        <section class="lp-section lp-section-border" id="lp-features">
+            <div class="lp-wrap">
+                <p class="lp-kicker" data-ui-vi="Tính năng" data-ui-en="Features">Tính năng</p>
+                <h2 data-ui-vi="Mọi công cụ cho buổi ôn tập" data-ui-en="Tools for every study session">Mọi công cụ cho buổi ôn tập</h2>
+                <p class="lp-section-intro" data-ui-vi="Chọn cách luyện phù hợp với mục tiêu của bạn." data-ui-en="Choose the practice mode that fits your goal.">Chọn cách luyện phù hợp với mục tiêu của bạn.</p>
+                <div class="lp-features">
+                    <article class="lp-feature"><span class="lp-feature-icon"><svg class="lp-icon" aria-hidden="true"><use href="#lp-layers"/></svg></span><h3 data-ui-vi="Ôn theo từng chương" data-ui-en="Practice by chapter">Ôn theo từng chương</h3><p data-ui-vi="Chia nhỏ kiến thức và theo dõi số câu đã hoàn thành ở từng chương." data-ui-en="Break topics into chapters and track the questions you have completed.">Chia nhỏ kiến thức và theo dõi số câu đã hoàn thành ở từng chương.</p></article>
+                    <article class="lp-feature"><span class="lp-feature-icon"><svg class="lp-icon" aria-hidden="true"><use href="#lp-clock"/></svg></span><h3 data-ui-vi="Thi thử tính giờ" data-ui-en="Timed mock exams">Thi thử tính giờ</h3><p data-ui-vi="Luyện phản xạ với đề trắc nghiệm ngẫu nhiên và đồng hồ đếm ngược." data-ui-en="Practice with randomized questions and a countdown timer.">Luyện phản xạ với đề trắc nghiệm ngẫu nhiên và đồng hồ đếm ngược.</p></article>
+                    <article class="lp-feature"><span class="lp-feature-icon"><svg class="lp-icon" aria-hidden="true"><use href="#lp-target"/></svg></span><h3 data-ui-vi="Ôn lại câu sai" data-ui-en="Review mistakes">Ôn lại câu sai</h3><p data-ui-vi="Tập trung vào những câu đã trả lời sai và theo dõi kết quả khi luyện lại." data-ui-en="Focus on questions you missed and track your review.">Tập trung vào những câu đã trả lời sai và theo dõi kết quả khi luyện lại.</p></article>
+                </div>
+            </div>
+        </section>
+        <section class="lp-section lp-section-border" id="lp-subjects">
+            <div class="lp-wrap">
+                <p class="lp-kicker" data-ui-vi="Thư viện môn học" data-ui-en="Subject library">Thư viện môn học</p>
+                <h2 data-ui-vi="Chọn môn bạn muốn ôn" data-ui-en="Choose a subject to study">Chọn môn bạn muốn ôn</h2>
+                <p class="lp-section-intro" data-ui-vi="Chọn môn để tiếp tục đăng nhập và vào không gian học tập." data-ui-en="Choose a subject to sign in and open your study space.">Chọn môn để tiếp tục đăng nhập và vào không gian học tập.</p>
+                <div class="lp-subjects" id="lp-subject-list"></div>
+            </div>
+        </section>
+    </main>
+    <footer class="lp-footer"><div class="lp-wrap"><strong data-ui-vi="Ôn Luyện" data-ui-en="Study Space">Ôn Luyện</strong><span data-ui-vi="Không gian ôn luyện trắc nghiệm đa môn" data-ui-en="A multi-subject practice space">Không gian ôn luyện trắc nghiệm đa môn</span></div></footer>
+</section>
+
+<script>
+(function () {
+    const root = document.getElementById('public-landing');
+    const previousInert = new Map();
+    let pendingSubject = '';
+    let metadata = [
+        { id: 'ktct', fullName: 'Kinh tế chính trị Mác - Lênin' },
+        { id: 'triet', fullName: 'Triết học Mác - Lênin' },
+        { id: 'lsd', fullName: 'Lịch sử Đảng Cộng sản Việt Nam' }
+    ];
+    function readStorage(storage, key) {
+        try { return storage.getItem(key) || ''; } catch (e) { return ''; }
+    }
+    function writeSession(key, value) {
+        try { value ? sessionStorage.setItem(key, value) : sessionStorage.removeItem(key); } catch (e) {}
+    }
+    function language() {
+        return readStorage(localStorage, 'mln_ui_language') === 'en' ? 'en' : 'vi';
+    }
+    function translateLanding() {
+        const lang = language();
+        root.querySelectorAll('[data-ui-vi][data-ui-en]').forEach(el => {
+            el.textContent = el.getAttribute(lang === 'en' ? 'data-ui-en' : 'data-ui-vi');
+        });
+        renderSubjects();
+    }
+    function renderSubjects() {
+        const list = document.getElementById('lp-subject-list');
+        if (!list) return;
+        list.replaceChildren();
+        metadata.forEach(subject => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'lp-subject';
+            const label = document.createElement('div');
+            const title = document.createElement('h3');
+            title.textContent = subject.fullName;
+            label.appendChild(title);
+            if (Number.isInteger(subject.questionCount)) {
+                const count = document.createElement('p');
+                count.textContent = subject.questionCount.toLocaleString(language() === 'en' ? 'en-US' : 'vi-VN') +
+                    (language() === 'en' ? ' questions' : ' câu hỏi');
+                label.appendChild(count);
+            }
+            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            icon.setAttribute('class', 'lp-icon');
+            icon.setAttribute('aria-hidden', 'true');
+            icon.innerHTML = '<use href="#lp-chevron"/>';
+            button.append(label, icon);
+            button.addEventListener('click', () => window.enterPublicSite(subject.id));
+            list.appendChild(button);
+        });
+    }
+    window.updatePublicSubjects = function (manifest) {
+        if (!manifest || typeof manifest !== 'object') return;
+        const entries = Object.values(manifest).filter(s => s && typeof s.id === 'string' &&
+            /^[a-z0-9_-]+$/i.test(s.id) && typeof s.fullName === 'string');
+        if (entries.length) { metadata = entries; renderSubjects(); }
+    };
+    window.setLandingLanguage = function () {
+        const lang = language() === 'en' ? 'vi' : 'en';
+        try { localStorage.setItem('mln_ui_language', lang); } catch (e) {}
+        document.documentElement.lang = lang;
+        window.setInterfaceLanguage?.(lang, false);
+        translateLanding();
+    };
+    window.isPublicLandingOpen = () => !root.hidden;
+    window.preparePublicLanding = function () {
+        if (root.hidden) return;
+        for (const el of document.body.children) {
+            if (el === root || ['SCRIPT', 'STYLE'].includes(el.tagName)) continue;
+            if (!previousInert.has(el)) previousInert.set(el, el.inert);
+            el.inert = true;
+        }
+    };
+    window.closePublicLanding = function (focus = true) {
+        if (root.hidden) return;
+        root.hidden = true;
+        document.body.classList.remove('lp-open');
+        for (const [el, inert] of previousInert) el.inert = inert;
+        previousInert.clear();
+        if (focus) {
+            const gate = document.getElementById('auth-gate');
+            const target = gate && !gate.classList.contains('hidden')
+                ? gate.querySelector('button') : document.getElementById('app-content');
+            if (target) {
+                if (target.id === 'app-content') target.setAttribute('tabindex', '-1');
+                target.focus({ preventScroll: true });
+            }
+        }
+    };
+    window.applyLandingSubject = function () {
+        const id = pendingSubject || readStorage(sessionStorage, 'mln_landing_subject');
+        if (!id) return;
+        pendingSubject = '';
+        writeSession('mln_landing_subject', '');
+        if (/^[a-z0-9_-]+$/i.test(id)) window.switchSubject?.(id);
+    };
+    window.enterPublicSite = function (subjectId = '') {
+        pendingSubject = typeof subjectId === 'string' && /^[a-z0-9_-]+$/i.test(subjectId) ? subjectId : '';
+        writeSession('mln_landing_subject', pendingSubject);
+        writeSession('mln_welcome_seen', '1');
+        window.closePublicLanding();
+        const gate = document.getElementById('auth-gate');
+        if (gate?.classList.contains('hidden')) window.applyLandingSubject();
+    };
+    root.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const items = [...root.querySelectorAll('a[href], button:not([disabled])')]
+            .filter(el => el.getClientRects().length);
+        if (!items.length) return;
+        if (event.shiftKey && document.activeElement === items[0]) {
+            event.preventDefault(); items[items.length - 1].focus();
+        } else if (!event.shiftKey && document.activeElement === items[items.length - 1]) {
+            event.preventDefault(); items[0].focus();
+        }
+    });
+    translateLanding();
+    // A Google redirect returning to the site must resume the existing login flow.
+    if (readStorage(sessionStorage, 'mln_google_redirect_attempt')) window.closePublicLanding(false);
+})();
+
+</script>
+
 
     <!-- Trang chào mừng chọn môn trước khi vào giao diện làm bài -->
     <section id="welcome-screen" class="fixed inset-0 z-40 hidden overflow-y-auto bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md">
@@ -1165,6 +1553,7 @@
                 }
             }
             SUBJECT_META = manifest;
+            window.updatePublicSubjects?.(manifest);
             return SUBJECT_META;
         }
 
@@ -1667,6 +2056,7 @@
         };
 
         function maybeShowWelcomeScreen() {
+            if (window.isPublicLandingOpen?.()) return;
             try {
                 if (!sessionStorage.getItem('mln_welcome_seen')) {
                     window.openWelcomeScreen();
@@ -2709,6 +3099,7 @@
         // Khóa phiên hiện tại khi phát hiện mở tab thứ 2 / thiết bị khác / IP khác (KHÔNG xóa key cục bộ của tab mới)
         function forceLockSessionConflict(reason, lockedForSharing = false) {
             if (isAdminEmail(currentUserEmail) || isAdminAuthenticated) return;
+            window.closePublicLanding?.(false);
             isSessionConflictLocked = true;
             window.closeStudyQuizImporter?.(true);
             const studyLaunch = document.getElementById('study-quiz-launch');
@@ -2972,9 +3363,11 @@
             if (isAdminEmail(currentUserEmail)) startForumAdminListener();
             maybeShowWelcomeScreen();
             renderCurrentTab();
+            if (!window.isPublicLandingOpen?.()) window.applyLandingSubject?.();
         }
 
         function forceLockRevokedUser(email, customReason) {
+            window.closePublicLanding?.(false);
             verifiedLicenseKey = '';
             activationAttempt++;
             hideSessionConflictOverlay();
@@ -7004,5 +7397,6 @@
             }
         })();
     </script>
+<script>window.preparePublicLanding?.();</script>
 </body>
 </html>
