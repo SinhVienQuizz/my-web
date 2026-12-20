@@ -384,7 +384,6 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             </a>
             <nav class="lp-navlinks" aria-label="Điều hướng trang chủ">
                 <a href="#lp-features" data-ui-vi="Tính năng" data-ui-en="Features">Tính năng</a>
-                <a href="#lp-subjects" data-ui-vi="Môn học" data-ui-en="Subjects">Môn học</a>
             </nav>
             <button type="button" class="lp-language" onclick="window.setLandingLanguage()" aria-label="Đổi ngôn ngữ / Change language">VI / EN</button>
             <button type="button" class="lp-btn lp-btn-quiet" onclick="window.enterPublicSite()" data-ui-vi="Đăng nhập" data-ui-en="Sign in">Đăng nhập</button>
@@ -443,14 +442,6 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 </div>
             </div>
         </section>
-        <section class="lp-section lp-section-border" id="lp-subjects">
-            <div class="lp-wrap">
-                <p class="lp-kicker" data-ui-vi="Thư viện môn học" data-ui-en="Subject library">Thư viện môn học</p>
-                <h2 data-ui-vi="Chọn môn bạn muốn ôn" data-ui-en="Choose a subject to study">Chọn môn bạn muốn ôn</h2>
-                <p class="lp-section-intro" data-ui-vi="Chọn môn để tiếp tục đăng nhập và vào không gian học tập." data-ui-en="Choose a subject to sign in and open your study space.">Chọn môn để tiếp tục đăng nhập và vào không gian học tập.</p>
-                <div class="lp-subjects" id="lp-subject-list"></div>
-            </div>
-        </section>
     </main>
     <footer class="lp-footer"><div class="lp-wrap"><strong data-ui-vi="Ôn Luyện" data-ui-en="Study Space">Ôn Luyện</strong><span data-ui-vi="Không gian ôn luyện trắc nghiệm đa môn" data-ui-en="A multi-subject practice space">Không gian ôn luyện trắc nghiệm đa môn</span></div></footer>
 </section>
@@ -459,12 +450,6 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 (function () {
     const root = document.getElementById('public-landing');
     const previousInert = new Map();
-    let pendingSubject = '';
-    let metadata = [
-        { id: 'ktct', fullName: 'Kinh tế chính trị Mác - Lênin' },
-        { id: 'triet', fullName: 'Triết học Mác - Lênin' },
-        { id: 'lsd', fullName: 'Lịch sử Đảng Cộng sản Việt Nam' }
-    ];
     function readStorage(storage, key) {
         try { return storage.getItem(key) || ''; } catch (e) { return ''; }
     }
@@ -479,41 +464,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
         root.querySelectorAll('[data-ui-vi][data-ui-en]').forEach(el => {
             el.textContent = el.getAttribute(lang === 'en' ? 'data-ui-en' : 'data-ui-vi');
         });
-        renderSubjects();
     }
-    function renderSubjects() {
-        const list = document.getElementById('lp-subject-list');
-        if (!list) return;
-        list.replaceChildren();
-        metadata.forEach(subject => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'lp-subject';
-            const label = document.createElement('div');
-            const title = document.createElement('h3');
-            title.textContent = subject.fullName;
-            label.appendChild(title);
-            if (Number.isInteger(subject.questionCount)) {
-                const count = document.createElement('p');
-                count.textContent = subject.questionCount.toLocaleString(language() === 'en' ? 'en-US' : 'vi-VN') +
-                    (language() === 'en' ? ' questions' : ' câu hỏi');
-                label.appendChild(count);
-            }
-            const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-            icon.setAttribute('class', 'lp-icon');
-            icon.setAttribute('aria-hidden', 'true');
-            icon.innerHTML = '<use href="#lp-chevron"/>';
-            button.append(label, icon);
-            button.addEventListener('click', () => window.enterPublicSite(subject.id));
-            list.appendChild(button);
-        });
-    }
-    window.updatePublicSubjects = function (manifest) {
-        if (!manifest || typeof manifest !== 'object') return;
-        const entries = Object.values(manifest).filter(s => s && typeof s.id === 'string' &&
-            /^[a-z0-9_-]+$/i.test(s.id) && typeof s.fullName === 'string');
-        if (entries.length) { metadata = entries; renderSubjects(); }
-    };
     window.setLandingLanguage = function () {
         const lang = language() === 'en' ? 'vi' : 'en';
         try { localStorage.setItem('mln_ui_language', lang); } catch (e) {}
@@ -546,20 +497,9 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             }
         }
     };
-    window.applyLandingSubject = function () {
-        const id = pendingSubject || readStorage(sessionStorage, 'mln_landing_subject');
-        if (!id) return;
-        pendingSubject = '';
-        writeSession('mln_landing_subject', '');
-        if (/^[a-z0-9_-]+$/i.test(id)) window.switchSubject?.(id);
-    };
-    window.enterPublicSite = function (subjectId = '') {
-        pendingSubject = typeof subjectId === 'string' && /^[a-z0-9_-]+$/i.test(subjectId) ? subjectId : '';
-        writeSession('mln_landing_subject', pendingSubject);
+    window.enterPublicSite = function () {
         writeSession('mln_welcome_seen', '1');
         window.closePublicLanding();
-        const gate = document.getElementById('auth-gate');
-        if (gate?.classList.contains('hidden')) window.applyLandingSubject();
     };
     root.addEventListener('keydown', event => {
         if (event.key !== 'Tab') return;
@@ -1553,7 +1493,6 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 }
             }
             SUBJECT_META = manifest;
-            window.updatePublicSubjects?.(manifest);
             return SUBJECT_META;
         }
 
@@ -3363,7 +3302,6 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             if (isAdminEmail(currentUserEmail)) startForumAdminListener();
             maybeShowWelcomeScreen();
             renderCurrentTab();
-            if (!window.isPublicLandingOpen?.()) window.applyLandingSubject?.();
         }
 
         function forceLockRevokedUser(email, customReason) {
