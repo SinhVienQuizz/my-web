@@ -3605,6 +3605,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
         let checkoutSettings = {gatewayUrl:'', zaloUrl:'', zaloPhone:''};
         let checkoutSettingsReady = false, checkoutSettingsUnsubscribe = null;
         let checkoutQuote = null, quoteSequence = 0, quoteBusy = false, checkoutManualMode = false;
+        let checkoutLoadError = '', checkoutQuoteError = '';
         let adminOrdersUnsubscribe = null, ownOrderUnsubscribe = null;
         let sharedPaymentBank = null, paymentBankUnsubscribe = null;
         function watchPaymentBank() {
@@ -3639,7 +3640,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 if (url) { a.href = url; a.title = phone ? 'Zalo ' + phone : 'Hỗ trợ Zalo'; }
                 else a.removeAttribute('href');
             });
-            if (changed) { checkoutQuote = null; quoteSequence++; }
+            if (changed) { checkoutQuote = null; quoteSequence++; quoteBusy = false; checkoutQuoteError = ""; }
             if (!document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
                 if (changed || (!checkoutQuote && next.gatewayUrl)) prepareCheckoutQuote();
                 refreshBuyQrDisplay();
@@ -3686,12 +3687,30 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             if (!gatewayUrlValid(checkoutSettings.gatewayUrl) || !isVerifiedGoogleUser(currentUserEmail) || !auth?.currentUser)
                 throw Error('Chưa kết nối cổng thanh toán hoặc chưa đăng nhập Google.');
             const idToken = await auth.currentUser.getIdToken();
-            const res = await fetch(checkoutSettings.gatewayUrl, {method:'POST', redirect:'follow',
-                headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action,idToken,...extra})});
-            if (!res.ok) throw Error('Cổng thanh toán không phản hồi.');
-            const data = await res.json();
-            if (!data.ok) throw Error('Cổng thanh toán chưa sẵn sàng. Vui lòng thử lại hoặc gửi duyệt tay.');
-            return data;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 25000);
+            try {
+                const res = await fetch(checkoutSettings.gatewayUrl, {method:'POST', redirect:'follow', signal:controller.signal,
+                    headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action,idToken,...extra})});
+                if (!res.ok) throw Error('Apps Script trả HTTP ' + res.status + '. Kiểm tra bản triển khai /exec.');
+                let data;
+                try { data = await res.json(); } catch (e) { throw Error('Apps Script không trả JSON. Kiểm tra quyền truy cập bản triển khai.'); }
+                if (!data.ok) {
+                    const messages = {
+                        config:'Thiếu cấu hình Apps Script. Kiểm tra Thuộc tính tập lệnh.',
+                        auth:'Không xác minh được Google. Kiểm tra Firebase Web API Key và đăng nhập lại.',
+                        firestore:'Apps Script chưa đọc/ghi được Firestore. Kiểm tra quyền IAM và nhật ký thực thi.',
+                        quote:'Không tạo được mã đơn. Kiểm tra giá, mã giới thiệu và nhật ký Apps Script.',
+                        bank:'Chưa đọc được giao dịch ngân hàng. Kiểm tra URL và token ngân hàng.'
+                    };
+                    throw Error(messages[data.stage] || 'Cổng thanh toán báo lỗi. Xem mục Executions trong Apps Script.');
+                }
+                return data;
+            } catch (err) {
+                if (err.name === 'AbortError') throw Error('Apps Script phản hồi quá chậm. Vui lòng thử lại.');
+                if (err instanceof TypeError) throw Error('Không kết nối được Apps Script. Kiểm tra URL /exec và quyền Mọi người.');
+                throw err;
+            } finally { clearTimeout(timer); }
         }
         function checkoutStorageKey(code) { return 'mln_checkout_quote:' + currentUserEmail + ':' + (code || 'none'); }
         async function prepareCheckoutQuote() {
@@ -3700,7 +3719,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             if (checkoutQuote?.referralCode === code) return;
             if (quoteBusy) return;
             const seq = ++quoteSequence;
-            checkoutQuote = null; quoteBusy = true;
+            checkoutQuote = null; quoteBusy = true; checkoutQuoteError = '';
             document.getElementById('btn-retry-checkout')?.classList.add('hidden');
             refreshBuyQrDisplay();
             try {
@@ -3720,7 +3739,8 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             } catch (err) {
                 if (seq === quoteSequence) {
                     const box = document.getElementById('buy-order-feedback');
-                    if (box) { box.textContent = 'Chưa tạo được mã thanh toán. Kiểm tra cổng Apps Script hoặc liên hệ Admin.'; box.classList.remove('hidden'); }
+                    checkoutQuoteError = err?.message || 'Chưa tạo được mã thanh toán.';
+                    if (box) { box.textContent = checkoutQuoteError; box.classList.remove('hidden'); }
                     document.getElementById('btn-retry-checkout')?.classList.remove('hidden');
                     document.getElementById('btn-manual-fallback')?.classList.remove('hidden');
                     console.warn('Checkout quote:',err);
@@ -3729,7 +3749,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 if (seq === quoteSequence) { quoteBusy = false; refreshBuyQrDisplay(); }
             }
         }
-        window.retryCheckoutQuote = function () { prepareCheckoutQuote(); };
+        window.retryCheckoutQuote = function () { loadCheckoutForBuy(); };
         window.useManualCheckout = function () {
             if (!sharedPaymentBank) { showToast('Admin cần lưu tài khoản ngân hàng trên Firebase trước khi dùng duyệt tay.', 'warning'); return; }
             checkoutManualMode = true; checkoutQuote = null; quoteSequence++; quoteBusy = false;
@@ -4343,10 +4363,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     : 'Chưa bật đối soát tự động. Vui lòng gửi Admin duyệt tay.';
                 resetCheckoutQuote();
                 refreshBuyQrDisplay();
-                Promise.all([loadSalesPricing(),loadCheckoutSettings()]).then(() => {
-                    if (checkoutSettings.gatewayUrl) prepareCheckoutQuote();
-                    else refreshBuyQrDisplay();
-                }).catch(err => { salesPricingReady = false; refreshBuyQrDisplay(); console.warn('Load checkout:',err); });
+                loadCheckoutForBuy();
                 startAutoPaymentPolling();
             } else {
                 if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
@@ -4453,6 +4470,31 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             return { amount, note };
         }
 
+        async function loadCheckoutForBuy() {
+            checkoutLoadError = ''; checkoutQuoteError = '';
+            refreshBuyQrDisplay();
+            const bounded = promise => new Promise((resolve, reject) => {
+                const timer = setTimeout(() => reject(Error('Firebase timeout')), 18000);
+                promise.then(resolve, reject).finally(() => clearTimeout(timer));
+            });
+            const results = await Promise.allSettled([bounded(loadSalesPricing()), bounded(loadCheckoutSettings())]);
+            const failure = results.find(r => r.status === 'rejected');
+            if (failure) {
+                if (results[0].status === 'rejected') salesPricingReady = false;
+                if (results[1].status === 'rejected') checkoutSettingsReady = false;
+                checkoutLoadError = 'Không đọc được cấu hình Firebase (' + (failure.reason?.code || 'kết nối') + '). Kiểm tra Firestore Rules và mạng.';
+                const box = document.getElementById('buy-order-feedback');
+                if (box) { box.textContent = checkoutLoadError; box.classList.remove('hidden'); }
+                document.getElementById('btn-retry-checkout')?.classList.remove('hidden');
+                refreshBuyQrDisplay(); return;
+            }
+            if (checkoutSettings.gatewayUrl && !isVerifiedGoogleUser(currentUserEmail)) {
+                checkoutQuoteError = 'Vui lòng đăng nhập Google để xác minh thanh toán.';
+                document.getElementById('btn-retry-checkout')?.classList.remove('hidden');
+            } else if (checkoutSettings.gatewayUrl) { await prepareCheckoutQuote(); }
+            refreshBuyQrDisplay();
+        }
+
         function refreshBuyQrDisplay() {
             const { amount, note } = getCurrentBuyAmountAndNote();
             const bank = checkoutQuote?.bank || getBankConfig();
@@ -4469,9 +4511,9 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             if (submit) submit.disabled = !salesPricingReady || !checkoutSettingsReady || needsQuote;
             if (manual) manual.disabled = !salesPricingReady || !checkoutSettingsReady || needsQuote;
             if (!salesPricingReady || !checkoutSettingsReady || needsQuote) {
-                if (finalEl) finalEl.textContent = 'Đang xác minh giá…';
+                if (finalEl) finalEl.textContent = checkoutLoadError || checkoutQuoteError ? 'Chưa xác minh được' : 'Đang xác minh giá…';
                 if (amtEl) amtEl.textContent = 'Chưa xác minh';
-                if (qrWrap) qrWrap.textContent = 'Vui lòng kết nối mạng để tải giá và mã QR.';
+                if (qrWrap) qrWrap.textContent = checkoutLoadError || checkoutQuoteError || 'Đang tải giá và mã QR. Vui lòng chờ.';
                 return;
             }
             const basePrice = checkoutQuote?.basePrice || salesPricing.basePrice;
