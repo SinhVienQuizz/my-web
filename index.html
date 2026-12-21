@@ -3526,12 +3526,8 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const changed = salesPricing.basePrice !== next.basePrice || salesPricing.referralPrice !== next.referralPrice;
             salesPricing = { basePrice: next.basePrice, referralPrice: next.referralPrice };
             salesPricingReady = true;
-            if (changed && !checkoutQuote && !document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
-                const feedback = document.getElementById('buy-order-feedback');
-                if (feedback) {
-                    feedback.textContent = 'Giá vừa thay đổi. Vui lòng kiểm tra số tiền trước khi chuyển khoản. Nếu đã chuyển, hãy liên hệ Admin.';
-                    feedback.classList.remove('hidden');
-                }
+            if (changed && !document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
+                refreshCheckoutForNewPricing();
             }
             renderSalesPricing();
         }
@@ -3592,9 +3588,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             if (button) button.disabled = true;
             try {
                 await setDoc(doc(db, 'app_settings', 'sales_pricing'), { ...p, updatedAt: Date.now(), updatedBy: currentUserEmail });
-                salesPricing = p;
-                salesPricingReady = true;
-                renderSalesPricing();
+                applySalesPricingSnapshot({exists:() => true, data:() => p});
                 message('Đã lưu giá bán trên Firebase.');
                 showToast('Đã cập nhật giá bán Key.', 'success');
             } catch (err) { message('Chưa lưu được giá. ' + keyErrorMessage(err)); }
@@ -3716,8 +3710,68 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             } finally { clearTimeout(timer); }
         }
         function checkoutStorageKey(code) { return 'mln_checkout_quote:' + currentUserEmail + ':' + (code || 'none'); }
+        function previousQuotesKey() { return 'mln_checkout_previous:' + currentUserEmail; }
+        function readPreviousQuotes(key) {
+            try {
+                const rows = JSON.parse(localStorage.getItem(key) || '[]');
+                return Array.isArray(rows) ? rows.filter(x => /^ORD[A-F0-9]{24}$/.test(x?.id) &&
+                    Number.isSafeInteger(x.createdAt) && Date.now() - x.createdAt < 7 * 86400000) : [];
+            } catch (e) { return []; }
+        }
+        function retireCheckoutQuote(q, code) {
+            if (!q || !/^ORD[A-F0-9]{24}$/.test(q.id) || !currentUserEmail) return;
+            try {
+                const key = previousQuotesKey(), rows = readPreviousQuotes(key);
+                if (!rows.some(x => x.id === q.id)) rows.push({id:q.id, createdAt:q.createdAt || Date.now()});
+                localStorage.setItem(key, JSON.stringify(rows.slice(-20)));
+                const activeKey = checkoutStorageKey(code);
+                if (localStorage.getItem(activeKey) === q.id) localStorage.removeItem(activeKey);
+            } catch (e) {}
+        }
+        function quoteMatchesPricing(q, code) {
+            return q && q.basePrice === salesPricing.basePrice &&
+                q.amount === (code ? salesPricing.referralPrice : salesPricing.basePrice);
+        }
+        function refreshCheckoutForNewPricing() {
+            if (checkoutQuote && !quoteMatchesPricing(checkoutQuote, checkoutQuote.referralCode)) {
+                retireCheckoutQuote(checkoutQuote, checkoutQuote.referralCode);
+                checkoutQuote = null; quoteSequence++; quoteBusy = false; checkoutQuoteError = '';
+            } else if (quoteBusy && !checkoutQuote) {
+                quoteSequence++; quoteBusy = false;
+            }
+            const feedback = document.getElementById('buy-order-feedback');
+            if (feedback) {
+                feedback.textContent = 'Giá đã cập nhật. Kiểm tra QR mới trước khi chuyển. Nếu đã chuyển theo QR cũ, hãy chờ xác nhận hoặc liên hệ Admin.';
+                feedback.classList.remove('hidden');
+            }
+            if (checkoutSettings.gatewayUrl && !checkoutManualMode) prepareCheckoutQuote();
+            refreshBuyQrDisplay();
+        }
+        let previousCheckBusy = false, previousCheckAt = 0;
+        async function recoverPreviousQuotes() {
+            if (previousCheckBusy || !checkoutSettings.gatewayUrl || !isVerifiedGoogleUser(currentUserEmail) ||
+                latestAutoIssuedKey || Date.now() - previousCheckAt < 60000) return;
+            const email = currentUserEmail, key = previousQuotesKey(), rows = readPreviousQuotes(key);
+            if (!rows.length) return;
+            previousCheckBusy = true; previousCheckAt = Date.now();
+            try {
+                for (const row of rows) {
+                    if (currentUserEmail !== email || latestAutoIssuedKey) return;
+                    try {
+                        const result = await gatewayCall('check', {quoteId:row.id});
+                        if (currentUserEmail !== email) return;
+                        if (result.status === 'paid' && result.key) {
+                            localStorage.setItem(key, JSON.stringify(readPreviousQuotes(key).filter(x => x.id !== row.id)));
+                            acceptPaidKey(result.key);
+                            showToast('Đã xác nhận giao dịch theo QR trước đó.', 'success');
+                            return;
+                        }
+                    } catch (e) { /* Keep the reference for a later retry. */ }
+                }
+            } finally { previousCheckBusy = false; }
+        }
         async function prepareCheckoutQuote() {
-            if (!checkoutSettingsReady || !checkoutSettings.gatewayUrl || checkoutManualMode || !isVerifiedGoogleUser(currentUserEmail)) return;
+            if (!salesPricingReady || !checkoutSettingsReady || !checkoutSettings.gatewayUrl || checkoutManualMode || !isVerifiedGoogleUser(currentUserEmail)) return;
             const code = appliedReferralCode || '';
             if (checkoutQuote?.referralCode === code) return;
             if (quoteBusy) return;
@@ -3731,14 +3785,20 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 let result;
                 if (saved) {
                     try { result = await gatewayCall('resume',{quoteId:saved,referralCode:code}); } catch (e) {}
+                    if (result?.quote && !quoteMatchesPricing(result.quote, code)) {
+                        retireCheckoutQuote(result.quote, code);
+                        result = null;
+                    }
                 }
                 if (!result) result = await gatewayCall('quote',{referralCode:code});
                 if (seq !== quoteSequence || code !== (appliedReferralCode || '')) return;
                 const q = result.quote;
                 if (!q || !/^ORD[A-F0-9]{24}$/.test(q.id) || !Number.isSafeInteger(q.amount) || !q.bank) throw Error('Dữ liệu QR không hợp lệ.');
+                if (!quoteMatchesPricing(q, code)) throw Error('Giá tại cổng thanh toán chưa đồng bộ với Firebase. Vui lòng báo Admin kiểm tra dự án và thử lại.');
                 checkoutQuote = {...q, referralCode:code};
                 buySessionCode = q.id; buySessionStartedAt = q.createdAt;
                 try { localStorage.setItem(checkoutStorageKey(code),q.id); } catch (e) {}
+                recoverPreviousQuotes();
             } catch (err) {
                 if (seq === quoteSequence) {
                     const box = document.getElementById('buy-order-feedback');
@@ -4427,7 +4487,9 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             if (!code) {
                 appliedReferralCode = null;
                 if (st) st.classList.add('hidden');
+                resetCheckoutQuote();
                 refreshBuyQrDisplay();
+                if (checkoutSettings.gatewayUrl) prepareCheckoutQuote();
                 return;
             }
 
@@ -4562,8 +4624,10 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
         function startAutoPaymentPolling() {
             if (paymentPollTimer) clearInterval(paymentPollTimer);
             paymentPollTimer = setInterval(() => {
-                if (!document.hidden && !checkoutManualMode && !latestAutoIssuedKey && checkoutQuote && checkoutSettings.gatewayUrl)
+                if (!document.hidden && !checkoutManualMode && !latestAutoIssuedKey && checkoutQuote && checkoutSettings.gatewayUrl) {
+                    recoverPreviousQuotes();
                     window.checkBankPaymentNow(false);
+                }
             }, 20000);
         }
         window.checkBankPaymentNow = async function (isManual = false) {
