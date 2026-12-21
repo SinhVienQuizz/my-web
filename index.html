@@ -549,6 +549,57 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
     background: #4f46e5; color: #fff;
   }
 </style>
+<style id="purchase-visuals-v26">
+/* Scoped to the purchase card and receipt reminder. */
+.purchase-price-card {
+    --price-bg:#f1f4ff; --price-border:#b9c6f3; --price-title:#26368b;
+    --price-text:#354266; --price-line:#c5cff0; --price-amount:#263c9c;
+    --badge-bg:#d2f5e5; --badge-text:#075637;
+    padding:16px; border:1px solid var(--price-border); border-radius:16px;
+    background:var(--price-bg); color:var(--price-text);
+}
+html.dark .purchase-price-card {
+    --price-bg:#202a49; --price-border:#48588a; --price-title:#c4ceff;
+    --price-text:#e1e7f7; --price-line:#455478; --price-amount:#c7d2ff;
+    --badge-bg:#124b39; --badge-text:#a4f3d0;
+}
+.purchase-price-heading,.purchase-price-total {
+    display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+}
+.purchase-price-title { color:var(--price-title); font-size:12px; line-height:1.4; font-weight:800; text-transform:uppercase; letter-spacing:.045em; }
+.purchase-price-badge { color:var(--badge-text); background:var(--badge-bg); font-size:11px; line-height:1.4; font-weight:750; padding:4px 9px; border-radius:999px; }
+.purchase-price-description { color:var(--price-text); font-size:13px; line-height:1.55; margin:8px 0 12px; }
+.purchase-price-total { border-top:1px solid var(--price-line); padding-top:10px; font-size:13px; font-weight:600; color:var(--price-text); }
+.purchase-price-values { display:flex; align-items:baseline; gap:7px; margin-left:auto; flex-wrap:wrap; justify-content:flex-end; }
+.purchase-price-original { color:var(--price-text); font-size:12px; text-decoration:line-through; }
+.purchase-price-final { color:var(--price-amount); font-size:21px; font-weight:850; overflow-wrap:anywhere; }
+.purchase-receipt-frame {
+    padding:2px; border-radius:15px;
+    background:linear-gradient(110deg,#f66c75,#f5b83d,#5cce92,#55a9ff,#a885ff,#f66c75);
+    background-size:300% 100%; animation:receipt-rainbow 8s linear infinite;
+}
+.purchase-receipt-inner {
+    display:flex; align-items:center; gap:10px; padding:11px 12px; border-radius:13px;
+    background:#172238; color:#fff; font:700 13px/1.45 system-ui,sans-serif;
+    box-shadow:0 3px 12px #0002;
+}
+.purchase-receipt-icon { width:23px; height:23px; flex:none; color:#a7c7ff; animation:receipt-bob 3s ease-in-out infinite; }
+.purchase-receipt-mobile { display:none; }
+#purchase-receipt-desktop { display:none; position:fixed; left:12px; bottom:calc(128px + env(safe-area-inset-bottom)); width:260px; z-index:1001; }
+@media (min-width:1024px) {
+    body:has(#auth-gate:not(.hidden) #gate-step-key:not(.hidden) #gate-panel-buy:not(.hidden)):has(#public-landing[hidden]) > #purchase-receipt-desktop { display:block; animation:receipt-rainbow 8s linear infinite, receipt-float 4s ease-in-out infinite; }
+}
+@media (max-width:1023px) {
+    .purchase-receipt-mobile { display:block; animation:receipt-rainbow 8s linear infinite, receipt-float 4s ease-in-out infinite; }
+    .purchase-price-card { padding:14px; }
+}
+@keyframes receipt-rainbow { from { background-position:0% 50%; } to { background-position:300% 50%; } }
+@keyframes receipt-bob { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-2px); } }
+@keyframes receipt-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-3px); } }
+@media (prefers-reduced-motion:reduce) {
+    .purchase-receipt-frame,.purchase-receipt-icon,#purchase-receipt-desktop { animation:none!important; }
+}
+</style>
 </head>
 <body class="lp-open bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
 <section id="public-landing" aria-label="Trang chủ Ôn Luyện">
@@ -848,20 +899,27 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
                 <!-- Sub-tab 2: Mua Key trực tiếp & Nhập mã giới thiệu giảm 10K -->
                 <div id="gate-panel-buy" class="hidden space-y-3.5">
-                    <div class="p-4 rounded-2xl bg-gradient-to-br from-primary-50 to-indigo-50 dark:from-primary-950/50 dark:to-indigo-950/40 border border-primary-200 dark:border-primary-800/70">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <span class="text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-300">Gói Mở Khóa Trọn Bộ Đa Môn</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Theo thời hạn Key</span>
+                    <section class="purchase-price-card" aria-label="Giá gói mở khóa">
+                        <div class="purchase-price-heading">
+                            <span class="purchase-price-title">Gói mở khóa trọn bộ đa môn</span>
+                            <span class="purchase-price-badge">Theo thời hạn Key</span>
                         </div>
-                        <p class="text-xs text-slate-600 dark:text-slate-300 mb-3">Mở khóa toàn bộ <strong>các chương trình ôn tập môn học đại cương và hơn thế nữa</strong> theo Gmail của bạn.</p>
-                        <div class="flex items-baseline justify-between pt-2 border-t border-primary-200/70 dark:border-primary-800/60">
-                            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Thanh toán:</span>
-                            <div class="text-right">
-                                <span id="buy-original-price" class="hidden text-xs line-through text-slate-400 mr-1.5">60.000đ</span>
-                                <span id="buy-final-price" class="text-xl font-extrabold text-primary-700 dark:text-primary-300">60.000đ</span>
+                        <p class="purchase-price-description">Mở khóa toàn bộ <strong>các chương trình ôn tập môn học đại cương và hơn thế nữa</strong> theo Gmail của bạn.</p>
+                        <div class="purchase-price-total">
+                            <span>Thanh toán:</span>
+                            <div class="purchase-price-values">
+                                <span id="buy-original-price" class="hidden purchase-price-original">60.000đ</span>
+                                <span id="buy-final-price" class="purchase-price-final">60.000đ</span>
                             </div>
                         </div>
-                    </div>
+                    </section>
+
+                    <aside class="purchase-receipt-frame purchase-receipt-mobile" aria-label="Lời nhắc hóa đơn">
+                        <div class="purchase-receipt-inner">
+                            <svg class="purchase-receipt-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l2 1.5L10 3l2 1.5L14 3l2 1.5L18 3v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 9h6M9 13h6"/></svg>
+                            <span>Hãy giữ lại hóa đơn điện tử khi gặp lỗi và liên hệ admin ngay nhé</span>
+                        </div>
+                    </aside>
 
                     <!-- Ô nhập mã giới thiệu -->
                     <div>
@@ -8746,6 +8804,12 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             }
         })();
     </script>
+<aside id="purchase-receipt-desktop" class="purchase-receipt-frame" aria-label="Lời nhắc hóa đơn">
+    <div class="purchase-receipt-inner">
+                            <svg class="purchase-receipt-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l2 1.5L10 3l2 1.5L14 3l2 1.5L18 3v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 9h6M9 13h6"/></svg>
+                            <span>Hãy giữ lại hóa đơn điện tử khi gặp lỗi và liên hệ admin ngay nhé</span>
+                        </div>
+</aside>
 <a data-zalo-support hidden target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:12px;z-index:1001;padding:9px 13px;border-radius:999px;background:#0068ff;color:white;font:700 13px system-ui;text-decoration:none;box-shadow:0 3px 12px #0004">Hỗ trợ Zalo ↗</a>
 <style>[data-zalo-support][hidden]{display:none!important} @media(max-width:1023px){body > a[data-zalo-support]{bottom:calc(8rem + env(safe-area-inset-bottom))!important}}</style>
 <script>window.preparePublicLanding?.();</script>
