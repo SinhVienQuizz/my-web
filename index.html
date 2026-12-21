@@ -446,6 +446,38 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 }
 
 </style>
+<style>
+#admin-forum-reports-list .fm-group, #admin-forum-reports-list .fm-ban-panel {
+  border: 1px solid #94a3b84d; border-radius: 16px; overflow: hidden;
+}
+#admin-forum-reports-list .fm-group > summary, #admin-forum-reports-list .fm-ban-panel > summary {
+  cursor: pointer; padding: 14px; min-height: 50px; font-weight: 700;
+}
+#admin-forum-reports-list .fm-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+#admin-forum-reports-list .fm-group > summary::after { content: '⌄'; font-size: 18px; opacity: .7; }
+#admin-forum-reports-list .fm-group[open] > summary::after { content: '⌃'; }
+#admin-forum-reports-list .fm-group-name { flex: 1 1 120px; }
+#admin-forum-reports-list .fm-group-name { display: grid; min-width: 0; overflow-wrap: anywhere; }
+#admin-forum-reports-list .fm-group-name small, #admin-forum-reports-list .fm-ban-row p { font-size: 12px; font-weight: 400; opacity: .75; }
+#admin-forum-reports-list .fm-group-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+#admin-forum-reports-list .fm-count, #admin-forum-reports-list .fm-open, #admin-forum-reports-list .fm-banned {
+  display: inline-block; border-radius: 9px; padding: 4px 8px; font-size: 11px; font-weight: 700; background: #64748b26;
+}
+#admin-forum-reports-list .fm-open { color: #e8798f; background: #e11d4820; }
+#admin-forum-reports-list .fm-banned { color: #d97706; background: #d9770620; }
+#admin-forum-reports-list .fm-group-body { padding: 0 10px 12px; display: grid; gap: 10px; }
+#admin-forum-reports-list .fm-ban-panel > p, #admin-forum-reports-list .fm-empty { padding: 12px 14px; font-size: 13px; opacity: .8; }
+#admin-forum-reports-list .fm-ban-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; border-top: 1px solid #94a3b84d; overflow-wrap: anywhere; }
+#admin-forum-reports-list .fm-unban { border: 1px solid #05966966; border-radius: 10px; padding: 8px 12px; min-height: 42px; background: #05966919; color: #059669; font-weight: 700; font-size: 12px; }
+.dark #admin-forum-reports-list .fm-unban { color: #6ee7b7; }
+#admin-forum-reports-list summary:focus-visible, #admin-forum-reports-list button:focus-visible { outline: 2px solid #6366f1; outline-offset: -2px; }
+@media (max-width: 640px) {
+  #admin-forum-reports-list .fm-group > summary { align-items: flex-start; padding: 12px; }
+  #admin-forum-reports-list .fm-group-body { padding: 0 6px 8px; }
+  #admin-forum-reports-list .fm-unban { min-height: 44px; }
+}
+
+</style>
 </head>
 <body class="lp-open bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
 <section id="public-landing" aria-label="Trang chủ Ôn Luyện">
@@ -3775,6 +3807,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 try { forumReportsUnsubscribe(); } catch (e) {}
                 forumReportsUnsubscribe = null;
             }
+            stopForumBanAdminListener();
             forumMessages = [];
             forumReports = [];
             forumCurrentSenderId = '';
@@ -5822,29 +5855,129 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             }
         };
 
-        function renderForumAdminReports() {
-            const list = document.getElementById('admin-forum-reports-list');
-            if (!list) return;
-            if (!forumReports.length) {
-                list.innerHTML = `<div class="p-7 rounded-2xl border border-slate-200 dark:border-slate-800 text-center text-sm text-slate-400" data-ui-vi="Chưa có báo cáo diễn đàn." data-ui-en="There are no forum reports yet.">${forumText('Chưa có báo cáo diễn đàn.', 'There are no forum reports yet.')}</div>`;
-                return;
-            }
-            list.innerHTML = forumReports.map(report => {
+        function forumAdminReportCard(report) {
                 const id = escapeHtml(report.id);
                 const category = FORUM_REPORT_CATEGORIES[report.category] || FORUM_REPORT_CATEGORIES.other;
-                const status = report.status === 'open' ? { vi: 'Chưa xử lý', en: 'Open', color: 'rose' } : report.status === 'banned' ? { vi: 'Đã cấm tài khoản', en: 'User banned', color: 'amber' } : report.status === 'hidden' ? { vi: 'Đã ẩn tin nhắn', en: 'Message hidden', color: 'blue' } : { vi: 'Đã xem xét', en: 'Reviewed', color: 'emerald' };
+                const status = report.status === 'open' ? { vi: 'Chưa xử lý', en: 'Open', color: 'rose' } : report.status === 'banned' ? { vi: 'Đã xử lý cấm', en: 'Ban applied', color: 'amber' } : report.status === 'hidden' ? { vi: 'Đã ẩn tin nhắn', en: 'Message hidden', color: 'blue' } : { vi: 'Đã xem xét', en: 'Reviewed', color: 'emerald' };
                 const image = forumImageUrl(report);
                 return `<article class="p-3.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3">
-                    <div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0"><span class="inline-flex px-2 py-1 rounded-lg bg-${status.color}-100 dark:bg-${status.color}-950/50 text-${status.color}-700 dark:text-${status.color}-300 text-[10px] font-extrabold" data-ui-vi="${status.vi}" data-ui-en="${status.en}">${forumText(status.vi, status.en)}</span><div class="mt-1.5 text-sm font-bold text-slate-900 dark:text-white">${escapeHtml(report.targetName || forumText('Thành viên', 'Member'))}</div><div class="text-[11px] text-slate-500 break-all">${escapeHtml(report.targetEmail || '')}</div></div><time class="text-[10px] text-slate-400">${escapeHtml(formatForumTime(report.createdAt))}</time></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2"><span class="inline-flex px-2 py-1 rounded-lg bg-${status.color}-100 dark:bg-${status.color}-950/50 text-${status.color}-700 dark:text-${status.color}-300 text-[10px] font-extrabold" data-ui-vi="${status.vi}" data-ui-en="${status.en}">${forumText(status.vi, status.en)}</span><time class="text-[10px] text-slate-400">${escapeHtml(formatForumTime(report.createdAt))}</time></div>
                     <div class="text-xs"><span class="font-bold text-rose-700 dark:text-rose-300" data-ui-vi="Lý do:" data-ui-en="Reason:">${forumText('Lý do:', 'Reason:')}</span> <span data-ui-vi="${category.vi}" data-ui-en="${category.en}">${forumText(category.vi, category.en)}</span>${report.reporterEmail ? `<span class="block mt-1 text-slate-500">${forumText('Người báo cáo:', 'Reported by:')} ${escapeHtml(report.reporterEmail)}</span>` : ''}</div>
                     <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 text-xs text-slate-700 dark:text-slate-200 whitespace-pre-wrap break-words">${escapeHtml(report.messageText || forumText('[Không có nội dung văn bản]', '[No text content]'))}${image ? `<a href="${escapeHtml(image)}" target="_blank" rel="noopener" class="block mt-2"><img src="${escapeHtml(image)}" alt="${forumText('Ảnh vi phạm', 'Reported image')}" loading="lazy" class="max-h-64 rounded-lg object-contain"></a>` : ''}</div>
                     ${report.note ? `<p class="text-xs text-slate-500 whitespace-pre-wrap"><strong>${forumText('Ghi chú:', 'Note:')}</strong> ${escapeHtml(report.note)}</p>` : ''}
                     <div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-center"><select id="forum-ban-days-${id}" class="min-h-10 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><option value="1" data-ui-vi="Cấm chat 1 ngày" data-ui-en="Ban for 1 day">${forumText('Cấm chat 1 ngày', 'Ban for 1 day')}</option><option value="3" data-ui-vi="Cấm chat 3 ngày" data-ui-en="Ban for 3 days">${forumText('Cấm chat 3 ngày', 'Ban for 3 days')}</option><option value="7" selected data-ui-vi="Cấm chat 7 ngày" data-ui-en="Ban for 7 days">${forumText('Cấm chat 7 ngày', 'Ban for 7 days')}</option><option value="14" data-ui-vi="Cấm chat 14 ngày" data-ui-en="Ban for 14 days">${forumText('Cấm chat 14 ngày', 'Ban for 14 days')}</option><option value="30" data-ui-vi="Cấm chat 30 ngày" data-ui-en="Ban for 30 days">${forumText('Cấm chat 30 ngày', 'Ban for 30 days')}</option><option value="90" data-ui-vi="Cấm chat 90 ngày" data-ui-en="Ban for 90 days">${forumText('Cấm chat 90 ngày', 'Ban for 90 days')}</option><option value="custom" data-ui-vi="Số ngày tùy chỉnh…" data-ui-en="Custom days…">${forumText('Số ngày tùy chỉnh…', 'Custom days…')}</option><option value="0" data-ui-vi="Cấm vô thời hạn" data-ui-en="Permanent ban">${forumText('Cấm vô thời hạn', 'Permanent ban')}</option></select><input id="forum-ban-custom-${id}" type="number" min="1" max="3650" placeholder="${forumText('Số ngày tùy chỉnh', 'Custom days')}" data-ui-placeholder-vi="Số ngày tùy chỉnh" data-ui-placeholder-en="Custom days" class="min-h-10 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs"><button type="button" onclick="window.adminModerateForumReport('${id}','ban')" class="min-h-10 px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold" data-ui-vi="Cấm tài khoản" data-ui-en="Ban user">Cấm tài khoản</button></div>
-                    <div class="flex flex-wrap gap-2"><button type="button" onclick="window.adminModerateForumReport('${id}','hide')" class="min-h-10 px-3 rounded-xl bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold" data-ui-vi="Gỡ tin nhắn" data-ui-en="Remove message">Gỡ tin nhắn</button><button type="button" onclick="window.adminModerateForumReport('${id}','resolve')" class="min-h-10 px-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold" data-ui-vi="Đánh dấu đã xem" data-ui-en="Mark reviewed">Đánh dấu đã xem</button><button type="button" onclick="window.adminClearForumBan('${id}')" class="min-h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold" data-ui-vi="Gỡ cấm" data-ui-en="Lift ban">Gỡ cấm</button></div>
+                    <div class="flex flex-wrap gap-2"><button type="button" onclick="window.adminModerateForumReport('${id}','hide')" class="min-h-10 px-3 rounded-xl bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-xs font-bold" data-ui-vi="Gỡ tin nhắn" data-ui-en="Remove message">Gỡ tin nhắn</button><button type="button" onclick="window.adminModerateForumReport('${id}','resolve')" class="min-h-10 px-3 rounded-xl bg-emerald-100 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-xs font-bold" data-ui-vi="Đánh dấu đã xem" data-ui-en="Mark reviewed">Đánh dấu đã xem</button></div>
                 </article>`;
+        }
+
+        let forumBansUnsubscribe = null, forumBansState = 'loading', forumBanExpiryTimer = null;
+        let forumAdminBans = new Map();
+        const forumExpandedGroups = new Set();
+        let forumBanPanelOpen = false;
+        const forumSafeUid = value => typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
+        function forumBanActive(ban) {
+            if (!ban || ban.revoked === true || ban.until == null || !Number.isFinite(Number(ban.until))) return false;
+            return Number(ban.until) === 0 || Number(ban.until) > Date.now();
+        }
+        function scheduleForumBanExpiry() {
+            if (forumBanExpiryTimer) clearTimeout(forumBanExpiryTimer);
+            forumBanExpiryTimer = null;
+            const times = [...forumAdminBans.values()].filter(b => forumBanActive(b) && Number(b.until) > 0).map(b => Number(b.until));
+            if (!times.length) return;
+            const delay = Math.min(2147483647, Math.max(100, Math.min(...times) - Date.now() + 100));
+            forumBanExpiryTimer = setTimeout(() => { renderForumAdminReports(); scheduleForumBanExpiry(); }, delay);
+        }
+        function stopForumBanAdminListener() {
+            if (forumBansUnsubscribe) { try { forumBansUnsubscribe(); } catch (_) {} }
+            if (forumBanExpiryTimer) clearTimeout(forumBanExpiryTimer);
+            forumBanExpiryTimer = null;
+            forumBansUnsubscribe = null; forumBansState = 'loading'; forumAdminBans.clear();
+            forumExpandedGroups.clear(); forumBanPanelOpen = false;
+        }
+        function startForumBanAdminListener() {
+            if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !isFirebaseReady || !db || forumBansUnsubscribe) return;
+            forumBansState = 'loading';
+            try {
+                forumBansUnsubscribe = onSnapshot(collection(db, 'forum_bans'), snap => {
+                    if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected()) return;
+                    const bans = new Map();
+                    snap.forEach(item => { if (forumSafeUid(item.id)) bans.set(item.id, item.data()); });
+                    forumAdminBans = bans; forumBansState = 'ready'; scheduleForumBanExpiry(); renderForumAdminReports();
+                }, err => {
+                    console.warn('Forum bans listener:', err);
+                    forumBansUnsubscribe = null; forumBansState = 'error'; renderForumAdminReports();
+                });
+            } catch (err) { forumBansState = 'error'; console.warn('Forum bans listener:', err); }
+        }
+        function renderForumAdminReports() {
+            const list = document.getElementById('admin-forum-reports-list');
+            if (!list) return;
+            // Retain open groups and moderation inputs when live snapshots arrive.
+            list.querySelectorAll('details[data-forum-group]').forEach(el => {
+                if (el.open) forumExpandedGroups.add(el.dataset.forumGroup);
+                else forumExpandedGroups.delete(el.dataset.forumGroup);
+            });
+            const oldBanPanel = list.querySelector('details[data-forum-ban-panel]');
+            if (oldBanPanel) forumBanPanelOpen = oldBanPanel.open;
+            const fields = new Map();
+            list.querySelectorAll('select[id^="forum-ban-days-"], input[id^="forum-ban-custom-"]').forEach(el => fields.set(el.id, el.value));
+            const focused = list.contains(document.activeElement) ? document.activeElement?.id : '';
+            const groups = new Map();
+            for (const report of forumReports) {
+                if (!forumSafeUid(report.id)) continue;
+                const key = forumSafeUid(report.targetId) ? 'uid-' + report.targetId : 'report-' + report.id;
+                if (!groups.has(key)) groups.set(key, { key, uid: forumSafeUid(report.targetId) ? report.targetId : '', reports: [] });
+                groups.get(key).reports.push(report);
+            }
+            const activeBans = [...forumAdminBans.entries()].filter(([, ban]) => forumBanActive(ban));
+            const banLabel = ban => Number(ban.until) === 0
+                ? forumText('Cấm vô thời hạn', 'Permanent ban')
+                : forumText('Cấm đến ', 'Banned until ') + formatForumTime(Number(ban.until));
+            const banButton = uid => '<button type="button" class="fm-unban" onclick="window.adminClearForumBanAccount(\'' + uid + '\')">' + forumText('Gỡ cấm tài khoản', 'Lift account ban') + '</button>';
+            const bannedPanel = '<details class="fm-ban-panel" data-forum-ban-panel ' + (forumBanPanelOpen ? 'open' : '') + '><summary>' +
+                forumText('Tài khoản đang bị cấm', 'Currently banned accounts') + ' <span class="fm-count">' + (forumBansState === 'ready' ? activeBans.length : '…') + '</span></summary>' +
+                (forumBansState === 'error' ? '<p>' + forumText('Không tải được trạng thái cấm. Hãy làm mới.', 'Could not load ban status. Refresh to retry.') + '</p>' :
+                 forumBansState === 'loading' ? '<p>' + forumText('Đang tải…', 'Loading…') + '</p>' :
+                 activeBans.length ? activeBans.map(([uid, ban]) => {
+                     const group = groups.get('uid-' + uid), name = group?.reports[0]?.targetName || ban.email || uid;
+                     return '<div class="fm-ban-row"><div><strong>' + escapeHtml(name) + '</strong><p>' + escapeHtml(ban.email || '') +
+                         '</p><p>' + escapeHtml(banLabel(ban)) + '</p></div>' + banButton(uid) + '</div>';
+                 }).join('') : '<p>' + forumText('Không có tài khoản đang bị cấm.', 'No active bans.') + '</p>') + '</details>';
+            const cards = [...groups.values()].map(group => {
+                const first = group.reports[0], open = group.reports.filter(r => r.status === 'open').length;
+                const ban = group.uid ? forumAdminBans.get(group.uid) : null;
+                const name = first.targetName || forumText('Thành viên', 'Member');
+                const email = group.reports.find(r => r.targetEmail)?.targetEmail || ban?.email || '';
+                return '<details class="fm-group" data-forum-group="' + group.key + '" ' + (forumExpandedGroups.has(group.key) ? 'open' : '') + '>' +
+                    '<summary><span class="fm-group-name"><strong>' + escapeHtml(name) + '</strong><small>' + escapeHtml(email) + '</small></span>' +
+                    '<span class="fm-group-tags"><span class="fm-count">' + group.reports.length + ' ' + forumText('báo cáo', 'reports') + '</span>' +
+                    (open ? '<span class="fm-open">' + open + ' ' + forumText('chưa xử lý', 'open') + '</span>' : '') +
+                    (forumBanActive(ban) ? '<span class="fm-banned">' + forumText('Đang bị cấm', 'Banned') + '</span>' : '') + '</span></summary>' +
+                    '<div class="fm-group-body">' + (forumBanActive(ban) ? '<div class="fm-ban-row"><span>' + escapeHtml(banLabel(ban)) + '</span>' + banButton(group.uid) + '</div>' : '') +
+                    group.reports.map(forumAdminReportCard).join('') + '</div></details>';
             }).join('');
+            list.innerHTML = bannedPanel + (cards || '<div class="fm-empty">' + forumText('Chưa có báo cáo diễn đàn.', 'There are no forum reports yet.') + '</div>');
+            for (const [id, value] of fields) { const el = document.getElementById(id); if (el && list.contains(el)) el.value = value; }
+            if (focused) { const el = document.getElementById(focused); if (el && list.contains(el)) el.focus({ preventScroll: true }); }
             applyInterfaceTranslations(localStorage.getItem('mln_ui_language') || 'vi');
         }
+        window.adminClearForumBanAccount = async function (uid) {
+            if (!forumSafeUid(uid) || !isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !isFirebaseReady || !db) return;
+            if (!confirm(forumText('Gỡ lệnh cấm chat cho tài khoản này?', 'Lift the chat ban for this account?'))) return;
+            try {
+                const ref = doc(db, 'forum_bans', uid), snap = await getDoc(ref);
+                if (!snap.exists()) { showToast(forumText('Không tìm thấy lệnh cấm.', 'Ban record not found.'), 'warning'); return; }
+                await setDoc(ref, { revoked: true, until: Date.now(), revokedAt: Date.now(), revokedBy: currentUserEmail }, { merge: true });
+                const old = forumAdminBans.get(uid);
+                if (old) forumAdminBans.set(uid, { ...old, revoked: true, until: Date.now() });
+                scheduleForumBanExpiry();
+                renderForumAdminReports();
+                showToast(forumText('Đã gỡ lệnh cấm chat cho tài khoản.', 'Account chat ban lifted.'), 'success');
+            } catch (err) {
+                console.warn('Lift forum ban:', err);
+                showToast(forumText('Không gỡ được lệnh cấm. Kiểm tra quyền Firestore.', 'Could not lift the ban. Check Firestore permissions.'), 'error');
+            }
+        };
 
         async function loadForumReportIdentities(reports) {
             const ids = [...new Set(reports.map(r => r.targetId).filter(id => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,128}$/.test(id)))];
@@ -5864,6 +5997,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
         }
 
         function startForumAdminListener() {
+            startForumBanAdminListener();
             if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !isFirebaseReady || !db || forumReportsUnsubscribe) return;
             forumAdminListenerReady = false;
             try {
@@ -5904,6 +6038,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 
         window.refreshForumReports = async function () {
             if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !isFirebaseReady || !db) return;
+            startForumBanAdminListener();
             try {
                 const snap = await getDocs(query(collection(db, 'forum_reports'), orderBy('createdAt', 'desc')));
                 const reports = [];
@@ -5954,12 +6089,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 
         window.adminClearForumBan = async function (reportId) {
             const report = forumReports.find(item => item.id === reportId);
-            const email = report?.targetEmail;
-            if (!isAdminEmail(currentUserEmail) || !isForumGoogleConnected() || !email || !report.targetId || !isFirebaseReady || !db) return;
-            try {
-                await setDoc(doc(db, 'forum_bans', report.targetId), { email, until: Date.now(), revoked: true, revokedAt: Date.now(), revokedBy: currentUserEmail }, { merge: true });
-                showToast(forumText('Đã gỡ lệnh cấm chat.', 'Chat ban lifted.'), 'success');
-            } catch (err) { showToast(forumText('Không gỡ được lệnh cấm.', 'Could not lift the chat ban.'), 'error'); }
+            if (report?.targetId) await window.adminClearForumBanAccount(report.targetId);
         };
 
         async function loadForumDriveUploadConfig() {
