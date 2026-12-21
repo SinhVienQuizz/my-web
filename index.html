@@ -923,7 +923,9 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                                 Gửi Admin duyệt tay
                             </button>
                         </div>
-                        <p id="buy-order-feedback" class="hidden text-xs font-medium text-emerald-600 dark:text-emerald-400"></p>
+                        <p id="buy-order-feedback" class="hidden text-xs font-medium text-emerald-600 dark:text-emerald-400" aria-live="polite"></p>
+                        <button id="btn-retry-checkout" type="button" onclick="window.retryCheckoutQuote()" class="hidden px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Thử tạo mã thanh toán lại</button>
+                        <button id="btn-manual-fallback" type="button" onclick="window.useManualCheckout()" class="hidden px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Chuyển sang duyệt tay</button>
                     </div>
                 </div>
 
@@ -1125,6 +1127,10 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 text-xs text-slate-600 dark:text-slate-300">
                         <span data-ui-vi="Khi khách chọn " data-ui-en="When a customer selects "></span><strong data-ui-vi="Mua Key" data-ui-en="Buy Key">Mua Key</strong><span data-ui-vi=" trên web và chuyển khoản, đơn sẽ hiện ở đây. Bạn đối chiếu biến động số dư ngân hàng rồi bấm " data-ui-en=" on the website and makes a bank transfer, the order appears here. Check the bank balance, then click "></span><strong data-ui-vi="&quot;Duyệt &amp; Cấp Key&quot;" data-ui-en="&quot;Approve &amp; Issue Key&quot;">"Duyệt & Cấp Key"</strong><span data-ui-vi=" — hệ thống tự sinh Key cho Gmail đó và " data-ui-en=" — the system generates a key for that Gmail and "></span><strong data-ui-vi="tự động cộng hoa hồng" data-ui-en="automatically adds the commission">tự động cộng hoa hồng</strong><span data-ui-vi=" cho người thụ hưởng mã giới thiệu!" data-ui-en=" to the referral code owner!"> cho người thụ hưởng mã giới thiệu!</span>
                     </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="window.refreshAdminOrders()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Làm mới đơn</button>
+                        <span id="admin-orders-status" class="text-xs text-slate-500" aria-live="polite"></span>
+                    </div>
                     <label class="flex items-center gap-3 text-sm font-semibold">Thời hạn cho Key khi duyệt đơn (ngày)
                         <input type="number" id="admin-order-key-days" min="1" max="3650" step="1" value="30" class="w-24 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
                     </label>
@@ -1299,26 +1305,24 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                         </div>
                     </div>
 
-                    <!-- Cấu hình Tự động Check Ngân hàng (SePay / Casso) -->
-                    <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-3">
-                        <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400" data-ui-vi="Tự động Check Ngân hàng &amp; Hiện Key lên màn hình" data-ui-en="Automatic bank verification &amp; key display">Tự động Check Ngân hàng & Hiện Key lên màn hình</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5"><span data-ui-vi="Dán " data-ui-en="Paste a ">Dán </span><strong data-ui-vi="Link Google Apps Script" data-ui-en="Google Apps Script link">Link Google Apps Script</strong><span data-ui-vi=" (khuyên dùng để không bị chặn CORS) hoặc API Token SePay." data-ui-en=" (recommended to avoid CORS issues) or a SePay API token."> (khuyên dùng để không bị chặn CORS) hoặc API Token SePay.</span></p>
+                    <section class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-3">
+                        <h3 class="font-bold text-emerald-700 dark:text-emerald-300">Thanh toán tự động và hỗ trợ Zalo</h3>
+                        <p class="text-xs text-slate-600 dark:text-slate-300">Dán URL /exec của PaymentGateway Apps Script đã triển khai. Thông tin ngân hàng và nguồn giao dịch cấu hình trong Script Properties của cổng.</p>
+                        <label class="flex flex-col gap-1 text-sm font-semibold">URL cổng thanh toán
+                            <input id="admin-gateway-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                        </label>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex flex-col gap-1 text-sm font-semibold">Link Zalo
+                                <input id="admin-zalo-url" type="url" placeholder="https://zalo.me/..." class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                            </label>
+                            <label class="flex flex-col gap-1 text-sm font-semibold">Số điện thoại Zalo
+                                <input id="admin-zalo-phone" type="tel" inputmode="tel" placeholder="0912345678" class="w-full min-w-0 px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                            </label>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <select id="auto-bank-provider" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                <option value="gas" data-ui-vi="Link Google Apps Script (Không bao giờ lỗi CORS)" data-ui-en="Google Apps Script link (avoids CORS errors)">Link Google Apps Script (Không bao giờ lỗi CORS)</option>
-                                <option value="sepay" data-ui-vi="Gọi trực tiếp SePay.vn" data-ui-en="Connect directly to SePay.vn">Gọi trực tiếp SePay.vn</option>
-                                <option value="casso" data-ui-vi="Gọi trực tiếp Casso.vn" data-ui-en="Connect directly to Casso.vn">Gọi trực tiếp Casso.vn</option>
-                            </select>
-                            <input type="text" id="auto-bank-token" placeholder="Dán link https://script.google.com/macros/s/.../exec" data-ui-placeholder-vi="Dán link https://script.google.com/macros/s/.../exec" data-ui-placeholder-en="Paste your https://script.google.com/macros/s/.../exec link" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                        </div>
-                        <div class="flex justify-end">
-                            <button onclick="window.saveAutoPaymentConfig()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors">
-                                <span data-ui-vi="Lưu cấu hình Check Ngân hàng" data-ui-en="Save bank verification settings">Lưu cấu hình Check Ngân hàng</span>
-                            </button>
-                        </div>
-                    </div>
+                        <p class="text-xs text-slate-500">Có thể nhập link hoặc số điện thoại. Khi có cả hai, link được ưu tiên.</p>
+                        <button type="button" onclick="window.saveCheckoutSettings()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-sm">Lưu thanh toán và Zalo</button>
+                        <p id="checkout-settings-status" class="text-xs" aria-live="polite"></p>
+                    </section>
 
                     <!-- Cấu hình Tài khoản Admin chính -->
                     <div class="p-4 rounded-2xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/70 space-y-3">
@@ -3153,10 +3157,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             accountName: 'NGUYEN NGOC ANH DUNG'
         };
 
-        const DEFAULT_AUTO_CONFIG = {
-            bankProvider: 'gas',
-            bankApiToken: 'https://script.google.com/macros/s/AKfycbw_S5yr7whFaQNxHfbveivk1wC7dAYJO2Vx-qDatqJJj9Nd3dqMsf5wfPO81BKl-t41/exec'
-        };
+        const DEFAULT_AUTO_CONFIG = { bankProvider: 'gas', bankApiToken: '' };
 
         // URL Google Apps Script upload tài liệu lên Drive 5 TB
         const DEFAULT_DRIVE_UPLOAD_URL = 'https://script.google.com/macros/s/AKfycbwdEBHDO4rsUnPcQNzHYy8cgUWFzjHebRWIta1d07YkQDEG6-mE4zyj55zJVEpLak7F/exec';
@@ -3525,7 +3526,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const changed = salesPricing.basePrice !== next.basePrice || salesPricing.referralPrice !== next.referralPrice;
             salesPricing = { basePrice: next.basePrice, referralPrice: next.referralPrice };
             salesPricingReady = true;
-            if (changed && !document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
+            if (changed && !checkoutQuote && !document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
                 const feedback = document.getElementById('buy-order-feedback');
                 if (feedback) {
                     feedback.textContent = 'Giá vừa thay đổi. Vui lòng kiểm tra số tiền trước khi chuyển khoản. Nếu đã chuyển, hãy liên hệ Admin.';
@@ -3601,7 +3602,189 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
         };
         ['admin-sale-base', 'admin-sale-referral'].forEach(id => document.getElementById(id)?.addEventListener('input', previewSalesPricing));
 
+        let checkoutSettings = {gatewayUrl:'', zaloUrl:'', zaloPhone:''};
+        let checkoutSettingsReady = false, checkoutSettingsUnsubscribe = null;
+        let checkoutQuote = null, quoteSequence = 0, quoteBusy = false, checkoutManualMode = false;
+        let adminOrdersUnsubscribe = null, ownOrderUnsubscribe = null;
+        let sharedPaymentBank = null, paymentBankUnsubscribe = null;
+        function watchPaymentBank() {
+            if (!isFirebaseReady || !db || paymentBankUnsubscribe) return;
+            paymentBankUnsubscribe = onSnapshot(doc(db,'app_settings','payment_bank'), {includeMetadataChanges:true}, snap => {
+                if (snap.metadata?.fromCache || snap.metadata?.hasPendingWrites) return;
+                const p = snap.exists() ? snap.data() : null;
+                sharedPaymentBank = p && /^[A-Za-z0-9]{2,20}$/.test(p.bankBin) && /^\d{5,30}$/.test(p.accountNo) && p.accountName ? p : null;
+                if (checkoutManualMode) refreshBuyQrDisplay();
+            }, err => console.warn('Payment bank:',err));
+        }
+        function gatewayUrlValid(s) {
+            return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(s);
+        }
+        function normalizeZaloPhone(s) {
+            let p = String(s || '').replace(/[\s().-]/g,'');
+            if (p.startsWith('+84')) p = '0' + p.slice(3);
+            else if (p.startsWith('84')) p = '0' + p.slice(2);
+            return /^0[1-9]\d{8}$/.test(p) ? p : '';
+        }
+        function zaloUrlValid(s) { return /^https:\/\/zalo\.me\/[A-Za-z0-9._-]+\/?$/.test(s); }
+        function applyCheckoutSettings(snap) {
+            const data = snap.exists() ? snap.data() : {};
+            const next = {gatewayUrl:String(data.gatewayUrl || ''), zaloUrl:String(data.zaloUrl || ''), zaloPhone:String(data.zaloPhone || '')};
+            if (next.gatewayUrl && !gatewayUrlValid(next.gatewayUrl)) throw Error('URL thanh toán không hợp lệ.');
+            const changed = checkoutSettings.gatewayUrl !== next.gatewayUrl;
+            checkoutSettings = next; checkoutSettingsReady = true;
+            const phone = normalizeZaloPhone(next.zaloPhone);
+            const url = zaloUrlValid(next.zaloUrl) ? next.zaloUrl : (phone ? 'https://zalo.me/' + phone : '');
+            document.querySelectorAll('[data-zalo-support]').forEach(a => {
+                a.hidden = !url;
+                if (url) { a.href = url; a.title = phone ? 'Zalo ' + phone : 'Hỗ trợ Zalo'; }
+                else a.removeAttribute('href');
+            });
+            if (changed) { checkoutQuote = null; quoteSequence++; }
+            if (!document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
+                if (changed || (!checkoutQuote && next.gatewayUrl)) prepareCheckoutQuote();
+                refreshBuyQrDisplay();
+            }
+        }
+        async function loadCheckoutSettings() {
+            if (!isFirebaseReady || !db) throw Error('Firebase chưa kết nối.');
+            const snap = await getDocFromServer(doc(db,'app_settings','checkout_settings'));
+            applyCheckoutSettings(snap);
+        }
+        function watchCheckoutSettings() {
+            if (!isFirebaseReady || !db || checkoutSettingsUnsubscribe) return;
+            checkoutSettingsUnsubscribe = onSnapshot(doc(db,'app_settings','checkout_settings'), {includeMetadataChanges:true}, snap => {
+                if (snap.metadata?.fromCache || snap.metadata?.hasPendingWrites) return;
+                try { applyCheckoutSettings(snap); } catch (err) { checkoutSettingsReady = false; console.warn(err); }
+            }, err => { checkoutSettingsReady = false; console.warn('Checkout settings:',err); });
+        }
+        function fillCheckoutForm() {
+            for (const [id, value] of [['admin-gateway-url',checkoutSettings.gatewayUrl],
+                ['admin-zalo-url',checkoutSettings.zaloUrl],['admin-zalo-phone',checkoutSettings.zaloPhone]]) {
+                const el = document.getElementById(id); if (el) el.value = value;
+            }
+        }
+        window.saveCheckoutSettings = async function () {
+            const status = document.getElementById('checkout-settings-status');
+            const msg = s => { if (status) status.textContent = s; };
+            const gatewayUrl = String(document.getElementById('admin-gateway-url')?.value || '').trim();
+            const zaloUrl = String(document.getElementById('admin-zalo-url')?.value || '').trim();
+            const rawPhone = String(document.getElementById('admin-zalo-phone')?.value || '').trim();
+            const zaloPhone = normalizeZaloPhone(rawPhone);
+            if (!isFirebaseReady || !db || !isAdminEmail(currentUserEmail) || !isVerifiedGoogleUser(currentUserEmail)) {
+                msg('Cần đăng nhập Google Admin và kết nối Firebase.'); return;
+            }
+            if ((gatewayUrl && !gatewayUrlValid(gatewayUrl)) || (zaloUrl && !zaloUrlValid(zaloUrl)) || (rawPhone && !zaloPhone)) {
+                msg('Kiểm tra URL Apps Script /exec, link https://zalo.me/... và số điện thoại.'); return;
+            }
+            try {
+                await setDoc(doc(db,'app_settings','checkout_settings'),{gatewayUrl,zaloUrl,zaloPhone,updatedAt:Date.now(),updatedBy:currentUserEmail});
+                await loadCheckoutSettings();
+                msg('Đã lưu cấu hình thanh toán và Zalo.'); showToast('Đã lưu cài đặt.', 'success');
+            } catch (err) { msg('Chưa lưu được. ' + keyErrorMessage(err)); }
+        };
+        async function gatewayCall(action, extra = {}) {
+            if (!gatewayUrlValid(checkoutSettings.gatewayUrl) || !isVerifiedGoogleUser(currentUserEmail) || !auth?.currentUser)
+                throw Error('Chưa kết nối cổng thanh toán hoặc chưa đăng nhập Google.');
+            const idToken = await auth.currentUser.getIdToken();
+            const res = await fetch(checkoutSettings.gatewayUrl, {method:'POST', redirect:'follow',
+                headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action,idToken,...extra})});
+            if (!res.ok) throw Error('Cổng thanh toán không phản hồi.');
+            const data = await res.json();
+            if (!data.ok) throw Error('Cổng thanh toán chưa sẵn sàng. Vui lòng thử lại hoặc gửi duyệt tay.');
+            return data;
+        }
+        function checkoutStorageKey(code) { return 'mln_checkout_quote:' + currentUserEmail + ':' + (code || 'none'); }
+        async function prepareCheckoutQuote() {
+            if (!checkoutSettingsReady || !checkoutSettings.gatewayUrl || checkoutManualMode || !isVerifiedGoogleUser(currentUserEmail)) return;
+            const code = appliedReferralCode || '';
+            if (checkoutQuote?.referralCode === code) return;
+            if (quoteBusy) return;
+            const seq = ++quoteSequence;
+            checkoutQuote = null; quoteBusy = true;
+            document.getElementById('btn-retry-checkout')?.classList.add('hidden');
+            refreshBuyQrDisplay();
+            try {
+                let saved = '';
+                try { saved = localStorage.getItem(checkoutStorageKey(code)) || ''; } catch (e) {}
+                let result;
+                if (saved) {
+                    try { result = await gatewayCall('resume',{quoteId:saved,referralCode:code}); } catch (e) {}
+                }
+                if (!result) result = await gatewayCall('quote',{referralCode:code});
+                if (seq !== quoteSequence || code !== (appliedReferralCode || '')) return;
+                const q = result.quote;
+                if (!q || !/^ORD[A-F0-9]{24}$/.test(q.id) || !Number.isSafeInteger(q.amount) || !q.bank) throw Error('Dữ liệu QR không hợp lệ.');
+                checkoutQuote = {...q, referralCode:code};
+                buySessionCode = q.id; buySessionStartedAt = q.createdAt;
+                try { localStorage.setItem(checkoutStorageKey(code),q.id); } catch (e) {}
+            } catch (err) {
+                if (seq === quoteSequence) {
+                    const box = document.getElementById('buy-order-feedback');
+                    if (box) { box.textContent = 'Chưa tạo được mã thanh toán. Kiểm tra cổng Apps Script hoặc liên hệ Admin.'; box.classList.remove('hidden'); }
+                    document.getElementById('btn-retry-checkout')?.classList.remove('hidden');
+                    document.getElementById('btn-manual-fallback')?.classList.remove('hidden');
+                    console.warn('Checkout quote:',err);
+                }
+            } finally {
+                if (seq === quoteSequence) { quoteBusy = false; refreshBuyQrDisplay(); }
+            }
+        }
+        window.retryCheckoutQuote = function () { prepareCheckoutQuote(); };
+        window.useManualCheckout = function () {
+            if (!sharedPaymentBank) { showToast('Admin cần lưu tài khoản ngân hàng trên Firebase trước khi dùng duyệt tay.', 'warning'); return; }
+            checkoutManualMode = true; checkoutQuote = null; quoteSequence++; quoteBusy = false;
+            buySessionCode = 'ORD' + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
+            document.getElementById('btn-retry-checkout')?.classList.add('hidden');
+            document.getElementById('btn-manual-fallback')?.classList.add('hidden');
+            const status = document.getElementById('auto-payment-status-text');
+            if (status) status.textContent = 'Đang dùng duyệt tay. Hãy gửi đơn cho Admin sau khi chuyển khoản.';
+            refreshBuyQrDisplay();
+        };
+        function resetCheckoutQuote() {
+            checkoutQuote = null; quoteSequence++; quoteBusy = false; checkoutManualMode = false;
+            document.getElementById('btn-manual-fallback')?.classList.add('hidden');
+            document.getElementById('btn-retry-checkout')?.classList.add('hidden');
+            latestAutoIssuedKey = '';
+        }
+        function acceptPaidKey(key) {
+            latestAutoIssuedKey = key;
+            if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
+            const code = document.getElementById('auto-issued-key-code');
+            if (code) code.textContent = key;
+            const box = document.getElementById('auto-issued-key-box');
+            if (box) box.classList.remove('hidden');
+            document.getElementById('auto-payment-status')?.classList.add('hidden');
+            const note = document.getElementById('auto-email-sent-note');
+            if (note) note.textContent = 'Key đã gắn với tài khoản Google của bạn.';
+        }
+        function watchAdminOrders() {
+            if (adminOrdersUnsubscribe || !isFirebaseReady || !db || !isAdminEmail(currentUserEmail) || !isVerifiedGoogleUser(currentUserEmail)) return;
+            adminOrdersUnsubscribe = onSnapshot(collection(db,'purchase_orders'), {includeMetadataChanges:true}, snap => {
+                if (snap.metadata?.fromCache || !isAdminEmail(currentUserEmail)) return;
+                const orders = {};
+                snap.forEach(d => { orders[d.id] = {...d.data(),id:d.id}; });
+                setLocalStore('mln_purchase_orders',orders);
+                renderOrderRows(orders);
+            }, err => {
+                const status = document.getElementById('admin-orders-status');
+                if (status) status.textContent = 'Không tải được đơn. Kiểm tra quyền Firebase Admin. ' + keyErrorMessage(err);
+            });
+        }
+        function stopAdminOrders() {
+            if (adminOrdersUnsubscribe) { adminOrdersUnsubscribe(); adminOrdersUnsubscribe = null; }
+        }
+        function watchOwnOrder(id) {
+            if (ownOrderUnsubscribe) ownOrderUnsubscribe();
+            ownOrderUnsubscribe = onSnapshot(doc(db,'purchase_orders',id), snap => {
+                if (!snap.exists()) return;
+                const order = snap.data();
+                if (order.email === currentUserEmail && order.status === 'approved' && order.issuedKey) acceptPaidKey(order.issuedKey);
+            }, err => console.warn('Order listener:',err));
+        }
+
+
         function getBankConfig() {
+            if (sharedPaymentBank) return sharedPaymentBank;
             const saved = getLocalStore('mln_bank_config', null);
             return (saved && saved.accountNo) ? saved : DEFAULT_BANK_CONFIG;
         }
@@ -4154,12 +4337,21 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 const statusBox = document.getElementById('auto-payment-status');
                 if (issuedBox) issuedBox.classList.add('hidden');
                 if (statusBox) statusBox.classList.remove('hidden');
+                const paymentText = document.getElementById('auto-payment-status-text');
+                if (paymentText) paymentText.textContent = checkoutSettings.gatewayUrl
+                    ? 'Hệ thống sẽ kiểm tra giao dịch khi trang đang mở.'
+                    : 'Chưa bật đối soát tự động. Vui lòng gửi Admin duyệt tay.';
+                resetCheckoutQuote();
                 refreshBuyQrDisplay();
-                loadSalesPricing().catch(err => { salesPricingReady = false; renderSalesPricing(); console.warn('Load sales pricing:', err); });
+                Promise.all([loadSalesPricing(),loadCheckoutSettings()]).then(() => {
+                    if (checkoutSettings.gatewayUrl) prepareCheckoutQuote();
+                    else refreshBuyQrDisplay();
+                }).catch(err => { salesPricingReady = false; refreshBuyQrDisplay(); console.warn('Load checkout:',err); });
                 startAutoPaymentPolling();
-            } else if (paymentPollTimer) {
-                clearInterval(paymentPollTimer);
-                paymentPollTimer = null;
+            } else {
+                if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
+                if (ownOrderUnsubscribe) { ownOrderUnsubscribe(); ownOrderUnsubscribe = null; }
+                resetCheckoutQuote();
             }
         };
 
@@ -4200,9 +4392,11 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const val = String(document.getElementById('buy-ref-input')?.value || '').trim().toUpperCase();
             if (!val && appliedReferralCode) {
                 appliedReferralCode = null;
+                resetCheckoutQuote();
                 const st = document.getElementById('buy-ref-status');
                 if (st) st.classList.add('hidden');
                 refreshBuyQrDisplay();
+                if (checkoutSettings.gatewayUrl) prepareCheckoutQuote();
             }
         };
 
@@ -4245,10 +4439,13 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     st.classList.remove('hidden');
                 }
             }
+            resetCheckoutQuote();
             refreshBuyQrDisplay();
+            if (checkoutSettings.gatewayUrl) prepareCheckoutQuote();
         };
 
         function getCurrentBuyAmountAndNote() {
+            if (checkoutQuote && checkoutQuote.referralCode === (appliedReferralCode || '')) return {amount:checkoutQuote.amount,note:checkoutQuote.note};
             const amount = appliedReferralCode ? salesPricing.referralPrice : salesPricing.basePrice;
             const prefix = (currentUserEmail.split('@')[0] || 'USER').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 14);
             if (!buySessionCode) buySessionCode = 'ORD' + Math.floor(100000 + Math.random() * 900000);
@@ -4258,7 +4455,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
         function refreshBuyQrDisplay() {
             const { amount, note } = getCurrentBuyAmountAndNote();
-            const bank = getBankConfig();
+            const bank = checkoutQuote?.bank || getBankConfig();
 
             const origEl = document.getElementById('buy-original-price');
             const finalEl = document.getElementById('buy-final-price');
@@ -4266,13 +4463,22 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const noteEl = document.getElementById('buy-transfer-note');
             const qrWrap = document.getElementById('buy-qr-image-wrap');
 
-            if (!salesPricingReady) {
+            const needsQuote = Boolean(checkoutSettings.gatewayUrl && !checkoutQuote && !checkoutManualMode);
+            const submit = document.getElementById('btn-submit-order');
+            const manual = document.getElementById('btn-manual-check-bank');
+            if (submit) submit.disabled = !salesPricingReady || !checkoutSettingsReady || needsQuote;
+            if (manual) manual.disabled = !salesPricingReady || !checkoutSettingsReady || needsQuote;
+            if (!salesPricingReady || !checkoutSettingsReady || needsQuote) {
                 if (finalEl) finalEl.textContent = 'Đang xác minh giá…';
                 if (amtEl) amtEl.textContent = 'Chưa xác minh';
                 if (qrWrap) qrWrap.textContent = 'Vui lòng kết nối mạng để tải giá và mã QR.';
                 return;
             }
-            if (origEl) origEl.classList.toggle('hidden', !appliedReferralCode || salesPricing.basePrice === salesPricing.referralPrice);
+            const basePrice = checkoutQuote?.basePrice || salesPricing.basePrice;
+            if (origEl) {
+                origEl.textContent = formatSaleVnd(basePrice);
+                origEl.classList.toggle('hidden', !appliedReferralCode || basePrice === amount);
+            }
             if (finalEl) finalEl.textContent = amount.toLocaleString('vi-VN') + 'đ';
             if (amtEl) amtEl.textContent = amount.toLocaleString('vi-VN') + 'đ';
             if (noteEl) noteEl.textContent = note;
@@ -4298,98 +4504,63 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             showToast('Đã sao chép mã Key!', 'success');
         };
 
-        window.enterAppWithAutoKey = function () {
-            unlockAppForUser();
+        window.enterAppWithAutoKey = async function () {
+            if (!latestAutoIssuedKey) return;
+            try {
+                const result = await claimLicensedSession(currentUserEmail,latestAutoIssuedKey);
+                if (!result.valid) { showToast('Chưa xác minh được Key. Vui lòng đăng nhập lại.', 'error'); return; }
+                verifiedLicenseKey = result.key;
+                await unlockAppForUser();
+            } catch (err) { showToast('Chưa mở khóa được. ' + keyErrorMessage(err), 'error'); }
         };
 
         function startAutoPaymentPolling() {
             if (paymentPollTimer) clearInterval(paymentPollTimer);
             paymentPollTimer = setInterval(() => {
-                if (!latestAutoIssuedKey) {
+                if (!document.hidden && !checkoutManualMode && !latestAutoIssuedKey && checkoutQuote && checkoutSettings.gatewayUrl)
                     window.checkBankPaymentNow(false);
-                }
-            }, 4000);
+            }, 20000);
         }
-
-        function parseVietnameseBankDate(dateStr) {
-            if (!dateStr) return 0;
-            const clean = String(dateStr).trim().replace(' ', 'T');
-            const parsed = Date.parse(clean);
-            return isNaN(parsed) ? 0 : parsed;
-        }
-
         window.checkBankPaymentNow = async function (isManual = false) {
-            if (isCheckingPayment || latestAutoIssuedKey || !currentUserEmail) return;
-            if (!salesPricingReady) { if (isManual) showToast('Chưa xác minh được giá bán.', 'warning'); return; }
-            const autoCfg = getAutoConfig();
-            if (!autoCfg.bankApiToken) {
-                if (isManual) showToast('Chưa cấu hình đường link kiểm tra ngân hàng!', 'warning');
+            if (isCheckingPayment || latestAutoIssuedKey) return;
+            const status = document.getElementById('auto-payment-status-text');
+            const box = document.getElementById('auto-payment-status');
+            if (checkoutManualMode || !checkoutSettings.gatewayUrl || !checkoutQuote) {
+                if (isManual) showToast('Cổng tự động chưa sẵn sàng. Bạn có thể gửi Admin duyệt tay.', 'warning');
                 return;
             }
-
+            const quoteId = checkoutQuote.id;
             isCheckingPayment = true;
-            const statusText = document.getElementById('auto-payment-status-text');
-            if (isManual && statusText) statusText.textContent = 'Đang kiểm tra giao dịch ngân hàng...';
-
             try {
-                const { amount } = getCurrentBuyAmountAndNote();
-                const res = await fetch(autoCfg.bankApiToken, { cache: 'no-store' });
-                const data = await res.json();
-                const txs = Array.isArray(data?.transactions) ? data.transactions : (Array.isArray(data?.data) ? data.data : []);
-                const usedTxs = getLocalStore('mln_used_bank_txs', {});
-
-                let matchedTx = null;
-                for (const tx of txs) {
-                    const txId = String(tx.id || tx.reference_number || '');
-                    if (!txId || usedTxs[txId]) continue;
-
-                    const amountIn = parseFloat(tx.amount_in || tx.amount || 0);
-                    if (amountIn < amount) continue;
-
-                    const content = String(tx.transaction_content || tx.description || '').toUpperCase();
-                    if (!buySessionCode || !content.includes(buySessionCode.toUpperCase())) continue;
-
-                    const txTime = parseVietnameseBankDate(tx.transaction_date || tx.when);
-                    if (txTime > 0 && buySessionStartedAt > 0 && txTime < (buySessionStartedAt - 120000)) {
-                        continue;
-                    }
-
-                    if (isFirebaseReady && db) {
-                        try {
-                            const txSnap = await getDoc(doc(db, 'used_bank_txs', txId));
-                            if (txSnap.exists()) {
-                                usedTxs[txId] = true;
-                                setLocalStore('mln_used_bank_txs', usedTxs);
-                                continue;
-                            }
-                        } catch (e) {}
-                    }
-
-                    matchedTx = { txId, amountIn, content };
-                    break;
+                if (isManual && status) status.textContent = 'Đang kiểm tra giao dịch...';
+                const result = await gatewayCall('check',{quoteId});
+                if (checkoutQuote?.id !== quoteId) return;
+                if (result.status === 'paid' && result.key) { acceptPaidKey(result.key); showToast('Đã xác nhận thanh toán và cấp Key.', 'success'); }
+                else if (result.status === 'review') {
+                    if (status) status.textContent = 'Đơn cần Admin kiểm tra. Vui lòng liên hệ hỗ trợ.';
+                } else {
+                    if (status) status.textContent = 'Chưa thấy giao dịch. Hệ thống tiếp tục kiểm tra khi trang đang mở.';
+                    if (isManual) showToast('Chưa thấy giao dịch khớp. Vui lòng chờ hoặc gửi duyệt tay.', 'info');
                 }
-
-                if (matchedTx) {
-                    usedTxs[matchedTx.txId] = true;
-                    setLocalStore('mln_used_bank_txs', usedTxs);
-
-                    if (paymentPollTimer) { clearInterval(paymentPollTimer); paymentPollTimer = null; }
-                    const statusBox = document.getElementById('auto-payment-status');
-                    if (statusBox) statusBox.textContent = 'Đã thấy giao dịch phù hợp. Vui lòng gửi yêu cầu duyệt để Admin xác nhận và cấp Key.';
-                    showToast('Đã thấy giao dịch. Hãy gửi yêu cầu duyệt đơn cho Admin.', 'info');
-                                } else if (isManual) {
-                    if (statusText) statusText.textContent = 'Chưa thấy giao dịch khớp mã đơn. Hệ thống vẫn đang tự động quét mỗi 4 giây...';
-                    showToast('Chưa thấy giao dịch mới khớp mã đơn. Vui lòng đợi 5-10 giây rồi thử lại!', 'info');
-                }
-            } catch (e) {
-                if (isManual) showToast('Không kết nối được cổng kiểm tra ngân hàng lúc này.', 'error');
-            } finally {
-                isCheckingPayment = false;
-            }
+            } catch (err) {
+                if (isManual && status) status.textContent = 'Chưa kiểm tra được giao dịch. Bạn có thể gửi Admin duyệt tay.';
+                if (isManual) showToast('Chưa kết nối được cổng thanh toán.', 'warning');
+            } finally { isCheckingPayment = false; }
         };
 
         window.submitPurchaseOrder = async function () {
             if (!currentUserEmail) return;
+            if (checkoutSettings.gatewayUrl && !checkoutManualMode) {
+                if (!checkoutQuote) { showToast('Chưa tạo được mã thanh toán. Vui lòng thử lại.', 'warning'); prepareCheckoutQuote(); return; }
+                try {
+                    const result = await gatewayCall('submit',{quoteId:checkoutQuote.id});
+                    watchOwnOrder(checkoutQuote.id);
+                    const fb = document.getElementById('buy-order-feedback');
+                    if (fb) { fb.textContent = 'Đã gửi đơn ' + checkoutQuote.id + ' cho Admin.'; fb.classList.remove('hidden'); }
+                    showToast(result.status === 'approved' ? 'Đơn đã được duyệt.' : 'Đã gửi Admin duyệt tay.', 'success');
+                } catch (err) { showToast('Chưa gửi được đơn. ' + err.message, 'error'); }
+                return;
+            }
             const displayedAmount = getCurrentBuyAmountAndNote().amount;
             try {
                 await loadSalesPricing();
@@ -4408,10 +4579,6 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 status: 'pending',
                 createdAt: Date.now()
             };
-            const orders = getLocalStore('mln_purchase_orders', {});
-            orders[orderId] = orderObj;
-            setLocalStore('mln_purchase_orders', orders);
-
             try {
                 if (!isFirebaseReady || !db || !isVerifiedGoogleUser(currentUserEmail)) throw new Error('Cần đăng nhập Google và kết nối Firebase.');
                 const existing = await getDocFromServer(doc(db, 'purchase_orders', orderId));
@@ -4420,6 +4587,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 } else await setDoc(doc(db, 'purchase_orders', orderId), orderObj);
             } catch (err) { showToast('Chưa gửi được đơn. ' + keyErrorMessage(err), 'error'); return; }
 
+            watchOwnOrder(orderId);
             const fb = document.getElementById('buy-order-feedback');
             if (fb) {
                 fb.textContent = `✓ Đã gửi yêu cầu duyệt đơn (${orderId}) tới Quản trị viên!`;
@@ -4505,6 +4673,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
         window.closeAdminModal = function () {
             const modal = document.getElementById('admin-modal');
+            stopAdminOrders();
             if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
         };
 
@@ -4673,11 +4842,16 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 if (pan) pan.classList.toggle('hidden', t !== sub);
             });
             if (sub === 'settings') {
+                loadCheckoutSettings().then(fillCheckoutForm).catch(() => {
+                    const status = document.getElementById('checkout-settings-status');
+                    if (status) status.textContent = 'Chưa tải được cài đặt từ Firebase.';
+                });
                 loadSalesPricing().then(fillSalesPricingForm).catch(() => {
                     const status = document.getElementById('admin-sale-status');
                     if (status) status.textContent = 'Chưa tải được giá từ Firebase. Vui lòng thử lại.';
                 });
             }
+            if (sub === 'orders') { watchAdminOrders(); window.refreshAdminOrders(); }
             if (sub === 'support') {
                 renderAdminSupportPanel();
             }
@@ -4727,7 +4901,46 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             reader.readAsText(file);
         };
 
+        window.refreshAdminOrders = async function () {
+            const status = document.getElementById('admin-orders-status');
+            try {
+                if (!isAdminEmail(currentUserEmail) || !isVerifiedGoogleUser(currentUserEmail)) throw Error('Cần đăng nhập Google Admin.');
+                const snap = await getDocsFromServer(collection(db,'purchase_orders'));
+                const orders = {};
+                snap.forEach(d => { orders[d.id] = {...d.data(),id:d.id}; });
+                setLocalStore('mln_purchase_orders',orders); renderOrderRows(orders);
+                if (status) status.textContent = 'Đã cập nhật danh sách đơn.';
+            } catch (err) { if (status) status.textContent = 'Không tải được đơn. ' + keyErrorMessage(err); }
+        };
+        function renderOrderRows(ordersMap) {
+            // Render bảng Đơn hàng
+            const ordersTbody = document.getElementById('admin-orders-tbody');
+            const ordersArr = Object.values(ordersMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            const pendingCount = ordersArr.filter(o => o.status === 'pending').length;
+            const badge = document.getElementById('admin-pending-badge');
+            if (badge) {
+                badge.textContent = pendingCount;
+                badge.classList.toggle('hidden', pendingCount === 0);
+            }
+            if (ordersTbody) {
+                ordersTbody.innerHTML = ordersArr.length === 0
+                    ? '<tr><td colspan="4" class="py-8 text-center text-slate-400"><span data-ui-vi="Chưa có đơn hàng nào." data-ui-en="No orders yet.">Chưa có đơn hàng nào.</span></td></tr>'
+                    : ordersArr.map(o => `
+                        <tr>
+                            <td class="py-3 px-4 font-semibold">${escapeHtml(o.email)}</td>
+                            <td class="py-3 px-4">${Number(o.amount || 0).toLocaleString('vi-VN')}đ ${o.referralCode ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-[10px] font-bold">${escapeHtml(o.referralCode)}</span>` : ''}</td>
+                            <td class="py-3 px-4">${o.status === 'approved' ? '<span class="text-emerald-600 font-bold" data-ui-vi="Đã duyệt" data-ui-en="Approved">Đã duyệt</span>' : '<span class="text-amber-600 font-bold" data-ui-vi="Chờ duyệt" data-ui-en="Pending approval">Chờ duyệt</span>'}</td>
+                            <td class="py-3 px-4 text-right">
+                                ${o.status === 'pending' ? `<button onclick="window.approvePurchaseOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold" data-ui-vi="Duyệt &amp; Cấp Key" data-ui-en="Approve &amp; Issue Key">Duyệt & Cấp Key</button>` : '—'}
+                            </td>
+                        </tr>
+                    `).join('');
+            }
+
+        }
+
         async function renderAdminDashboard() {
+            watchAdminOrders();
             const keysMap = {};
             const ordersMap = getLocalStore('mln_purchase_orders', {});
             const refsMap = getReferralsMap();
@@ -4741,12 +4954,13 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     setLocalStore('mln_license_keys', keysMap);
                     const results = await Promise.allSettled([
                         getDocsFromServer(collection(db, 'activated_accounts')),
-                        getDocs(collection(db, 'purchase_orders')),
+                        getDocsFromServer(collection(db, 'purchase_orders')),
                         getDocs(collection(db, 'referral_codes')),
                         getDocs(collection(db, 'support_tickets'))
                     ]);
                     const empty = { forEach() {} };
                     const [aSnap, oSnap, rSnap, sSnap] = results.map(r => r.status === 'fulfilled' ? r.value : empty);
+                    if (results[1].status === 'fulfilled') Object.keys(ordersMap).forEach(k => delete ordersMap[k]);
                     if (results[2].status === 'fulfilled') Object.keys(refsMap).forEach(k => delete refsMap[k]);
                     kSnap.forEach(d => { keysMap[d.id] = d.data(); });
                     aSnap.forEach(d => {
@@ -4810,29 +5024,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     }).join('');
             }
 
-            // Render bảng Đơn hàng
-            const ordersTbody = document.getElementById('admin-orders-tbody');
-            const ordersArr = Object.values(ordersMap).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            const pendingCount = ordersArr.filter(o => o.status === 'pending').length;
-            const badge = document.getElementById('admin-pending-badge');
-            if (badge) {
-                badge.textContent = pendingCount;
-                badge.classList.toggle('hidden', pendingCount === 0);
-            }
-            if (ordersTbody) {
-                ordersTbody.innerHTML = ordersArr.length === 0
-                    ? '<tr><td colspan="4" class="py-8 text-center text-slate-400"><span data-ui-vi="Chưa có đơn hàng nào." data-ui-en="No orders yet.">Chưa có đơn hàng nào.</span></td></tr>'
-                    : ordersArr.map(o => `
-                        <tr>
-                            <td class="py-3 px-4 font-semibold">${escapeHtml(o.email)}</td>
-                            <td class="py-3 px-4">${Number(o.amount || 0).toLocaleString('vi-VN')}đ ${o.referralCode ? `<span class="px-1.5 py-0.5 rounded bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 text-[10px] font-bold">${escapeHtml(o.referralCode)}</span>` : ''}</td>
-                            <td class="py-3 px-4">${o.status === 'approved' ? '<span class="text-emerald-600 font-bold" data-ui-vi="Đã duyệt" data-ui-en="Approved">Đã duyệt</span>' : '<span class="text-amber-600 font-bold" data-ui-vi="Chờ duyệt" data-ui-en="Pending approval">Chờ duyệt</span>'}</td>
-                            <td class="py-3 px-4 text-right">
-                                ${o.status === 'pending' ? `<button onclick="window.approvePurchaseOrder('${escapeHtml(o.id)}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold" data-ui-vi="Duyệt &amp; Cấp Key" data-ui-en="Approve &amp; Issue Key">Duyệt & Cấp Key</button>` : '—'}
-                            </td>
-                        </tr>
-                    `).join('');
-            }
+            renderOrderRows(ordersMap);
 
             // Render bảng Mã giới thiệu
             const refsTbody = document.getElementById('admin-referrals-tbody');
@@ -5105,7 +5297,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             });
         };
 
-        window.saveBankConfig = function () {
+        window.saveBankConfig = async function () {
             const bankBin = String(document.getElementById('bank-bin-select')?.value || 'MB').trim();
             const accountNo = String(document.getElementById('bank-account-no')?.value || '').trim();
             const accountName = String(document.getElementById('bank-account-name')?.value || '').trim().toUpperCase();
@@ -5113,8 +5305,16 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 showToast('Vui lòng nhập đầy đủ Số tài khoản và Tên chủ tài khoản!', 'error');
                 return;
             }
-            setLocalStore('mln_bank_config', { bankBin, accountNo, accountName });
-            showToast('Đã lưu thông tin ngân hàng nhận tiền!', 'success');
+            if (!isFirebaseReady || !db || !isAdminEmail(currentUserEmail) || !isVerifiedGoogleUser(currentUserEmail)) {
+                showToast('Cần đăng nhập Google Admin và kết nối Firebase.', 'error'); return;
+            }
+            if (!/^\d{5,30}$/.test(accountNo)) { showToast('Số tài khoản không hợp lệ.', 'error'); return; }
+            try {
+                await setDoc(doc(db,'app_settings','payment_bank'), {bankBin,accountNo,accountName});
+                sharedPaymentBank = {bankBin,accountNo,accountName};
+                setLocalStore('mln_bank_config', sharedPaymentBank);
+                showToast('Đã lưu ngân hàng nhận tiền cho mọi thiết bị.', 'success');
+            } catch (err) { showToast('Chưa lưu được ngân hàng. ' + keyErrorMessage(err), 'error'); }
         };
 
         window.saveAutoPaymentConfig = function () {
@@ -5776,6 +5976,8 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
         // Khởi chạy hệ thống xác thực khi trang sẵn sàng
         initFirebaseServices();
         watchSalesPricing();
+        watchCheckoutSettings();
+        watchPaymentBank();
 
         // Đồng bộ Kho Tài Liệu Đại Học từ Firebase Firestore
         const FORUM_REPORT_CATEGORIES = {
@@ -8435,6 +8637,8 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             }
         })();
     </script>
+<a data-zalo-support hidden target="_blank" rel="noopener noreferrer" style="position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));left:12px;z-index:1001;padding:9px 13px;border-radius:999px;background:#0068ff;color:white;font:700 13px system-ui;text-decoration:none;box-shadow:0 3px 12px #0004">Hỗ trợ Zalo ↗</a>
+<style>[data-zalo-support][hidden]{display:none!important} @media(max-width:1023px){body > a[data-zalo-support]{bottom:calc(8rem + env(safe-area-inset-bottom))!important}}</style>
 <script>window.preparePublicLanding?.();</script>
 </body>
 </html>
