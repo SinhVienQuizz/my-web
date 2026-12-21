@@ -823,7 +823,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                         🔑 Nhập mã Key
                     </button>
                     <button id="gate-tab-buy" onclick="window.switchGateSubTab('buy')" class="py-2 px-3 rounded-xl text-xs font-bold text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all">
-                        💳 Mua Key (60K)
+                        💳 Mua Key
                     </button>
                 </div>
 
@@ -841,7 +841,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
                     <div class="text-center">
                         <button onclick="window.switchGateSubTab('buy')" class="text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline">
-                            Chưa có mã Key? Mua trực tiếp tại đây (giảm còn 50.000đ khi có mã giới thiệu) →
+                            Chưa có mã Key? Mua trực tiếp tại đây →
                         </button>
                     </div>
                 </div>
@@ -851,7 +851,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     <div class="p-4 rounded-2xl bg-gradient-to-br from-primary-50 to-indigo-50 dark:from-primary-950/50 dark:to-indigo-950/40 border border-primary-200 dark:border-primary-800/70">
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <span class="text-xs font-bold uppercase tracking-wider text-primary-700 dark:text-primary-300">Gói Mở Khóa Trọn Bộ Đa Môn</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Vĩnh viễn</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-500 text-white">Theo thời hạn Key</span>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-300 mb-3">Mở khóa toàn bộ <strong>các chương trình ôn tập môn học đại cương và hơn thế nữa</strong> theo Gmail của bạn.</p>
                         <div class="flex items-baseline justify-between pt-2 border-t border-primary-200/70 dark:border-primary-800/60">
@@ -865,7 +865,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
                     <!-- Ô nhập mã giới thiệu -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Mã giới thiệu (Giảm ngay 10.000đ còn 50.000đ)</label>
+                        <label id="buy-ref-label" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1.5">Mã giới thiệu (nếu có)</label>
                         <div class="flex gap-2">
                             <input type="text" id="buy-ref-input" oninput="window.onReferralInputLive()" onkeydown="if(event.key==='Enter') window.applyReferralCode()" placeholder="Nhập mã giới thiệu (nếu có)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-primary-500">
                             <button onclick="window.applyReferralCode()" class="px-4 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-bold transition-colors shrink-0">
@@ -1158,7 +1158,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 <div id="admin-panel-referrals" class="hidden space-y-4">
                     <div class="p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/70 space-y-3">
                         <div>
-                            <p class="text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">Tạo mã giới thiệu mới (Khách giảm 10K còn 50K)</p>
+                            <p class="text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">Tạo mã giới thiệu mới</p>
                             <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Nhập tỷ lệ hoa hồng (%). Khi duyệt đơn, hoa hồng được tính trên số tiền của đơn sau giảm giá.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
@@ -1249,11 +1249,28 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
                 <!-- TAB ADMIN 4: CÀI ĐẶT NGÂN HÀNG VIETQR & GMAIL ADMIN -->
                 <div id="admin-panel-settings" class="hidden space-y-5">
+                    <section class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-3">
+                        <div>
+                            <h3 class="font-bold text-indigo-700 dark:text-indigo-300">Giá bán Key</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Giá áp dụng chung cho khách trên mọi thiết bị. Đơn đã gửi giữ nguyên số tiền.</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex flex-col gap-1 text-sm font-semibold">Giá thường (đ)
+                                <input id="admin-sale-base" type="number" inputmode="numeric" min="1" max="1000000000" step="1" value="60000" class="min-w-0 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                            </label>
+                            <label class="flex flex-col gap-1 text-sm font-semibold">Giá khi dùng mã giới thiệu (đ)
+                                <input id="admin-sale-referral" type="number" inputmode="numeric" min="1" max="1000000000" step="1" value="50000" class="min-w-0 w-full px-3 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                            </label>
+                        </div>
+                        <p id="admin-sale-preview" class="text-xs text-slate-600 dark:text-slate-300" aria-live="polite"></p>
+                        <button type="button" id="admin-sale-save" onclick="window.saveSalesPricing()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm">Lưu giá bán</button>
+                        <p id="admin-sale-status" class="text-xs" aria-live="polite"></p>
+                    </section>
                     <!-- Cấu hình Tài khoản Ngân hàng nhận tiền VietQR -->
                     <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/70 space-y-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-400" data-ui-vi="Cài đặt Tài khoản Ngân hàng nhận tiền (Tự tạo mã VietQR)" data-ui-en="Payout bank account (automatic VietQR)">Cài đặt Tài khoản Ngân hàng nhận tiền (Tự tạo mã VietQR)</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-ui-vi="Khi khách bấm Mua Key, web sẽ tự tạo mã QR chuyển khoản đúng 60.000đ (hoặc 50.000đ nếu có mã GT) vào tài khoản này." data-ui-en="When a customer buys a key, the website creates a QR payment for VND 60,000 (or VND 50,000 with a referral code) to this account.">Khi khách bấm &quot;Mua Key&quot;, web sẽ tự tạo mã QR chuyển khoản đúng 60.000đ (hoặc 50.000đ nếu có mã GT) vào tài khoản này.</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5" data-ui-vi="Mã QR chuyển khoản sử dụng giá bán Key đã cấu hình." data-ui-en="The payment QR uses the configured key price.">Mã QR chuyển khoản sử dụng giá bán Key đã cấu hình.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                             <select id="bank-bin-select" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -1666,9 +1683,6 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
         // ==========================================
         // 1. DỮ LIỆU MÔN HỌC & CÂU HỎI (SUBJECTS)
         // ==========================================
-        const BASE_PRICE_VND = 60000;
-        const DISCOUNT_VND = 10000;
-
         const SUBJECTS = Object.create(null);
         let SUBJECT_META = Object.create(null);
         const SUBJECT_LOAD_PROMISES = new Map();
@@ -3495,6 +3509,98 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             return Boolean(isAdminAuthenticated && cleanEmail && cleanEmail === currentUserEmail && isConfiguredAdminEmail(cleanEmail));
         }
 
+        const DEFAULT_SALES_PRICING = Object.freeze({ basePrice: 60000, referralPrice: 50000 });
+        let salesPricing = { ...DEFAULT_SALES_PRICING };
+        let salesPricingReady = false;
+        let salesPricingUnsubscribe = null;
+        function validSalesPricing(p) {
+            return Number.isSafeInteger(p?.basePrice) && Number.isSafeInteger(p?.referralPrice) &&
+                p.basePrice >= 1 && p.basePrice <= 1000000000 &&
+                p.referralPrice >= 1 && p.referralPrice <= p.basePrice;
+        }
+        function formatSaleVnd(n) { return Number(n).toLocaleString('vi-VN') + 'đ'; }
+        function applySalesPricingSnapshot(snap) {
+            const next = snap.exists() ? snap.data() : DEFAULT_SALES_PRICING;
+            if (!validSalesPricing(next)) throw new Error('Cấu hình giá bán không hợp lệ.');
+            const changed = salesPricing.basePrice !== next.basePrice || salesPricing.referralPrice !== next.referralPrice;
+            salesPricing = { basePrice: next.basePrice, referralPrice: next.referralPrice };
+            salesPricingReady = true;
+            if (changed && !document.getElementById('gate-panel-buy')?.classList.contains('hidden')) {
+                const feedback = document.getElementById('buy-order-feedback');
+                if (feedback) {
+                    feedback.textContent = 'Giá vừa thay đổi. Vui lòng kiểm tra số tiền trước khi chuyển khoản. Nếu đã chuyển, hãy liên hệ Admin.';
+                    feedback.classList.remove('hidden');
+                }
+            }
+            renderSalesPricing();
+        }
+        function renderSalesPricing() {
+            const original = document.getElementById('buy-original-price');
+            if (original) original.textContent = formatSaleVnd(salesPricing.basePrice);
+            const label = document.getElementById('buy-ref-label');
+            if (label) label.textContent = 'Mã giới thiệu (giảm ' + formatSaleVnd(salesPricing.basePrice - salesPricing.referralPrice) + ')';
+            const submit = document.getElementById('btn-submit-order');
+            const manual = document.getElementById('btn-manual-check-bank');
+            if (submit) submit.disabled = !salesPricingReady;
+            if (manual) manual.disabled = !salesPricingReady;
+            if (!document.getElementById('gate-panel-buy')?.classList.contains('hidden')) refreshBuyQrDisplay();
+        }
+        async function loadSalesPricing() {
+            if (!isFirebaseReady || !db) throw new Error('Chưa kết nối Firebase.');
+            const snap = await getDocFromServer(doc(db, 'app_settings', 'sales_pricing'));
+            applySalesPricingSnapshot(snap);
+            return salesPricing;
+        }
+        function watchSalesPricing() {
+            if (!isFirebaseReady || !db || salesPricingUnsubscribe) return;
+            salesPricingUnsubscribe = onSnapshot(doc(db, 'app_settings', 'sales_pricing'), { includeMetadataChanges: true }, snap => {
+                if (snap.metadata?.fromCache || snap.metadata?.hasPendingWrites) return;
+                try { applySalesPricingSnapshot(snap); }
+                catch (err) { salesPricingReady = false; renderSalesPricing(); console.warn('Sales pricing:', err); }
+            }, err => {
+                salesPricingReady = false;
+                renderSalesPricing();
+                console.warn('Sales pricing listener:', err);
+            });
+        }
+        function fillSalesPricingForm() {
+            const base = document.getElementById('admin-sale-base');
+            const ref = document.getElementById('admin-sale-referral');
+            if (base) base.value = salesPricing.basePrice;
+            if (ref) ref.value = salesPricing.referralPrice;
+            previewSalesPricing();
+        }
+        function previewSalesPricing() {
+            const p = { basePrice: Number(document.getElementById('admin-sale-base')?.value),
+                referralPrice: Number(document.getElementById('admin-sale-referral')?.value) };
+            const el = document.getElementById('admin-sale-preview');
+            if (el) el.textContent = validSalesPricing(p)
+                ? 'Khách có mã được giảm ' + formatSaleVnd(p.basePrice - p.referralPrice) + '.'
+                : 'Nhập số nguyên dương; giá có mã không được cao hơn giá thường.';
+        }
+        window.saveSalesPricing = async function () {
+            const status = document.getElementById('admin-sale-status');
+            const button = document.getElementById('admin-sale-save');
+            const p = { basePrice: Number(document.getElementById('admin-sale-base')?.value),
+                referralPrice: Number(document.getElementById('admin-sale-referral')?.value) };
+            const message = text => { if (status) status.textContent = text; };
+            if (!isFirebaseReady || !db || !isAdminEmail(currentUserEmail) || !isVerifiedGoogleUser(currentUserEmail)) {
+                message('Cần đăng nhập Google Admin và kết nối Firebase.'); return;
+            }
+            if (!validSalesPricing(p)) { message('Giá không hợp lệ. Giá có mã phải nhỏ hơn hoặc bằng giá thường.'); return; }
+            if (button) button.disabled = true;
+            try {
+                await setDoc(doc(db, 'app_settings', 'sales_pricing'), { ...p, updatedAt: Date.now(), updatedBy: currentUserEmail });
+                salesPricing = p;
+                salesPricingReady = true;
+                renderSalesPricing();
+                message('Đã lưu giá bán trên Firebase.');
+                showToast('Đã cập nhật giá bán Key.', 'success');
+            } catch (err) { message('Chưa lưu được giá. ' + keyErrorMessage(err)); }
+            finally { if (button) button.disabled = false; }
+        };
+        ['admin-sale-base', 'admin-sale-referral'].forEach(id => document.getElementById(id)?.addEventListener('input', previewSalesPricing));
+
         function getBankConfig() {
             const saved = getLocalStore('mln_bank_config', null);
             return (saved && saved.accountNo) ? saved : DEFAULT_BANK_CONFIG;
@@ -4049,6 +4155,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 if (issuedBox) issuedBox.classList.add('hidden');
                 if (statusBox) statusBox.classList.remove('hidden');
                 refreshBuyQrDisplay();
+                loadSalesPricing().catch(err => { salesPricingReady = false; renderSalesPricing(); console.warn('Load sales pricing:', err); });
                 startAutoPaymentPolling();
             } else if (paymentPollTimer) {
                 clearInterval(paymentPollTimer);
@@ -4126,7 +4233,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             if (found) {
                 appliedReferralCode = code;
                 if (st) {
-                    st.textContent = `✓ Đã áp dụng mã ${code} — Giảm ngay 10.000đ (còn 50.000đ)!`;
+                    st.textContent = `✓ Đã áp dụng mã ${code} — Còn ${formatSaleVnd(salesPricing.referralPrice)}!`;
                     st.className = 'text-xs font-bold text-emerald-600 dark:text-emerald-400 mt-1.5';
                     st.classList.remove('hidden');
                 }
@@ -4142,7 +4249,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
         };
 
         function getCurrentBuyAmountAndNote() {
-            const amount = appliedReferralCode ? (BASE_PRICE_VND - DISCOUNT_VND) : BASE_PRICE_VND;
+            const amount = appliedReferralCode ? salesPricing.referralPrice : salesPricing.basePrice;
             const prefix = (currentUserEmail.split('@')[0] || 'USER').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 14);
             if (!buySessionCode) buySessionCode = 'ORD' + Math.floor(100000 + Math.random() * 900000);
             const note = `KEY ${buySessionCode} ${prefix}${appliedReferralCode ? ' ' + appliedReferralCode : ''}`;
@@ -4159,7 +4266,13 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const noteEl = document.getElementById('buy-transfer-note');
             const qrWrap = document.getElementById('buy-qr-image-wrap');
 
-            if (origEl) origEl.classList.toggle('hidden', !appliedReferralCode);
+            if (!salesPricingReady) {
+                if (finalEl) finalEl.textContent = 'Đang xác minh giá…';
+                if (amtEl) amtEl.textContent = 'Chưa xác minh';
+                if (qrWrap) qrWrap.textContent = 'Vui lòng kết nối mạng để tải giá và mã QR.';
+                return;
+            }
+            if (origEl) origEl.classList.toggle('hidden', !appliedReferralCode || salesPricing.basePrice === salesPricing.referralPrice);
             if (finalEl) finalEl.textContent = amount.toLocaleString('vi-VN') + 'đ';
             if (amtEl) amtEl.textContent = amount.toLocaleString('vi-VN') + 'đ';
             if (noteEl) noteEl.textContent = note;
@@ -4207,6 +4320,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
         window.checkBankPaymentNow = async function (isManual = false) {
             if (isCheckingPayment || latestAutoIssuedKey || !currentUserEmail) return;
+            if (!salesPricingReady) { if (isManual) showToast('Chưa xác minh được giá bán.', 'warning'); return; }
             const autoCfg = getAutoConfig();
             if (!autoCfg.bankApiToken) {
                 if (isManual) showToast('Chưa cấu hình đường link kiểm tra ngân hàng!', 'warning');
@@ -4276,6 +4390,13 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
         window.submitPurchaseOrder = async function () {
             if (!currentUserEmail) return;
+            const displayedAmount = getCurrentBuyAmountAndNote().amount;
+            try {
+                await loadSalesPricing();
+                if (displayedAmount !== getCurrentBuyAmountAndNote().amount) {
+                    showToast('Giá đã thay đổi. Vui lòng kiểm tra lại trước khi gửi đơn.', 'warning'); return;
+                }
+            } catch (err) { showToast('Chưa xác minh được giá bán. Vui lòng thử lại.', 'error'); return; }
             const { amount, note } = getCurrentBuyAmountAndNote();
             const orderId = buySessionCode || ('ORD' + Date.now());
             const orderObj = {
@@ -4551,6 +4672,12 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 }
                 if (pan) pan.classList.toggle('hidden', t !== sub);
             });
+            if (sub === 'settings') {
+                loadSalesPricing().then(fillSalesPricingForm).catch(() => {
+                    const status = document.getElementById('admin-sale-status');
+                    if (status) status.textContent = 'Chưa tải được giá từ Firebase. Vui lòng thử lại.';
+                });
+            }
             if (sub === 'support') {
                 renderAdminSupportPanel();
             }
@@ -4803,8 +4930,9 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 let referralRef = null, referralData = null, commission = null;
                 const order = orderSnap?.exists() ? orderSnap.data() : null;
                 if (order) {
-                    const expected = order.referralCode ? BASE_PRICE_VND - DISCOUNT_VND : BASE_PRICE_VND;
-                    if (Number(order.amount) !== expected) throw new Error('Số tiền đơn không khớp giá. Kiểm tra đơn trước khi duyệt.');
+                    // Honor the price recorded when the order was submitted, even after a price change.
+                    if (!Number.isSafeInteger(order.amount) || order.amount < 1 || order.amount > 1000000000)
+                        throw new Error('Số tiền đơn không hợp lệ. Kiểm tra giao dịch trước khi duyệt.');
                     if (order.referralCode) {
                         referralRef = doc(db, 'referral_codes', order.referralCode);
                         const referralSnap = await tx.get(referralRef);
@@ -5647,6 +5775,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
         // Khởi chạy hệ thống xác thực khi trang sẵn sàng
         initFirebaseServices();
+        watchSalesPricing();
 
         // Đồng bộ Kho Tài Liệu Đại Học từ Firebase Firestore
         const FORUM_REPORT_CATEGORIES = {
