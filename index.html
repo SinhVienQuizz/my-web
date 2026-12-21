@@ -478,6 +478,30 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 }
 
 </style>
+<style>
+        .feedback-toggle { display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid #64748b55; border-radius:12px; cursor:pointer; min-height:44px; font-size:14px; font-weight:600; }
+        .feedback-toggle input { width:19px; height:19px; flex:none; accent-color:#4f46e5; }
+        .feedback-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+        .feedback-actions button { background:#4f46e5; color:white; border-radius:12px; padding:10px 14px; min-height:44px; font-size:14px; font-weight:700; }
+        #study-quiz-dialog .feedback-hero { background:linear-gradient(120deg,#4f46e5,#6d28d9); color:white; padding:clamp(20px,4vw,34px); border-radius:22px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px; margin:16px 0; }
+        #study-quiz-dialog .feedback-hero h2 { font-size:clamp(23px,3.5vw,34px); font-weight:800; margin:8px 0; overflow-wrap:anywhere; }
+        #study-quiz-dialog .feedback-hero span { display:inline-block; border-radius:20px; background:#ffffff26; padding:5px 10px; font-size:12px; font-weight:700; }
+        #study-quiz-dialog .feedback-hero p { color:#e0e7ff; font-size:14px; }
+        #study-quiz-dialog .feedback-hero button { background:white; color:#4338ca; }
+        #study-quiz-dialog .feedback-hero button + button { background:#312e81aa; color:white; border:1px solid #ffffff55; }
+        #study-quiz-dialog .feedback-stats > div:nth-child(3) strong { color:#34d399; }
+        #study-quiz-dialog .feedback-stats > div:nth-child(4) strong { color:#fb7185; }
+        #study-quiz-dialog .feedback-bank { border:1px solid #334155; background:#141e2e; border-radius:16px; padding:16px; display:grid; gap:10px; }
+        #study-quiz-dialog .feedback-bank h3 { color:#f8fafc; font-weight:700; }
+        #study-quiz-dialog .feedback-bank p { color:#a9b8cc; font-size:14px; }
+        #study-quiz-dialog .feedback-toggle { margin:12px 0; }
+        @media(max-width:640px) {
+            .feedback-actions button { width:100%; }
+            #study-quiz-dialog .feedback-hero { padding:18px; }
+            #study-quiz-dialog .feedback-hero .feedback-actions { width:100%; }
+        }
+
+</style>
 </head>
 <body class="lp-open bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-primary-500 selection:text-white">
 <section id="public-landing" aria-label="Trang chủ Ôn Luyện">
@@ -2411,6 +2435,11 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 const questionIds = new Set(subject.questions
                     .filter(q => String(q.ch) === chapterId)
                     .map(q => String(q.id)));
+                for (const [key] of deferredPracticeAttempts) {
+                    const parts = key.split(':');
+                    if (parts[0] === (window.getFeedbackAccount?.() || '') && parts[1] === subjectId &&
+                        (parts[2] === 'all' || parts[2] === chapterId)) deferredPracticeAttempts.delete(key);
+                }
                 questionIds.forEach(id => { delete progress.answered[id]; });
                 progress.wrongIds = progress.wrongIds.filter(id => !questionIds.has(String(id)));
                 saveProgress();
@@ -2428,6 +2457,70 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             });
         }
 
+        // Deferred feedback is isolated from saved progress until the attempt is submitted.
+        const deferredPracticeAttempts = new Map();
+        function feedbackText(vi, en) {
+            return localStorage.getItem('mln_ui_language') === 'en' ? en : vi;
+        }
+        function feedbackPreference(key, fallback = false) {
+            try { const v = localStorage.getItem(key); return v === null ? fallback : v === 'true'; }
+            catch (_) { return fallback; }
+        }
+        function setFeedbackPreference(key, value) {
+            try { localStorage.setItem(key, String(value)); } catch (_) {}
+        }
+        function practiceFeedbackKey() {
+            return [window.getFeedbackAccount?.() || '', currentSubjectId, practiceState.chapter, practiceState.set].join(':');
+        }
+        function deferredPracticeEnabled() { return feedbackPreference('mln_deferred_practice_v17'); }
+        function practiceFeedbackAttempt() {
+            const key = practiceFeedbackKey();
+            if (!deferredPracticeAttempts.has(key)) deferredPracticeAttempts.set(key, { answers: {}, submitted: false });
+            return deferredPracticeAttempts.get(key);
+        }
+        window.changePracticeFeedback = function (enabled) {
+            const key = practiceFeedbackKey(), attempt = deferredPracticeAttempts.get(key);
+            if (!enabled && attempt && !attempt.submitted && Object.keys(attempt.answers).length &&
+                !confirm(feedbackText('Bỏ lượt đang làm để đổi chế độ?', 'Discard this attempt to change feedback mode?'))) {
+                renderCurrentTab(); return;
+            }
+            if (!enabled) deferredPracticeAttempts.delete(key);
+            setFeedbackPreference('mln_deferred_practice_v17', enabled);
+            renderCurrentTab();
+        };
+        window.finishDeferredPractice = function () {
+            if (!deferredPracticeEnabled()) return;
+            const a = practiceFeedbackAttempt(), list = getFilteredPracticeList();
+            if (a.submitted || !list.length) return;
+            const missing = list.filter(q => a.answers[q.id] === undefined).length;
+            if (!confirm(feedbackText('Hoàn thành lượt ôn?', 'Finish this practice attempt?') +
+                (missing ? ' ' + feedbackText('Câu chưa trả lời: ', 'Unanswered: ') + missing : ''))) return;
+            const prog = getSubjProgress();
+            for (const q of list) {
+                const answer = a.answers[q.id];
+                if (answer === undefined) continue;
+                prog.answered[q.id] = answer;
+                prog.wrongIds = prog.wrongIds.filter(id => id !== q.id);
+                if (answer !== q.ans) prog.wrongIds.push(q.id);
+            }
+            a.submitted = true;
+            saveProgress(); renderCurrentTab();
+        };
+        window.retryDeferredPractice = function () {
+            deferredPracticeAttempts.delete(practiceFeedbackKey());
+            practiceState.currentIndex = 0; renderCurrentTab();
+        };
+        function practiceFeedbackControls(list, attempt) {
+            if (!attempt) return '';
+            const count = list.filter(q => attempt.answers[q.id] !== undefined).length;
+            const correct = list.filter(q => attempt.answers[q.id] === q.ans).length;
+            return '<div class="feedback-actions"><span>' +
+                (attempt.submitted ? feedbackText('Kết quả · Đúng ', 'Results · Correct ') + correct + '/' + list.length
+                 : feedbackText('Đã chọn ', 'Answered ') + count + '/' + list.length) + '</span>' +
+                '<button type="button" onclick="window.' + (attempt.submitted ? 'retryDeferredPractice' : 'finishDeferredPractice') + '()">' +
+                (attempt.submitted ? feedbackText('Làm lượt mới', 'Try again') : feedbackText('Hoàn thành và xem kết quả', 'Finish and view results')) + '</button></div>';
+        }
+
         function renderPractice(container) {
             const subj = getSubject();
             const prog = getSubjProgress();
@@ -2440,12 +2533,14 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 return;
             }
 
-            const userAns = prog.answered[q.id];
-            const hasAnswered = userAns !== undefined;
+            const attempt = deferredPracticeEnabled() ? practiceFeedbackAttempt() : null;
+            const userAns = attempt ? attempt.answers[q.id] : prog.answered[q.id];
+            const hasAnswered = attempt ? attempt.submitted : userAns !== undefined;
             const letters = ['A', 'B', 'C', 'D'];
 
             const optsHtml = q.opts.map((opt, idx) => {
                 let cls = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-primary-400';
+                if (attempt && !attempt.submitted && userAns === idx) cls = 'border-primary-500 bg-primary-50 dark:bg-primary-950/50';
                 if (hasAnswered) {
                     if (idx === q.ans) cls = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-900 dark:text-emerald-100 font-semibold';
                     else if (idx === userAns) cls = 'border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-900 dark:text-rose-100';
@@ -2460,10 +2555,11 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             }).join('');
 
             const gridBtns = list.map((item, idx) => {
-                const ans = prog.answered[item.id];
+                const ans = attempt ? attempt.answers[item.id] : prog.answered[item.id];
                 let btnCls = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
                 if (ans !== undefined) {
-                    btnCls = ans === item.ans ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white';
+                    btnCls = attempt && !attempt.submitted ? 'bg-primary-600 text-white' :
+                        (ans === item.ans ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white');
                 }
                 if (idx === practiceState.currentIndex) btnCls += ' ring-2 ring-primary-500 ring-offset-1 dark:ring-offset-slate-900';
                 return `<button onclick="window.jumpPracticeQuestion(${idx})" class="h-9 rounded-lg text-xs font-bold transition-all ${btnCls}">${idx + 1}</button>`;
@@ -2482,11 +2578,13 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                                 <option value="main" ${practiceState.set === 'main' ? 'selected' : ''}>Bộ đề cương chính (${subj.questions.filter(x => x.set === 'main').length})</option>
                                 <option value="sup" ${practiceState.set === 'sup' ? 'selected' : ''}>Bộ câu bổ sung (${subj.questions.filter(x => x.set === 'sup').length})</option>
                             </select>
+                            <label class="feedback-toggle"><input type="checkbox" ${deferredPracticeEnabled() ? 'checked' : ''} onchange="window.changePracticeFeedback(this.checked)"><span>${feedbackText('Hiện đáp án đúng và sai sau khi hoàn thành', 'Show correct and incorrect answers after completion')}</span></label>
                             <button onclick="openGridDrawer()" class="lg:hidden px-3 py-2 rounded-xl bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400 text-xs font-bold">
                                 Bảng câu (${practiceState.currentIndex + 1}/${list.length})
                             </button>
                         </div>
 
+                        ${practiceFeedbackControls(list, attempt)}
                         <div class="p-5 sm:p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="px-3 py-1 rounded-full text-xs font-bold bg-primary-50 dark:bg-primary-950 text-primary-600 dark:text-primary-400">
@@ -2501,7 +2599,9 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 
                             ${hasAnswered ? `
                                 <div class="p-3.5 rounded-2xl text-xs sm:text-sm font-semibold ${userAns === q.ans ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300'}">
-                                    ${userAns === q.ans ? '✓ Chính xác! Bạn đã chọn đúng đáp án.' : `✕ Chưa chính xác. Đáp án đúng là ${letters[q.ans]}.`}
+                                    ${userAns === undefined ? feedbackText('Chưa trả lời. Đáp án đúng là ', 'Unanswered. Correct answer is ') + letters[q.ans] :
+                                        userAns === q.ans ? feedbackText('✓ Chính xác! Bạn đã chọn đúng đáp án.', '✓ Correct answer.') :
+                                        feedbackText('✕ Chưa chính xác. Đáp án đúng là ', '✕ Incorrect. Correct answer is ') + letters[q.ans]}
                                 </div>
                             ` : ''}
 
@@ -2549,6 +2649,13 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             const subj = getSubject();
             const q = subj.questions.find(x => x.id === qId);
             if (!q) return;
+            if (deferredPracticeEnabled()) {
+                const a = practiceFeedbackAttempt();
+                if (!a.submitted && getFilteredPracticeList().some(item => item.id === qId) && optIdx >= 0 && optIdx < q.opts.length) {
+                    a.answers[qId] = optIdx; renderCurrentTab();
+                }
+                return;
+            }
             const prog = getSubjProgress();
             prog.answered[qId] = optIdx;
             if (optIdx !== q.ans) {
@@ -2596,6 +2703,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                                 <span class="block text-[11px] text-slate-500 dark:text-slate-400">Trộn ngẫu nhiên vị trí các đáp án trong mỗi câu hỏi (mặc định bật)</span>
                             </div>
                         </label>
+                        <label class="feedback-toggle"><input type="checkbox" id="exam-show-review" checked><span>${feedbackText('Hiện đáp án đúng và sai sau khi hoàn thành', 'Show correct and incorrect answers after completion')}</span></label>
                         <button onclick="window.startNewExam()" class="w-full py-3.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-extrabold text-sm sm:text-base shadow-lg shadow-primary-600/25 transition-all">
                             Bắt đầu tính giờ làm bài →
                         </button>
@@ -2691,7 +2799,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                             <button onclick="window.resetExamToSetup()" class="px-6 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-bold text-sm">Thi đề mới</button>
                         </div>
                     </div>
-                    <div class="space-y-3">${reviewHtml}</div>
+                    <div class="space-y-3">${examState.showReview === false ? '' : reviewHtml}</div>
                 </div>
             `;
         }
@@ -2735,6 +2843,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 count: pool.length,
                 durationMin: mins,
                 shuffleOpts,
+                showReview: document.getElementById('exam-show-review')?.checked !== false,
                 questions: pool,
                 answers: {},
                 currentIndex: 0,
@@ -2997,6 +3106,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
 
         let app = null, auth = null, db = null, isFirebaseReady = false;
         let currentUserEmail = '';
+        window.getFeedbackAccount = () => currentUserEmail;
         let currentUserName = '';
         let isAdminAuthenticated = false;
         let appliedReferralCode = null;
@@ -7576,6 +7686,72 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             }
         });
 
+        function wsFeedbackKey() { return (wsStudyKey() || '') + ':feedback-v17'; }
+        function wsFeedbackToggle() {
+            const checked = feedbackPreference(wsFeedbackKey());
+            return '<label class="feedback-toggle"><input type="checkbox" ' + (checked ? 'checked' : '') +
+                ' onchange="window.wsChangeFeedback(this.checked)"><span>' +
+                wsT('Hiện đáp án đúng và sai sau khi hoàn thành', 'Show correct and incorrect answers after completion') + '</span></label>';
+        }
+        window.wsChangeFeedback = function (enabled) {
+            const s = wsStudySession;
+            if (s && !s.submitted && (Object.keys(s.answers || {}).length || Object.keys(s.written || {}).length) &&
+                !confirm(wsT('Bỏ lượt đang làm để đổi chế độ?', 'Discard this attempt to change feedback mode?'))) {
+                wsStudyRender(); return;
+            }
+            setFeedbackPreference(wsFeedbackKey(), enabled);
+            if (wsStudyMode === 'practice') { wsStudyStop(); wsStudyChoose('practice'); return; }
+            wsStudyRender();
+        };
+        function wsFeedbackFinish() {
+            const s = wsStudySession, quiz = studyQuizState.quiz;
+            if (!s || !quiz || s.mode !== 'practice' || s.submitted) return;
+            const missing = s.ids.filter(i => s.answers[i] === undefined || s.answers[i] === '').length;
+            if (!confirm(wsT('Hoàn thành lượt ôn?', 'Finish this practice attempt?') +
+                (missing ? ' ' + wsT('Câu chưa trả lời: ', 'Unanswered: ') + missing : ''))) return;
+            const p = wsStudyProgress();
+            let correct = 0, graded = 0;
+            for (const i of s.ids) {
+                const q = quiz.questions[i], answer = s.answers[i];
+                if (wsStudyGraded(q)) { graded++; if (answer === q.correctIndex) correct++; }
+                if (answer === undefined || answer === '') continue;
+                p.answers[i] = wsStudyGraded(q) ? answer : -2;
+                p.wrong = p.wrong.filter(n => n !== i);
+                if (wsStudyGraded(q) && answer !== q.correctIndex) p.wrong.push(i);
+            }
+            s.result = { correct, graded }; s.submitted = true; s.reviewing = false;
+            wsStudySave(p); wsStudyRender();
+        }
+        function wsFeedbackResult(s, t) {
+            return '<div class="ws-study-box"><h3>' + t('Kết quả', 'Results') + '</h3><p>' +
+                t('Đúng', 'Correct') + ' ' + s.result.correct + '/' + s.result.graded + '</p><p>' +
+                t('Câu chưa có đáp án tự chấm', 'Questions without automatic grading') + ' ' +
+                (s.ids.length - s.result.graded) + '</p><div class="ws-study-nav">' +
+                (s.showReview ? '<button type="button" data-study-action="ws-study-review">' + t('Xem đáp án đúng và sai', 'Review answers') + '</button>' : '') +
+                '<button type="button" data-study-action="ws-study-mode-dashboard">' + t('Về tổng quan', 'Back to overview') + '</button></div></div>';
+        }
+        function wsFeedbackHeader(quiz, t) {
+            return '<section class="feedback-hero feedback-hero-compact"><div><span>' +
+                t('Không gian ôn tập', 'Study workspace') + '</span><h2>' + wsEsc(quiz.title) + '</h2><p>' +
+                t('Ôn luyện, thi thử và xem lại câu hỏi trong đề.', 'Practice, take exams and review questions in this quiz.') +
+                '</p></div></section>';
+        }
+        function wsFeedbackDashboard(quiz, stats, t) {
+            const pct = stats.total ? Math.round(stats.answered * 100 / stats.total) : 0;
+            return '<section class="feedback-hero"><div><span>' + t('Không gian ôn tập', 'Study workspace') +
+                ' · ' + stats.total + ' ' + t('câu', 'questions') + '</span><h2>' + wsEsc(quiz.title) +
+                '</h2><p>' + t('Theo dõi tiến độ, ôn luyện và thi thử từ đề của bạn.', 'Track progress, practice and take mock exams with your quiz.') +
+                '</p></div><div class="feedback-actions"><button type="button" data-study-action="ws-study-mode-practice">' +
+                t('Bắt đầu ôn luyện', 'Start practice') + '</button><button type="button" data-study-action="ws-study-mode-exam">' +
+                t('Thi thử', 'Mock exam') + '</button></div></section><div class="ws-stat-grid feedback-stats">' +
+                [[t('Tổng số câu hỏi','Questions'),stats.total],[t('Đã hoàn thành','Completed'),stats.answered+' ('+pct+'%)'],
+                 [t('Trả lời đúng','Correct'),stats.correct],[t('Câu cần ôn lại','To review'),stats.wrong]].map(([label,value]) =>
+                    '<div><p>' + label + '</p><strong>' + value + '</strong></div>').join('') + '</div>' +
+                '<section class="feedback-bank"><h3>' + t('Ôn tập đề này', 'Practice this quiz') + '</h3><p>' +
+                t('Toàn bộ câu hỏi trong tài liệu', 'All questions in the document') + '</p>' +
+                wsFeedbackToggle() + '</section>';
+        }
+
         // Study modes for a personal or explicitly shared quiz.
         let wsStudyScope = '', wsStudyMode = 'dashboard', wsStudySession = null, wsStudyTimer = null, wsStudySearchLimit = 100;
         const wsModes = [
@@ -7602,6 +7778,8 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
         }
         function wsStudyStop() { if (wsStudyTimer) clearInterval(wsStudyTimer); wsStudyTimer = null; wsStudySession = null; }
         function wsStudyCanLeave() {
+            if (wsStudySession?.deferred && !wsStudySession.submitted && Object.keys(wsStudySession.answers || {}).length &&
+                !confirm(wsT('Bỏ lượt ôn đang làm?', 'Discard the current practice attempt?'))) return false;
             if (wsStudySession?.mode === 'exam' && !wsStudySession.submitted &&
                 !confirm(wsT('Bỏ lượt thi đang làm?', 'Discard the current exam attempt?'))) return false;
             wsStudyStop(); return true;
@@ -7656,7 +7834,9 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 let ids = mode === 'wrong' ? [...p.wrong] : quiz.questions.map((_,i)=>i);
                 ids = ids.filter(i => Number.isInteger(i) && i >= 0 && i < quiz.questions.length);
                 let index = mode === 'practice' ? ids.findIndex(i => !Object.prototype.hasOwnProperty.call(p.answers,i)) : 0;
-                wsStudySession = { mode, ids, index: Math.max(0,index), revealed: false };
+                const deferred = mode === 'practice' && feedbackPreference(wsFeedbackKey());
+                wsStudySession = { mode, ids, index: deferred ? 0 : Math.max(0,index), revealed: false,
+                    deferred, answers: {}, showReview: true, submitted: false };
             }
             wsStudyRender();
         }
@@ -7689,7 +7869,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 if (ans === q.correctIndex) correct++;
                 else if (ans !== undefined && !p.wrong.includes(i)) p.wrong.push(i);
             }
-            s.result = { correct, graded };
+            s.result = { correct, graded }; s.reviewing = false;
             p.exams.unshift({ at: Date.now(), correct, graded, total: s.ids.length });
             p.exams = p.exams.slice(0, 50); wsStudySave(p); wsStudyRender();
         }
@@ -7699,7 +7879,8 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             const ids = wsStudyShuffle(quiz.questions.map((_,i)=>i)).slice(0, count > 0 ? count : quiz.questions.length);
             if (!ids.length) return;
             wsStudyStop();
-            wsStudySession = { mode:'exam', ids, index:0, answers:{}, deadline: minutes ? Date.now()+minutes*60000 : 0, submitted:false };
+            wsStudySession = { mode:'exam', ids, index:0, answers:{}, deadline: minutes ? Date.now()+minutes*60000 : 0,
+                showReview: studyQuizEl('ws-exam-review')?.checked !== false, submitted:false };
             if (minutes) wsStudyTimer = setInterval(() => {
                 const s=wsStudySession;
                 if (!s || s.mode !== 'exam' || s.submitted) return;
@@ -7714,34 +7895,30 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
         }
         function wsStudyQuestion(q, i, exam) {
             const s=wsStudySession, p=wsStudyProgress();
-            const answer=exam ? s.answers[i] : p.answers[i];
-            const revealed=exam ? s.submitted : !!s.revealed;
+            const delayed=exam || s.deferred;
+            const answer=delayed ? s.answers[i] : p.answers[i];
+            const revealed=delayed ? s.submitted : !!s.revealed;
             const graded=wsStudyGraded(q), opts=Array.isArray(q.options) ? q.options : [];
             const choices=opts.map((o,n) => {
-                const cls=revealed && graded ? (n === q.correctIndex ? 'correct' : (n === answer ? 'incorrect' : '')) : (exam && n === answer ? 'selected' : '');
+                const cls=revealed && graded ? (n === q.correctIndex ? 'correct' : (n === answer ? 'incorrect' : '')) : (delayed && n === answer ? 'selected' : '');
                 return '<button type="button" class="study-quiz-option '+cls+'" data-study-action="ws-study-answer" data-index="'+n+'"'+(revealed ? ' disabled' : '')+'>'+String.fromCharCode(65+n)+'. '+wsEsc(o)+'</button>';
             }).join('');
             const written=!opts.length ? '<label>'+wsT('Câu trả lời của bạn','Your answer')+
-                '<textarea id="ws-written" rows="3" '+(revealed?'disabled':'')+'>'+wsEsc((exam ? answer : s?.written?.[i]) ?? '')+'</textarea></label>' : '';
-            const reveal=!exam && !revealed && (!opts.length || !graded) ? '<button type="button" data-study-action="ws-study-reveal">'+wsT('Xem đáp án','Reveal answer')+'</button>' : '';
+                '<textarea id="ws-written" rows="3" '+(revealed?'disabled':'')+'>'+wsEsc((delayed ? answer : s?.written?.[i]) ?? '')+'</textarea></label>' : '';
+            const reveal=!delayed && !revealed && (!opts.length || !graded) ? '<button type="button" data-study-action="ws-study-reveal">'+wsT('Xem đáp án','Reveal answer')+'</button>' : '';
             const notes=revealed ? '<div class="study-quiz-explanation">'+
                 (graded ? wsT('Đáp án đúng ','Correct answer ') + String.fromCharCode(65+q.correctIndex) : wsT('Tự đối chiếu đáp án','Compare your answer'))+
                 (q.answer ? '<p>'+wsEsc(q.answer)+'</p>' : '')+(q.explanation ? '<p>'+wsEsc(q.explanation)+'</p>' : '')+'</div>' : '';
-            const self=!exam && revealed && !graded ? '<div class="ws-study-nav"><button data-study-action="ws-study-self" data-index="1">'+wsT('Đã nhớ','Remembered')+'</button><button data-study-action="ws-study-self" data-index="0">'+wsT('Cần ôn lại','Review again')+'</button></div>' : '';
+            const self=!delayed && revealed && !graded ? '<div class="ws-study-nav"><button data-study-action="ws-study-self" data-index="1">'+wsT('Đã nhớ','Remembered')+'</button><button data-study-action="ws-study-self" data-index="0">'+wsT('Cần ôn lại','Review again')+'</button></div>' : '';
             return '<h3 class="ws-question">'+wsEsc(q.question)+'</h3><div class="study-quiz-options">'+choices+'</div>'+written+reveal+notes+self;
         }
         function wsStudyRender() {
             const body=studyQuizEl('study-quiz-content'), quiz=studyQuizState.quiz;
             if (!body || !quiz) return;
             const p=wsStudyProgress(), stats=wsStudyStats(quiz,p), t=wsT, s=wsStudySession;
-            const head='<div class="ws-study-heading"><h2>'+wsEsc(quiz.title)+'</h2><p>'+t('Không gian ôn tập','Study workspace')+'</p></div>'+wsStudyNav();
+            const head=wsStudyNav()+(wsStudyMode==='dashboard' ? '' : wsFeedbackHeader(quiz,t));
             if (wsStudyMode === 'dashboard') {
-                const pct=stats.total ? Math.round(stats.answered*100/stats.total) : 0;
-                body.innerHTML=head+'<div class="ws-stat-grid">'+[
-                    [t('Tổng câu hỏi','Questions'),stats.total],[t('Đã ôn','Practiced'),stats.answered+' ('+pct+'%)'],
-                    [t('Trả lời đúng','Correct'),stats.correct],[t('Cần ôn lại','To review'),stats.wrong]
-                ].map(([label,value])=>'<div><p>'+label+'</p><strong>'+value+'</strong></div>').join('')+'</div>'+
-                '<button type="button" data-study-action="ws-study-mode-practice" class="study-quiz-primary">'+t('Bắt đầu ôn luyện','Start practice')+'</button>'+
+                body.innerHTML=head+wsFeedbackDashboard(quiz,stats,t)+
                 (p.exams.length ? '<h3 class="ws-question">'+t('Lượt thi gần đây','Recent exams')+'</h3>'+p.exams.slice(0,5).map(e=>
                     '<p>'+wsEsc(new Date(e.at).toLocaleString())+' · '+e.correct+'/'+e.graded+'</p>').join('') : '');
                 return;
@@ -7755,23 +7932,30 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
                 body.innerHTML=head+'<div class="ws-study-box"><h3>'+t('Cấu hình thi thử','Exam settings')+'</h3><label>'+t('Số câu','Questions')+
                     '<select id="ws-exam-count">'+counts+'<option value="0" selected>'+t('Tất cả','All')+' ('+stats.total+')</option></select></label><label>'+t('Thời gian','Duration')+
                     '<select id="ws-exam-minutes"><option value="0">'+t('Không giới hạn','No limit')+'</option>'+[10,20,30,45,60].map(n=>'<option value="'+n+'" '+(n===30?'selected':'')+'>'+n+' '+t('phút','minutes')+'</option>').join('')+
-                    '</select></label><button type="button" class="study-quiz-primary" data-study-action="ws-study-exam-start">'+t('Bắt đầu thi','Start exam')+'</button></div>'; return;
+                    '</select></label><label class="feedback-toggle"><input type="checkbox" id="ws-exam-review" checked><span>'+t('Hiện đáp án đúng và sai sau khi hoàn thành','Show correct and incorrect answers after completion')+'</span></label><button type="button" class="study-quiz-primary" data-study-action="ws-study-exam-start">'+t('Bắt đầu thi','Start exam')+'</button></div>'; return;
             }
-            if (wsStudyMode === 'exam' && s?.submitted) {
-                body.innerHTML=head+'<div class="ws-study-box"><h3>'+t('Kết quả thi','Exam result')+'</h3><p>'+t('Đúng','Correct')+' '+s.result.correct+'/'+s.result.graded+
-                    '</p><p>'+t('Câu chưa có đáp án tự chấm','Questions without automatic grading')+' '+(s.ids.length-s.result.graded)+'</p>'+
-                    '<button type="button" data-study-action="ws-study-mode-exam">'+t('Thi lại','New exam')+'</button></div>'; return;
+            if (s?.submitted && !s.reviewing) {
+                body.innerHTML=head+wsFeedbackResult(s,t); return;
+            }
+            if (s?.submitted && s.reviewing) {
+                const i=s.ids[s.index], q=quiz.questions[i];
+                body.innerHTML=head+'<div class="ws-study-box"><p>'+t('Câu ','Question ')+(s.index+1)+'/'+s.ids.length+'</p>'+
+                    wsStudyQuestion(q,i,s.mode==='exam')+'<div class="ws-study-nav">'+
+                    '<button type="button" data-study-action="ws-study-review-back">'+t('Kết quả','Results')+'</button>'+
+                    '<button type="button" data-study-action="ws-study-review-prev" '+(s.index===0?'disabled':'')+'>'+t('Câu trước','Previous')+'</button>'+
+                    '<button type="button" data-study-action="ws-study-review-next" '+(s.index===s.ids.length-1?'disabled':'')+'>'+t('Câu tiếp','Next')+'</button></div></div>'; return;
             }
             if (!s || !s.ids.length) {
                 body.innerHTML=head+'<div class="ws-empty">'+t('Chưa có câu cần ôn lại.','No mistakes to review yet.')+'</div>'; return;
             }
             const i=s.ids[s.index], q=quiz.questions[i], exam=s.mode === 'exam';
-            body.innerHTML=head+'<div class="ws-study-box"><p>'+t('Câu ','Question ')+(s.index+1)+'/'+s.ids.length+
+            body.innerHTML=head+(s.mode==='practice'?wsFeedbackToggle():'')+'<div class="ws-study-box"><p>'+t('Câu ','Question ')+(s.index+1)+'/'+s.ids.length+
                 (exam && s.deadline ? ' · <strong id="ws-exam-clock">'+wsStudyTime(s.deadline-Date.now())+'</strong>' : '')+'</p>'+
                 wsStudyQuestion(q,i,exam)+'<div class="ws-study-nav">'+
                 '<button type="button" data-study-action="ws-study-prev" '+(s.index===0?'disabled':'')+'>'+t('Câu trước','Previous')+'</button>'+
                 '<button type="button" data-study-action="ws-study-next" '+(s.index===s.ids.length-1?'disabled':'')+'>'+t('Câu tiếp','Next')+'</button>'+
-                (exam?'<button type="button" data-study-action="ws-study-submit">'+t('Nộp bài','Submit')+'</button>':'')+'</div>'+
+                (exam?'<button type="button" data-study-action="ws-study-submit">'+t('Nộp bài','Submit')+'</button>':
+                 s.deferred?'<button type="button" data-study-action="ws-study-finish">'+t('Hoàn thành và xem kết quả','Finish and view results')+'</button>':'')+'</div>'+
                 wsStudyJumpGrid(s)+'</div>';
         }
         function wsStudySearch(raw) {
@@ -7788,9 +7972,9 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
         }
         function wsStudyJumpGrid(s) {
             const start=Math.floor(s.index/50)*50;
-            const progress=s.mode==='exam' ? null : wsStudyProgress();
+            const progress=(s.mode==='exam' || s.deferred) ? null : wsStudyProgress();
             return '<div class="ws-question-grid">'+s.ids.slice(start,start+50).map((id,n)=>{
-                const answered=s.mode==='exam' ? s.answers[id] !== undefined : Object.prototype.hasOwnProperty.call(progress.answers,id);
+                const answered=(s.mode==='exam' || s.deferred) ? s.answers[id] !== undefined : Object.prototype.hasOwnProperty.call(progress.answers,id);
                 return '<button type="button" class="'+(answered?'done':'')+'" aria-current="'+(start+n===s.index)+'" data-study-action="ws-study-jump" data-index="'+(start+n)+'">'+(start+n+1)+'</button>';
             }).join('')+'</div>';
         }
@@ -7811,11 +7995,19 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             if (action.startsWith('ws-study-mode-')) { wsStudyChoose(action.slice('ws-study-mode-'.length)); return; }
             if (action==='ws-study-exam-start') { wsStudyBeginExam(); return; }
             const s=wsStudySession, quiz=studyQuizState.quiz;
-            if (!s || !quiz || s.submitted) return;
+            if (!s || !quiz) return;
+            if (action==='ws-study-review' && s.submitted && s.showReview) { s.reviewing=true; s.index=0; wsStudyRender(); return; }
+            if (action==='ws-study-review-back' && s.submitted) { s.reviewing=false; wsStudyRender(); return; }
+            if (s.submitted && s.reviewing && ['ws-study-review-prev','ws-study-review-next'].includes(action)) {
+                s.index=Math.max(0,Math.min(s.ids.length-1,s.index+(action==='ws-study-review-next'?1:-1))); wsStudyRender(); return;
+            }
+            if (s.submitted) return;
+            if (action==='ws-study-finish') { wsFeedbackFinish(); return; }
             const i=s.ids[s.index], q=quiz.questions[i];
             if (s.mode==='exam' && s.deadline && Date.now()>=s.deadline) { wsStudySubmit(); return; }
             if (action==='ws-study-answer' && Number.isInteger(value) && value>=0 && value<(q.options||[]).length) {
                 if (s.mode==='exam') { s.answers[i]=value; wsStudyRender(); }
+                else if (s.deferred) { s.answers[i]=value; wsStudyRender(); }
                 else if (!s.revealed) wsStudyAnswer(i,value);
             } else if (action==='ws-study-reveal' && s.mode!=='exam') {
                 s.revealed=true; wsStudyRender();
@@ -7840,7 +8032,7 @@ body.lp-open { overflow: hidden; padding-bottom: 0; }
             dialog.addEventListener('input',e=>{
                 if (e.target.id!=='ws-written' || !wsStudySession) return;
                 const s=wsStudySession, i=s.ids[s.index];
-                if (s.mode==='exam') s.answers[i]=e.target.value;
+                if (s.mode==='exam' || s.deferred) s.answers[i]=e.target.value;
                 else { s.written ||= {}; s.written[i]=e.target.value; }
             });
         }
