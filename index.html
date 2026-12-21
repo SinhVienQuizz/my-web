@@ -3698,7 +3698,10 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 if (!data.ok) {
                     const messages = {
                         config:'Thiếu cấu hình Apps Script. Kiểm tra Thuộc tính tập lệnh.',
-                        auth:'Không xác minh được Google. Kiểm tra Firebase Web API Key và đăng nhập lại.',
+                        auth_cert:'Không lấy được chứng thư Google. Kiểm tra Apps Script và thử lại.',
+                        auth_permission:'Apps Script thiếu quyền đọc Firebase Authentication. Xem hướng dẫn V24.',
+
+                        auth:'Phiên Google chưa được xác minh. Đăng nhập lại hoặc kiểm tra cổng thanh toán V24.',
                         firestore:'Apps Script chưa đọc/ghi được Firestore. Kiểm tra quyền IAM và nhật ký thực thi.',
                         quote:'Không tạo được mã đơn. Kiểm tra giá, mã giới thiệu và nhật ký Apps Script.',
                         bank:'Chưa đọc được giao dịch ngân hàng. Kiểm tra URL và token ngân hàng.'
