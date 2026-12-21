@@ -1125,6 +1125,9 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     <div class="p-4 rounded-2xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/70 text-xs text-slate-600 dark:text-slate-300">
                         <span data-ui-vi="Khi khách chọn " data-ui-en="When a customer selects "></span><strong data-ui-vi="Mua Key" data-ui-en="Buy Key">Mua Key</strong><span data-ui-vi=" trên web và chuyển khoản, đơn sẽ hiện ở đây. Bạn đối chiếu biến động số dư ngân hàng rồi bấm " data-ui-en=" on the website and makes a bank transfer, the order appears here. Check the bank balance, then click "></span><strong data-ui-vi="&quot;Duyệt &amp; Cấp Key&quot;" data-ui-en="&quot;Approve &amp; Issue Key&quot;">"Duyệt & Cấp Key"</strong><span data-ui-vi=" — hệ thống tự sinh Key cho Gmail đó và " data-ui-en=" — the system generates a key for that Gmail and "></span><strong data-ui-vi="tự động cộng hoa hồng" data-ui-en="automatically adds the commission">tự động cộng hoa hồng</strong><span data-ui-vi=" cho người thụ hưởng mã giới thiệu!" data-ui-en=" to the referral code owner!"> cho người thụ hưởng mã giới thiệu!</span>
                     </div>
+                    <label class="flex items-center gap-3 text-sm font-semibold">Thời hạn cho Key khi duyệt đơn (ngày)
+                        <input type="number" id="admin-order-key-days" min="1" max="3650" step="1" value="30" class="w-24 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">
+                    </label>
                     <div class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-2xl">
                         <table class="w-full text-left text-xs sm:text-sm">
                             <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 uppercase text-[11px]">
@@ -1156,12 +1159,12 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     <div class="p-4 rounded-2xl bg-violet-50/70 dark:bg-violet-950/30 border border-violet-200 dark:border-violet-800/70 space-y-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-violet-700 dark:text-violet-400">Tạo mã giới thiệu mới (Khách giảm 10K còn 50K)</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Mỗi đơn khách dùng mã này thanh toán thành công sẽ tự động cộng số điểm/hoa hồng tương ứng cho người thụ hưởng.</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Nhập tỷ lệ hoa hồng (%). Khi duyệt đơn, hoa hồng được tính trên số tiền của đơn sau giảm giá.</p>
                         </div>
                         <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                             <input type="text" id="ref-new-code" placeholder="Mã GT (VD: DUNG10)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm font-mono font-bold uppercase focus:outline-none focus:ring-2 focus:ring-violet-500">
                             <input type="text" id="ref-new-owner" placeholder="Người thụ hưởng (Tên/Gmail)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
-                            <input type="number" id="ref-new-commission" value="10000" step="1000" placeholder="Hoa hồng/đơn (VNĐ)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
+                            <input type="number" id="ref-new-commission" value="10" min="0" max="100" step="0.01" aria-label="Hoa hồng (%)" placeholder="Hoa hồng (%)" class="px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500">
                             <button onclick="window.createReferralCode()" class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-sm transition-colors shadow-sm">
                                 + Tạo mã GT
                             </button>
@@ -1174,7 +1177,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                                 <tr>
                                     <th class="py-3 px-4">Mã GT</th>
                                     <th class="py-3 px-4">Người thụ hưởng</th>
-                                    <th class="py-3 px-4">Hoa hồng / đơn</th>
+                                    <th class="py-3 px-4">Hoa hồng (%)</th>
                                     <th class="py-3 px-4">Lượt dùng & Tích lũy</th>
                                     <th class="py-3 px-4 text-right">Thao tác</th>
                                 </tr>
@@ -1189,10 +1192,13 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     <div class="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-3">
                         <div>
                             <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Cấp Key riêng theo Gmail (Dùng được trên mọi thiết bị)</p>
-                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Nhập đúng Gmail của người cần cấp, mã Key sinh ra chỉ mở khóa được cho duy nhất Gmail đó ở bất kỳ máy nào.</p>
+                            <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">Nhập Gmail và số ngày sử dụng. Thời hạn tính từ lúc cấp Key; Key cũ chưa có hạn vẫn giữ nguyên.</p>
                         </div>
                         <div class="flex flex-col sm:flex-row gap-2.5">
                             <input type="email" id="admin-target-email" onkeydown="if(event.key==='Enter') window.generateEmailKey()" placeholder="Nhập Gmail người dùng (VD: hocvien@gmail.com)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <label class="flex flex-col gap-1 text-xs font-semibold text-slate-600 dark:text-slate-300 sm:w-32">Thời hạn (ngày)
+                                <input type="number" id="admin-key-days" min="1" max="3650" step="1" value="30" required class="w-full px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm">
+                            </label>
                             <input type="text" id="admin-key-note" onkeydown="if(event.key==='Enter') window.generateEmailKey()" placeholder="Ghi chú (tùy chọn)..." class="sm:w-44 px-3.5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <button onclick="window.generateEmailKey()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors shrink-0 shadow-sm">
                                 + Cấp Key ngay
@@ -3279,7 +3285,26 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             } catch (e) {}
         }
 
+        let licenseExpiryTimer = null;
+        function licenseExpired(keyData, now = Date.now()) {
+            return typeof keyData?.expiresAt === 'number' && keyData.expiresAt > 0 && now >= keyData.expiresAt;
+        }
+        function scheduleLicenseExpiry(keyData, email) {
+            if (licenseExpiryTimer) clearTimeout(licenseExpiryTimer);
+            licenseExpiryTimer = null;
+            const expiresAt = keyData?.expiresAt;
+            if (typeof expiresAt !== 'number' || !Number.isFinite(expiresAt) || expiresAt <= 0) return;
+            const check = () => {
+                const remaining = expiresAt - Date.now();
+                if (remaining <= 0) {
+                    forceLockRevokedUser(email, 'Key đã hết hạn. Vui lòng liên hệ quản trị viên để được cấp Key mới.');
+                } else licenseExpiryTimer = setTimeout(check, Math.min(remaining, 2147483647));
+            };
+            check();
+        }
         function stopSessionGuards() {
+            if (licenseExpiryTimer) clearTimeout(licenseExpiryTimer);
+            licenseExpiryTimer = null;
             if (activeAccountUnsubscribe) {
                 try { activeAccountUnsubscribe(); } catch (e) {}
                 activeAccountUnsubscribe = null;
@@ -3639,7 +3664,13 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     licenseSeenOnServer = true;
                     if (!snap.exists() || String(snap.data().email || '').toLowerCase() !== cleanEmail) {
                         forceLockRevokedUser(cleanEmail);
+                        return;
                     }
+                    if (licenseExpired(snap.data())) {
+                        forceLockRevokedUser(cleanEmail, 'Key đã hết hạn. Vui lòng liên hệ quản trị viên.');
+                        return;
+                    }
+                    scheduleLicenseExpiry(snap.data(), cleanEmail);
                 }, guardError);
                 activeAccountUnsubscribe = onSnapshot(doc(db, 'activated_accounts', cleanEmail), { includeMetadataChanges: true }, (snap) => {
                     if (isSessionConflictLocked || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
@@ -3788,6 +3819,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 if (!key || (account && account.key !== key)) return { valid: false };
                 const keySnap = await tx.get(doc(db, 'license_keys', key));
                 if (!keySnap.exists() || String(keySnap.data().email || '').toLowerCase() !== email) return { valid: false };
+                if (licenseExpired(keySnap.data())) return { valid: false, expired: true };
                 const check = evaluateAndBuildSessionPayload(account, deviceId, ip);
                 if (check.blocked) {
                     if (check.shouldMarkLocked && account) tx.update(accountRef, { lockedForSharing: true, lockedAt: Date.now() });
@@ -3826,7 +3858,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     return;
                 }
                 setGateAuthStatus('');
-                if (!result.valid) { showLicenseGate(cleanEmail); return; }
+                if (!result.valid) { showLicenseGate(cleanEmail, result.expired ? 'Key đã hết hạn. Vui lòng liên hệ quản trị viên.' : undefined); return; }
                 verifiedLicenseKey = result.key;
                 await unlockAppForUser();
             } catch (err) {
@@ -4036,7 +4068,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                 const result = await claimLicensedSession(email, rawKey);
                 if (email !== currentUserEmail) return;
                 if (result.blocked) { fail(result.reason); return; }
-                if (!result.valid) { fail('Key không tồn tại, đã thu hồi hoặc không khớp Gmail.'); return; }
+                if (!result.valid) { fail(result.expired ? 'Key đã hết hạn. Vui lòng liên hệ quản trị viên.' : 'Key không tồn tại, đã thu hồi hoặc không khớp Gmail.'); return; }
                 verifiedLicenseKey = result.key;
                 errEl?.classList.add('hidden');
                 await unlockAppForUser();
@@ -4050,9 +4082,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
         function getReferralsMap() {
             const localRefs = getLocalStore('mln_referral_codes', null);
             if (localRefs && Object.keys(localRefs).length > 0) return localRefs;
-            return {
-                DUNG10: { code: 'DUNG10', owner: 'Admin', commission: 10000, usedCount: 0, totalEarned: 0 }
-            };
+            return {};
         }
 
         function setReferralsMap(map) {
@@ -4081,16 +4111,16 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             }
 
             const refs = getReferralsMap();
-            let found = refs[code] || null;
-            if (!found && isFirebaseReady && db) {
+            let found = null;
+            if (isFirebaseReady && db) {
                 try {
-                    const snap = await getDoc(doc(db, 'referral_codes', code));
+                    const snap = await getDocFromServer(doc(db, 'referral_codes', code));
                     if (snap.exists()) {
                         found = snap.data();
                         refs[code] = found;
                         setReferralsMap(refs);
                     }
-                } catch (e) {}
+                } catch (e) { showToast('Chưa xác minh được mã giới thiệu. Vui lòng thử lại.', 'warning'); }
             }
 
             if (found) {
@@ -4263,7 +4293,10 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
 
             try {
                 if (!isFirebaseReady || !db || !isVerifiedGoogleUser(currentUserEmail)) throw new Error('Cần đăng nhập Google và kết nối Firebase.');
-                await setDoc(doc(db, 'purchase_orders', orderId), orderObj, { merge: true });
+                const existing = await getDocFromServer(doc(db, 'purchase_orders', orderId));
+                if (existing.exists()) {
+                    if (existing.data().status !== 'pending' || existing.data().email !== currentUserEmail) throw new Error('Mã đơn đã được sử dụng. Vui lòng tạo đơn mới.');
+                } else await setDoc(doc(db, 'purchase_orders', orderId), orderObj);
             } catch (err) { showToast('Chưa gửi được đơn. ' + keyErrorMessage(err), 'error'); return; }
 
             const fb = document.getElementById('buy-order-feedback');
@@ -4587,6 +4620,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     ]);
                     const empty = { forEach() {} };
                     const [aSnap, oSnap, rSnap, sSnap] = results.map(r => r.status === 'fulfilled' ? r.value : empty);
+                    if (results[2].status === 'fulfilled') Object.keys(refsMap).forEach(k => delete refsMap[k]);
                     kSnap.forEach(d => { keysMap[d.id] = d.data(); });
                     aSnap.forEach(d => {
                         const acc = d.data();
@@ -4635,6 +4669,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                             <td class="py-3 px-4 font-mono font-bold text-primary-600 dark:text-primary-400">${escapeHtml(item.key)}</td>
                             <td class="py-3 px-4">
                                 <div class="font-semibold">${escapeHtml(item.email)}${lockBadge}</div>
+                                <div class="text-[11px] mt-0.5 ${licenseExpired(item) ? 'text-rose-500' : 'text-slate-400'}">${escapeHtml(keyTermLabel(item))}</div>
                                 ${subMeta}
                             </td>
                             <td class="py-3 px-4 text-xs text-slate-500">${escapeHtml(item.note || '')}</td>
@@ -4680,9 +4715,10 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     <tr>
                         <td class="py-3 px-4 font-mono font-bold text-violet-600 dark:text-violet-400">${escapeHtml(r.code)}</td>
                         <td class="py-3 px-4">${escapeHtml(r.owner)}</td>
-                        <td class="py-3 px-4">${Number(r.commission || 0).toLocaleString('vi-VN')}đ</td>
+                        <td class="py-3 px-4">${escapeHtml(referralRateLabel(r))}</td>
                         <td class="py-3 px-4">${r.usedCount || 0} lượt • <strong class="text-emerald-600">${Number(r.totalEarned || 0).toLocaleString('vi-VN')}đ</strong></td>
                         <td class="py-3 px-4 text-right">
+                            <button onclick="window.editReferralPercent('${escapeHtml(r.code)}') class="px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 text-xs font-bold">Sửa %</button>
                             <button onclick="window.deleteReferralCode('${escapeHtml(r.code)}')" class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-950/60 text-rose-600 text-xs font-bold">Xóa</button>
                         </td>
                     </tr>
@@ -4719,12 +4755,42 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             return 'MLN-' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('').toUpperCase().match(/.{8}/g).join('-');
         }
 
-        async function issueLicense(email, note, orderId = '') {
+        function readKeyDays(id) {
+            const raw = document.getElementById(id)?.value;
+            const days = Number(raw);
+            if (!raw || !Number.isInteger(days) || days < 1 || days > 3650) throw new Error('Nhập thời hạn từ 1 đến 3650 ngày.');
+            return days;
+        }
+        function referralPercent(value) {
+            const n = Number(value);
+            return value !== '' && value != null && Number.isFinite(n) && n >= 0 && n <= 100 ? n : null;
+        }
+        function commissionForOrder(ref, amount) {
+            const rate = referralPercent(ref?.commissionPercent);
+            const paid = Number(amount);
+            if (!Number.isSafeInteger(paid) || paid <= 0) throw new Error('Số tiền đơn không hợp lệ.');
+            if (rate !== null) return { rate, vnd: Math.round(paid * rate / 100) };
+            const legacy = Number(ref?.commission);
+            if (!Number.isSafeInteger(legacy) || legacy < 0) throw new Error('Mã giới thiệu chưa có tỷ lệ hợp lệ.');
+            return { rate: null, vnd: legacy };
+        }
+        function referralRateLabel(ref) {
+            const rate = referralPercent(ref?.commissionPercent);
+            return rate !== null ? rate.toLocaleString('vi-VN', { maximumFractionDigits: 2 }) + '%' :
+                Number(ref?.commission || 0).toLocaleString('vi-VN') + 'đ (cũ)';
+        }
+        function keyTermLabel(item) {
+            if (!Number.isFinite(item?.expiresAt) || item.expiresAt <= 0) return 'Key cũ · Không đặt hạn';
+            return (licenseExpired(item) ? 'Đã hết hạn · ' : 'Hết hạn · ') + new Date(item.expiresAt).toLocaleString('vi-VN');
+        }
+        async function issueLicense(email, note, orderId = '', days = 30) {
             if (!isFirebaseReady || !db || !isAdminEmail(currentUserEmail) || !isVerifiedGoogleUser(currentUserEmail)) {
                 throw new Error('Cần đăng nhập Admin bằng Gmail Google đã xác minh và kết nối Firebase.');
             }
             const key = newLicenseKey();
-            const record = { key, email, note, createdAt: Date.now() };
+            if (!Number.isInteger(days) || days < 1 || days > 3650) throw new Error('Thời hạn Key không hợp lệ.');
+            const createdAt = Date.now();
+            const record = { key, email, note, createdAt, durationDays: days, expiresAt: createdAt + days * 86400000 };
             await runTransaction(db, async tx => {
                 const accountRef = doc(db, 'activated_accounts', email);
                 const old = await tx.get(accountRef);
@@ -4734,11 +4800,29 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
                     String(orderSnap.data().email || '').toLowerCase() !== email)) {
                     throw new Error('Đơn không còn chờ duyệt hoặc Gmail không khớp.');
                 }
+                let referralRef = null, referralData = null, commission = null;
+                const order = orderSnap?.exists() ? orderSnap.data() : null;
+                if (order) {
+                    const expected = order.referralCode ? BASE_PRICE_VND - DISCOUNT_VND : BASE_PRICE_VND;
+                    if (Number(order.amount) !== expected) throw new Error('Số tiền đơn không khớp giá. Kiểm tra đơn trước khi duyệt.');
+                    if (order.referralCode) {
+                        referralRef = doc(db, 'referral_codes', order.referralCode);
+                        const referralSnap = await tx.get(referralRef);
+                        if (!referralSnap.exists()) throw new Error('Mã giới thiệu của đơn không còn tồn tại.');
+                        referralData = referralSnap.data();
+                        commission = commissionForOrder(referralData, Number(order.amount));
+                    }
+                }
                 const oldKey = old.exists() ? old.data().key : '';
                 if (oldKey) tx.delete(doc(db, 'license_keys', oldKey));
                 tx.set(doc(db, 'license_keys', key), record);
                 tx.set(accountRef, { email, key, note, activatedAt: Date.now(), lockedForSharing: false });
-                if (orderRef) tx.update(orderRef, { status: 'approved', approvedAt: Date.now(), issuedKey: key });
+                if (referralRef) tx.update(referralRef, {
+                    usedCount: Number(referralData.usedCount || 0) + 1,
+                    totalEarned: Number(referralData.totalEarned || 0) + commission.vnd
+                });
+                if (orderRef) tx.update(orderRef, { status: 'approved', approvedAt: Date.now(), issuedKey: key,
+                    keyDurationDays: days, commissionVnd: commission?.vnd || 0, commissionPercentApplied: commission?.rate ?? null });
             });
             return record;
         }
@@ -4750,7 +4834,7 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const note = String(noteEl?.value || '').trim() || 'Admin cấp thủ công';
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Vui lòng nhập đúng Gmail người dùng!', 'error'); return; }
             try {
-                const record = await issueLicense(email, note);
+                const record = await issueLicense(email, note, '', readKeyDays('admin-key-days'));
                 const keysMap = getLocalStore('mln_license_keys', {});
                 Object.keys(keysMap).forEach(k => { if (keysMap[k]?.email === email) delete keysMap[k]; });
                 keysMap[record.key] = record;
@@ -4816,20 +4900,10 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const email = String(order.email || '').trim().toLowerCase();
             if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showToast('Gmail của đơn không hợp lệ.', 'error'); return; }
             try {
-                const record = await issueLicense(email, `Duyệt đơn ${orderId}`, orderId);
+                const record = await issueLicense(email, `Duyệt đơn ${orderId}`, orderId, readKeyDays('admin-order-key-days'));
                 const approved = { ...order, status: 'approved', approvedAt: Date.now(), issuedKey: record.key };
                 orders[orderId] = approved;
                 setLocalStore('mln_purchase_orders', orders);
-                if (order.referralCode) {
-                    const refs = getReferralsMap();
-                    const ref = refs[order.referralCode];
-                    if (ref) {
-                        ref.usedCount = (ref.usedCount || 0) + 1;
-                        ref.totalEarned = (ref.totalEarned || 0) + Number(ref.commission || 10000);
-                        setReferralsMap(refs);
-                        await setDoc(doc(db, 'referral_codes', order.referralCode), ref, { merge: true });
-                    }
-                }
                 try { await navigator.clipboard?.writeText(record.key); } catch (e) {}
                 showToast('Đã duyệt đơn và cấp Key: ' + record.key, 'success');
                 await renderAdminDashboard();
@@ -4842,22 +4916,52 @@ html.dark .quiz-answer-choice:focus-visible { outline-color: #a5b4fc; }
             const commEl = document.getElementById('ref-new-commission');
             const code = String(codeEl?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
             const owner = String(ownerEl?.value || '').trim() || 'CTV';
-            const commission = Math.max(0, parseInt(commEl?.value || '10000', 10) || 10000);
+            const commissionPercent = referralPercent(commEl?.value);
+            if (commissionPercent === null) { showToast('Nhập tỷ lệ từ 0 đến 100%.', 'error'); return; }
             if (!code) {
                 showToast('Vui lòng nhập mã giới thiệu hợp lệ!', 'error');
                 return;
             }
             const refs = getReferralsMap();
-            const obj = { code, owner, commission, usedCount: refs[code]?.usedCount || 0, totalEarned: refs[code]?.totalEarned || 0 };
+            if (refs[code]) { showToast('Mã đã tồn tại. Hãy dùng nút Sửa %.', 'warning'); return; }
+            const obj = { code, owner, commissionPercent, usedCount: 0, totalEarned: 0 };
             refs[code] = obj;
             setReferralsMap(refs);
             if (isFirebaseReady && db) {
-                try { await setDoc(doc(db, 'referral_codes', code), obj, { merge: true }); } catch (e) {}
-            }
+                try {
+                    await runTransaction(db, async tx => {
+                        const ref = doc(db, 'referral_codes', code);
+                        if ((await tx.get(ref)).exists()) throw new Error('Mã đã tồn tại. Hãy dùng nút Sửa %.');
+                        tx.set(ref, obj);
+                    });
+                }
+                catch (e) { delete refs[code]; setReferralsMap(refs); showToast('Chưa lưu được mã. ' + keyErrorMessage(e), 'error'); return; }
+            } else { delete refs[code]; setReferralsMap(refs); showToast('Firebase chưa kết nối.', 'error'); return; }
             if (codeEl) codeEl.value = '';
             if (ownerEl) ownerEl.value = '';
             showToast(`Đã tạo mã giới thiệu ${code}!`, 'success');
             renderAdminDashboard();
+        };
+
+        window.editReferralPercent = async function (code) {
+            if (!isFirebaseReady || !db || !isAdminEmail(currentUserEmail) || !isVerifiedGoogleUser(currentUserEmail)) {
+                showToast('Cần đăng nhập Admin và kết nối Firebase.', 'error'); return;
+            }
+            const refs = getReferralsMap();
+            const ref = refs[code];
+            if (!ref) return;
+            const existing = referralPercent(ref.commissionPercent);
+            const input = window.prompt('Nhập hoa hồng từ 0 đến 100% cho mã ' + code + '. Số tiền đã tích lũy giữ nguyên.', existing === null ? '' : String(existing));
+            if (input === null) return;
+            const rate = referralPercent(input.trim().replace(',', '.'));
+            if (rate === null) { showToast('Tỷ lệ phải từ 0 đến 100%.', 'error'); return; }
+            try {
+                await updateDoc(doc(db, 'referral_codes', code), { commissionPercent: rate });
+                refs[code] = { ...ref, commissionPercent: rate };
+                setReferralsMap(refs);
+                showToast('Đã cập nhật tỷ lệ hoa hồng.', 'success');
+                await renderAdminDashboard();
+            } catch (err) { showToast('Chưa cập nhật được. ' + keyErrorMessage(err), 'error'); }
         };
 
         window.deleteReferralCode = function (code) {
